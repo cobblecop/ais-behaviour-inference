@@ -104,23 +104,28 @@ def build_features(m: pd.DataFrame, feats: list[str], rel: list[str], as_mask: n
     return X
 
 
-def fit_lgb(Xtr, ytr, wtr, cats, num_class, seed, leaves, lr, ff):
+def fit_lgb(Xtr, ytr, wtr, cats, num_class, leaves, lr, ff, subsample, min_child, max_bin):
+    """One LightGBM member. SEED is fixed for EVERY member — diversity comes from the explicit
+    hyper-parameters, never from a perturbed seed (single-project-seed policy)."""
     import lightgbm as lgb
 
     params = dict(objective="multiclass", num_class=num_class, n_estimators=150, learning_rate=lr,
-                  num_leaves=leaves, min_child_samples=20, colsample_bytree=ff, subsample=0.9,
-                  subsample_freq=1, deterministic=True, force_row_wise=True, num_threads=4,
-                  random_state=seed, verbose=-1)
+                  num_leaves=leaves, min_child_samples=min_child, colsample_bytree=ff,
+                  subsample=subsample, subsample_freq=1, max_bin=max_bin, deterministic=True,
+                  force_row_wise=True, num_threads=4, random_state=SEED, verbose=-1)
     clf = lgb.LGBMClassifier(**params)
     clf.fit(Xtr, ytr, sample_weight=wtr, categorical_feature=cats)
     return clf
 
 
 def fit_xgb(Xtr, ytr, wtr, num_class):
+    """One XGBoost member. Uses ALL features, including the two categorical codes, via native
+    categorical support (enable_categorical=True) — nothing is dropped."""
     import xgboost as xgb
 
     clf = xgb.XGBClassifier(n_estimators=150, learning_rate=0.1, max_depth=4,
                             subsample=0.9, colsample_bytree=0.8, tree_method="hist",
+                            enable_categorical=True, max_cat_to_onehot=32,
                             objective="multi:softprob", num_class=num_class, n_jobs=4,
                             random_state=SEED, verbosity=0)
     clf.fit(Xtr, ytr, sample_weight=wtr)
@@ -238,12 +243,14 @@ def main() -> int:
             for c in cats:
                 Xtr_c[c] = Xtr_c[c].astype(int).astype("category")
                 Xva_c[c] = Xva_c[c].astype(int).astype("category")
-            m1 = fit_lgb(Xtr_c, ytr, wtr, cats, len(classes), SEED, leaves=15, lr=0.10, ff=0.8)
+            m1 = fit_lgb(Xtr_c, ytr, wtr, cats, len(classes), leaves=15, lr=0.10, ff=0.8,
+                         subsample=0.9, min_child=20, max_bin=255)
             probs[0, va_idx] = m1.predict_proba(Xva_c)
-            m2 = fit_lgb(Xtr_c, ytr, wtr, cats, len(classes), SEED + 1, leaves=31, lr=0.07, ff=0.6)
+            m2 = fit_lgb(Xtr_c, ytr, wtr, cats, len(classes), leaves=31, lr=0.07, ff=0.6,
+                         subsample=0.7, min_child=40, max_bin=63)
             probs[1, va_idx] = m2.predict_proba(Xva_c)
-            m3 = fit_xgb(Xtr.drop(columns=cats), ytr, wtr, len(classes))
-            probs[2, va_idx] = m3.predict_proba(Xva.drop(columns=cats))
+            m3 = fit_xgb(Xtr_c, ytr, wtr, len(classes))
+            probs[2, va_idx] = m3.predict_proba(Xva_c)
         P = ensemble(probs)
         pred = P.argmax(axis=1)
         agree = np.sum([probs[j].argmax(axis=1) == y for j in range(3)], axis=0)

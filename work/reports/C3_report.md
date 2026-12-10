@@ -3,8 +3,15 @@
 Task: `task_24b6d7e30d7f` / dispatch `ctx_40df547b8452`
 Workspace: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 Env: repo-local `.venv` (python 3.12.13, pandas 3.1.2, numpy 2.5.5, sklearn 1.9.1,
-lightgbm 4.7.0, xgboost 3.4.1). Seed **20261210** everywhere, never 42/0.
+lightgbm 4.7.0, xgboost 3.4.1). Seed **20261210** everywhere — every ensemble member, the folds
+and the diagnostics use that one seed (version 1 of this harness used `SEED+1` = 20261211 for the
+second LightGBM member; corrected in **C3-FIX**, see `C3_FIX_report.md`).
 Status: **succeeded**.
+
+> **C3-FIX** (`task_0688b7da3335`): the second LightGBM member now uses seed **20261210** (was
+> `SEED+1`), diversity comes from hyper-parameters, and XGBoost takes all 36 features via native
+> categoricals. All numbers below are regenerated; clean-subset discipline is unchanged. See
+> `work/reports/C3_FIX_report.md`.
 
 > ## ⚠️ LABEL USE — authorised scope (E10 **W-C3-1**)
 > `train_labels.csv` is used **only** as (i) the supervised target and (ii) the evaluation
@@ -31,10 +38,16 @@ Script: `work/scripts/c3_noisy_eval.py` · raw log `work/reports/c3_output.txt`
 3. **No random splits.** The 5 folds are `work/reports/c1_folds_primary.csv`
    (`StratifiedGroupKFold`, capped encounter+owner components), 5,000 train ships per fold. Every
    OOF prediction comes from models that never saw that fold — no in-sample prediction anywhere.
-4. **Ensemble**: LightGBM (lr 0.10 / 15 leaves / ff 0.8), LightGBM (lr 0.07 / 31 leaves / ff 0.6),
-   XGBoost `hist` (depth 4) — soft-vote mean of the three 18-class probability vectors.
-   **Balanced** class weights are computed **inside each training fold** (E8: balanced, never
-   empirical-prior weighting).
+4. **Ensemble** — soft-vote mean of three 18-class probability vectors, **all three at seed
+   20261210** and **all three using all 36 features**:
+   * LightGBM A — lr 0.10, 15 leaves, feature_fraction 0.8, subsample 0.9, min_child 20, max_bin 255
+   * LightGBM B — lr 0.07, 31 leaves, feature_fraction 0.6, subsample 0.7, min_child 40, max_bin 63
+   * XGBoost `hist` — depth 4, lr 0.1, subsample 0.9, colsample 0.8, **`enable_categorical=True`**
+     so `flag_code` / `vessel_type_code` are consumed as native categoricals (nothing dropped)
+
+   Diversity comes from the hyper-parameters and the learner family, **not** from perturbing the
+   seed (single-project-seed policy). **Balanced** class weights are computed **inside each
+   training fold** (E8: balanced, never empirical-prior weighting).
 5. **Owner-derived features are not in the matrix at all**, so the `c1_owner_fold_guard.csv`
    masking requirement is satisfied by construction (the guard file is not needed).
 
@@ -42,40 +55,40 @@ Script: `work/scripts/c3_noisy_eval.py` · raw log `work/reports/c3_output.txt`
 
 | setting | weights | standard OOF macro-F1 | clean F1 @p=0.5 | clean F1 @p=0.7 | clean F1 @p=0.8 |
 |---|---|---:|---:|---:|---:|
-| **S1_balanced** (selected) | balanced | **0.3176** | 0.9444 (n=6,443; 25.8 %) | 0.8333 (n=2,536; 10.1 %) | 0.7222 (n=1,395; 5.6 %) |
-| S2_uniform | none | 0.2980 | 0.9444 (n=10,003; 40.0 %) | 0.8333 (n=4,186; 16.7 %) | 0.6667 (n=2,755; 11.0 %) |
+| **S1_balanced** (selected) | balanced | **0.3160** | 0.9444 (n=6,501; 26.0 %) | 0.8333 (n=2,515; 10.1 %) | 0.6111 (n=1,375; 5.5 %) |
+| S2_uniform | none | 0.2968 | 0.9444 (n=9,989; 40.0 %) | 0.8333 (n=4,270; 17.1 %) | 0.6111 (n=2,720; 10.9 %) |
 
 Selection rule was fixed before the run: **highest standard OOF macro-F1** → S1_balanced.
 The clean-subset columns were read afterwards and played no part in the choice.
 
 **The clean subset is diagnostic and optimistic.** It is the subset of ships the ensemble already
-finds easy (models agree on the given label and are confident), so its macro-F1 (0.72–0.94) is a
+finds easy (models agree on the given label and are confident), so its macro-F1 (0.61–0.94) is a
 *ceiling-looking* number, not a generalisation estimate. It must never be used to select, tune or
-train; standard OOF macro-F1 (0.3176) is the only selection metric in this harness.
+train; standard OOF macro-F1 (0.3160) is the only selection metric in this harness.
 
 ## 3. Per-class OOF performance (selected setting, all 25,000 train ships)
 
 | label | support | precision | recall | F1 |
 |---|---:|---:|---:|---:|
-| purse_seining | 1723 | 0.6337 | 0.8323 | **0.7195** |
-| trawling | 3466 | 0.7385 | 0.5736 | 0.6457 |
-| cargo_transit | 4441 | 0.5598 | 0.5922 | 0.5756 |
-| at_anchor | 2837 | 0.5640 | 0.5791 | 0.5715 |
-| tanker_transit | 3461 | 0.4497 | 0.4713 | 0.4602 |
-| drifting_breakdown | 757 | 0.3219 | 0.3461 | 0.3335 |
-| fuel_transfer | 634 | 0.3356 | 0.3076 | 0.3210 |
-| rendezvous_wait | 1009 | 0.3210 | 0.3003 | 0.3103 |
-| sanctions_tanker | 438 | 0.3959 | 0.2215 | 0.2840 |
-| longlining | 2086 | 0.2781 | 0.2267 | 0.2498 |
-| catch_transshipment | 595 | 0.2362 | 0.2454 | 0.2407 |
-| gps_spoofing | 459 | 0.2678 | 0.2135 | 0.2376 |
-| going_dark | 579 | 0.1779 | 0.2228 | 0.1979 |
-| mpa_fishing | 542 | 0.1534 | 0.1956 | 0.1719 |
-| unlicensed_fishing | 708 | 0.1176 | 0.1992 | 0.1479 |
-| research_survey | 1090 | 0.1315 | 0.1092 | 0.1193 |
-| rescue_assist | 97 | 0.3529 | 0.0619 | 0.1053 |
-| identity_swap | 78 | 1.0000 | 0.0128 | 0.0253 |
-| **macro** | 25,000 | — | — | **0.3176** |
+| at_anchor | 2837 | 0.5680 | 0.5682 | 0.5681 |
+| cargo_transit | 4441 | 0.5571 | 0.5769 | 0.5668 |
+| catch_transshipment | 595 | 0.2291 | 0.2437 | 0.2362 |
+| drifting_breakdown | 757 | 0.3204 | 0.3487 | 0.3340 |
+| fuel_transfer | 634 | 0.3256 | 0.3107 | 0.3180 |
+| going_dark | 579 | 0.1723 | 0.2211 | 0.1936 |
+| gps_spoofing | 459 | 0.2651 | 0.2397 | 0.2517 |
+| identity_swap | 78 | 0.5000 | 0.0128 | 0.0250 |
+| longlining | 2086 | 0.2760 | 0.2138 | 0.2410 |
+| mpa_fishing | 542 | 0.1569 | 0.2085 | 0.1791 |
+| purse_seining | 1723 | 0.6293 | 0.8375 | 0.7186 |
+| rendezvous_wait | 1009 | 0.3235 | 0.3142 | 0.3188 |
+| rescue_assist | 97 | 0.2778 | 0.0515 | 0.0870 |
+| research_survey | 1090 | 0.1416 | 0.1202 | 0.1300 |
+| sanctions_tanker | 438 | 0.3129 | 0.2215 | 0.2594 |
+| tanker_transit | 3461 | 0.4505 | 0.4704 | 0.4602 |
+| trawling | 3466 | 0.7350 | 0.5707 | 0.6425 |
+| unlicensed_fishing | 708 | 0.1269 | 0.2105 | 0.1583 |
+| **macro** | 25,000 | — | — | **0.3160** |
 
 Structure: the four high-support, behaviour-distinct classes carry the score; the rare and
 pair-defined classes (`identity_swap` 78, `rescue_assist` 97) are essentially unlearned —
@@ -89,39 +102,39 @@ Per-class joint of given vs predicted (`work/reports/c3_noise_estimate.csv`), se
 
 | given | n | off-diagonal | est. error rate | dominant confusion |
 |---|---:|---:|---:|---|
-| purse_seining | 1723 | 289 | **0.168** | longlining (247) |
-| cargo_transit | 4441 | 1811 | 0.408 | tanker_transit (1587) |
-| at_anchor | 2837 | 1194 | 0.421 | rendezvous_wait (596) |
-| trawling | 3466 | 1478 | 0.426 | longlining (332) |
-| tanker_transit | 3461 | 1830 | 0.529 | cargo_transit (1608) |
-| drifting_breakdown | 757 | 495 | 0.654 | at_anchor (377) |
-| fuel_transfer | 634 | 439 | 0.692 | at_anchor (308) |
-| rendezvous_wait | 1009 | 706 | 0.700 | at_anchor (522) |
-| catch_transshipment | 595 | 449 | 0.755 | longlining (103) |
-| longlining | 2086 | 1613 | 0.773 | purse_seining (652) |
-| going_dark | 579 | 450 | 0.777 | unlicensed_fishing (113) |
-| sanctions_tanker | 438 | 341 | 0.779 | cargo_transit (239) |
-| gps_spoofing | 459 | 361 | 0.787 | tanker_transit (229) |
-| unlicensed_fishing | 708 | 567 | 0.801 | longlining (148) |
-| mpa_fishing | 542 | 436 | 0.804 | unlicensed_fishing (106) |
-| research_survey | 1090 | 971 | 0.891 | trawling (388) |
-| rescue_assist | 97 | 91 | 0.938 | drifting_breakdown (51) |
-| identity_swap | 78 | 77 | 0.987 | tanker_transit (27) |
+| at_anchor | 2837 | 1225 | 0.432 | rendezvous_wait (610) |
+| cargo_transit | 4441 | 1879 | 0.423 | tanker_transit (1597) |
+| catch_transshipment | 595 | 450 | 0.756 | longlining (104) |
+| drifting_breakdown | 757 | 493 | 0.651 | at_anchor (369) |
+| fuel_transfer | 634 | 437 | 0.689 | at_anchor (305) |
+| going_dark | 579 | 451 | 0.779 | unlicensed_fishing (107) |
+| gps_spoofing | 459 | 349 | 0.760 | tanker_transit (223) |
+| identity_swap | 78 | 77 | 0.987 | tanker_transit (31) |
+| longlining | 2086 | 1640 | 0.786 | purse_seining (669) |
+| mpa_fishing | 542 | 429 | 0.791 | longlining (86) |
+| purse_seining | 1723 | 280 | 0.163 | longlining (236) |
+| rendezvous_wait | 1009 | 692 | 0.686 | at_anchor (493) |
+| rescue_assist | 97 | 92 | 0.949 | drifting_breakdown (52) |
+| research_survey | 1090 | 959 | 0.880 | trawling (388) |
+| sanctions_tanker | 438 | 341 | 0.778 | cargo_transit (247) |
+| tanker_transit | 3461 | 1833 | 0.530 | cargo_transit (1569) |
+| trawling | 3466 | 1488 | 0.429 | longlining (322) |
+| unlicensed_fishing | 708 | 559 | 0.789 | longlining (130) |
 
-Pooled off-diagonal share = **0.5439 (13,598 / 25,000)**.
+Pooled off-diagonal share = **0.5470 (13,674 / 25,000)**.
 
 **Read this carefully — it is an upper bound, not a mislabel rate.** It is dominated by *model
-error* at macro-F1 0.3176, not by label noise; a better model shrinks it toward the true noise
+error* at macro-F1 0.3160, not by label noise; a better model shrinks it toward the true noise
 level. The task brief states label noise is ~10 %, and nothing here estimates that: our models are
 too weak to separate "model is wrong" from "label is wrong". The one band where model error is
-smallest — **unanimous models and p ≥ 0.90** (n = 825, 3.3 % of ships) — has a conflict share of
-**0.0909**, which is the only number in this report that is plausibly of the same order as the
+smallest — **unanimous models and p ≥ 0.90** (n = 773, 3.1 % of ships) — has a conflict share of
+**0.0880**, which is the only number in this report that is plausibly of the same order as the
 stated noise level, and even that is still contaminated.
 
-`work/reports/c3_likely_mislabels.csv` (**DIAGNOSTIC-ONLY**, 13,598 rows, train ships only,
+`work/reports/c3_likely_mislabels.csv` (**DIAGNOSTIC-ONLY**, 13,674 rows, train ships only,
 columns `ship_id, given_label, predicted_label, confidence, models_giving_given_label,
-models_agreeing_with_prediction, note`) is sorted by confidence. 656 rows are conflicts at
-confidence ≥ 0.7; 5,014 are conflicts where all three models agree with the *prediction*.
+models_agreeing_with_prediction, note`) is sorted by confidence. 643 rows are conflicts at
+confidence ≥ 0.7; 4,961 are conflicts where all three models agree with the *prediction*.
 **It is not a relabelled training set** and must never be imported as a feature, prior or
 threshold (E2/E9/W-C3-1).
 
@@ -140,6 +153,12 @@ threshold (E2/E9/W-C3-1).
 6. **The ensemble is deliberately weak and small** (150 trees per model, 36 features, no pairwise
    reasoner, no threshold tuning). Its job is to make the harness runnable and comparable, not to
    be a good model — the C3 deliverable is the measurement protocol.
+7. **Every member sees all 36 features** (C3-FIX). XGBoost consumes `flag_code` /
+   `vessel_type_code` through `enable_categorical=True` rather than having them dropped, so the
+   three members are not silently comparing 34- and 36-feature views.
+8. **One seed (20261210) for every member.** Member diversity is a hyper-parameter property
+   (§1.4). Version 1 of this harness used `SEED+1` for the second LightGBM member, which violated
+   the single-project-seed policy; C3-FIX removed it and regenerated every number here.
 
 ## 6. Reusable interface
 
@@ -175,11 +194,11 @@ folds to stay comparable.
 Two consecutive runs, byte-identical (`md5sum` + `cmp`):
 
 ```
-a52cb9d069ca7300119fdce70a7dfb64  work/reports/c3_metrics.csv
-70054a38610f29c7afbf96cf551bafd8  work/reports/c3_per_class.csv
-d8c3cfc6d202ca23357480da7a21b255  work/reports/c3_noise_estimate.csv
-4bd72fc87e000dc4c97a7598d26a7a90  work/reports/c3_likely_mislabels.csv
-ebc054ca6314548d2e9c4440127a92f1  work/reports/c3_output.txt
+0fb5cc6438b793478109d4eca723e294  work/reports/c3_metrics.csv
+929e47682bc8c27ffdf52f5755ca1040  work/reports/c3_per_class.csv
+52603cc72017f4095296d61b83706d3e  work/reports/c3_noise_estimate.csv
+2a08d9065cfee6545a7d08867151281e  work/reports/c3_likely_mislabels.csv
+ea360b0e5cc888e71d2245d7848702e4  work/reports/c3_output.txt
 ```
 
 Data MD5s (unchanged vs the A1 baseline):
@@ -213,9 +232,9 @@ cosmetic — the C2 manifest and C2 log MD5s are **unchanged** after the edit an
 
 - The harness is in place; the next modelling workstream should plug better models into the same
   gate (C2 manifest + C1 folds) and report the same two numbers side by side.
-- **Do not** treat the clean-subset F1 (0.72–0.94) as an expected leaderboard score, and **do not**
-  train on `c3_likely_mislabels.csv`: with a 0.3176 macro-F1 model, most of those "conflicts" are
+- **Do not** treat the clean-subset F1 (0.61–0.94) as an expected leaderboard score, and **do not**
+  train on `c3_likely_mislabels.csv`: with a 0.3160 macro-F1 model, most of those "conflicts" are
   model errors, not mislabels.
 - A trustworthy label-noise estimate needs a materially better model than this baseline; until
-  then the only defensible statement is the unanimous-and-confident conflict share (0.0909 on 3.3 %
+  then the only defensible statement is the unanimous-and-confident conflict share (0.0880 on 3.1 %
   of ships), and even that is contaminated.

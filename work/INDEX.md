@@ -143,12 +143,16 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | **C3 likely mislabels** | `work/reports/c3_likely_mislabels.csv` | **DIAGNOSTIC-ONLY** (13,598 train ships; `ship_id, given_label, predicted_label, confidence, …`) — never a feature/prior/training signal |
 | C3 raw output | `work/reports/c3_output.txt` | full deterministic log |
 | C3 OOF cache | `work/reports/c3_oof_probs.parquet` | 25,000 × 21 OOF probability table (gitignored, label-derived diagnostic) |
+| C3-FIX task spec | `work/specs/C3_FIX_spec.md` | copy of record |
+| **C3-FIX report** | `work/reports/C3_FIX_report.md` | **authoritative** — single-seed fix, XGBoost categorical parity, regenerated metrics |
+| C3-FIX review spec | `work/specs/C3_FIX_REVIEW_spec.md` | copy of record |
 
-**C3 headline:** standard OOF macro-F1 **0.3176** (balanced weights; uniform 0.2980) on the C1
-primary folds; pre-registered clean-subset macro-F1 **0.8333** at p≥0.7 (n=2,536, 10.1 %) — diagnostic
-and optimistic, never used for selection. Pooled off-diagonal share 0.5439 is a model-error
-dominated **upper bound**, not a mislabel rate; the unanimous-and-p≥0.90 conflict share (0.0909 on
-3.3 % of ships) is the only number near the brief's ~10 % noise level.
+**C3 headline (post-C3-FIX, all members at seed 20261210 and all 36 features):** standard OOF
+macro-F1 **0.3160** (balanced weights; uniform 0.2968) on the C1 primary folds; pre-registered
+clean-subset macro-F1 **0.8333** at p≥0.7 (n=2,515, 10.1 %) — diagnostic and optimistic, never used
+for selection. Pooled off-diagonal share 0.5470 is a model-error dominated **upper bound**, not a
+mislabel rate; the unanimous-and-p≥0.90 conflict share (0.0880 on 3.1 % of ships) is the only
+number near the brief's ~10 % noise level.
 
 
 **C2 headline (post-C2-FIX2 values):** full candidate set AUC **1.0000**; geography-blind/pruned
