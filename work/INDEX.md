@@ -164,8 +164,11 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | FE1-FIX2 task spec | `work/specs/FE1_FIX2_spec.md` | copy of record (BLOCKER B2 sign-aware sector parsing) |
 | **FE1-FIX2 report** | `work/reports/FE1_FIX2_report.md` | **authoritative** — signed parse, 52,959-row bucket reconciliation, `licence_has_any` policy, E7 dt caveat |
 | FE1-FIX2 review spec | `work/specs/FE1_FIX2_REVIEW_spec.md` | copy of record |
+| FE1-FIX3 task spec | `work/specs/FE1_FIX3_spec.md` | copy of record (W1 masking, W2 licensed aggregation, report reconciliation) |
+| **FE1-FIX3 report** | `work/reports/FE1_FIX3_report.md` | **authoritative** — 126-ship W1 masking, `g[h]` aggregation, NaN count 10, static-count notes |
+| FE1-FIX3 review spec | `work/specs/FE1_FIX3_REVIEW_spec.md` | copy of record |
 
-**FE1 headline (post-FE1-FIX2):** 115 features across Groups 1–5 and 7 → **53 KEEP / 55 RELATIVISE
+**FE1 headline (post-FE1-FIX3):** 115 features across Groups 1–5 and 7 → **53 KEEP / 55 RELATIVISE
 / 7 DROP** after the C2 manifest gate (C2 decisions verbatim, C2-unseen features decided by the same
 label-free KS/rank rule). Production matrix carries KEEP only; RELATIVISE reach a model solely
 through `fold_relativise()` (per-fold AS statistics, label-free BB pool). Owner features are NaN for
@@ -176,8 +179,10 @@ now uses **canonical `AS{r}-{c}`/`BB{r}-{c}` sector ids** with a **sign-aware** 
 4,645 off-grid · 0 unparsed**; 27,664 licensed ships, 82.0 % with positive coverage, 7.5 % with
 expired-sector pings, 24.5 % with other-sector pings (previously 100 % — the integer-vs-string
 blocker). Static licence counts describe the licence record (off-grid rows included, identity
-`BB[-1,0]`); dynamic shares describe pings. E7 caveat: dt/gap features read raw pings, so ~1.0 % of
-steps are dt=0 (per-ship `dt_med` shifts ≤ 0.5 % when de-duplicated).
+`BB[-1,0]`); dynamic shares describe pings and are **NaN for 134 ships** (126 holding only
+off-grid licences — W1 masking — plus 8 with no in-grid ping). Exactly **10** production columns
+contain NaN (6 non-licence + 4 dynamic licence shares). E7 caveat: dt/gap features read raw pings,
+so ~1.0 % of steps are dt=0 (per-ship `dt_med` shifts ≤ 0.5 % when de-duplicated).
 
 **C3 headline (post-C3-FIX, all members at seed 20261210 and all 36 features):** standard OOF
 macro-F1 **0.3160** (balanced weights; uniform 0.2968) on the C1 primary folds; pre-registered

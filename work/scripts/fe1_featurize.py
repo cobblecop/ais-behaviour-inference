@@ -429,6 +429,21 @@ def licence_features(points: pd.DataFrame, lic: pd.DataFrame) -> pd.DataFrame:
     for c in ("licence_n_rows", "licence_n_sectors", "licence_n_gears"):
         out[c] = out[c].fillna(0.0)
     out["licence_has_any"] = (out["licence_n_rows"] > 0).astype(float)
+
+    # ---- W1: the dynamic licence block is undefined without an in-grid licence row -----------
+    # A ship whose licence rows are ALL off-grid holds licences (has_any=1, static counts kept)
+    # but holds nothing that could ever cover an in-grid ping. Reporting 0 % coverage / 0 %
+    # expired / 0 % other-sector for it would read as "licences present and satisfied", so the
+    # four dynamic shares are masked to NaN instead. Ships with no licence row at all keep
+    # has_any=0 and 0-shares (nothing is being suppressed: they hold no licence).
+    DYNAMIC = ("licence_cover_share", "licence_expired_share", "licence_other_sector_share",
+               "licence_out_of_grid_share")
+    has_in_grid = pd.Index(lic.loc[lic["sector_norm"].notna(), "ship_id"].unique())
+    all_offgrid_only = out.index.difference(has_in_grid).intersection(
+        out.index[out["licence_has_any"] > 0])
+    out.loc[all_offgrid_only, list(DYNAMIC)] = np.nan
+    p(f"    W1: {len(all_offgrid_only)} ships hold only off-grid licences -> dynamic licence "
+      f"shares masked to NaN (has_any=1, static counts kept)")
     p(f"    licences: {len(lic)} rows, {n_offgrid} off-grid (never matched), "
       f"{int(lic['sector_norm'].notna().sum())} in-grid; "
       f"pings OUT_OF_GRID = {int(oog.sum())} ({oog.mean():.1%})")
@@ -727,6 +742,16 @@ C2_ALIAS = {
     "dist_anchorage_km": "dist_nearest_anchorage_km",
 }
 
+# N3: semantic notes attached to the manifest row of features whose definition needs stating.
+STATIC_NOTE = {
+    "licence_n_sectors": "STATIC licence attribute: counts distinct licence identities the ship "
+                         "holds, INCLUDING off-grid ones as `REG[row,col]` tokens (e.g. BB[-1,0]); "
+                         "not a count of in-grid sectors visited",
+    "licence_n_rows": "STATIC licence attribute: every parsable licence row held, off-grid "
+                      "included",
+    "licence_has_any": "STATIC: 1 iff the ship holds >=1 parsable licence row (off-grid counts); "
+                       "dynamic licence shares are NaN when no row is in-grid",
+}
 DECISION_OVERRIDE = {
     # C2 manifest DROP rows that FE1 still computes (diagnostics only, never a model input)
     "lat_mean_priv": "DROP", "lon_mean_priv": "DROP",
@@ -904,16 +929,22 @@ def validate(base: pd.DataFrame, raw: pd.DataFrame, man: pd.DataFrame, guard: pd
         f"licence_other_sector_share not degenerate ({float((oth > 0).mean()):.1%} have "
         "other-sector pings; was 100% under the old integer/string mismatch)")
 
-    p("  [INFO] licence counts per split "
-      "(licensed / covered>0 / expired>0 / other-sector>0 / out-of-grid>0):")
+    p("  [INFO] per split — LICENSED ships only (has_any=1):")
+    p("    split      ships licensed covered>0 expired>0 other>0 oog>0 mean_cover")
     for sp, g in raw.groupby("split", sort=True):
-        n = len(g); h = g["licence_has_any"] == 1
-        p(f"    {sp:10s} ships={n:5d} licensed={int(h.sum()):5d} "
-          f"covered={int((g['licence_cover_share'] > 0).sum()):5d} "
-          f"expired={int((g['licence_expired_share'] > 0).sum()):5d} "
-          f"other={int((g['licence_other_sector_share'] > 0).sum()):5d} "
-          f"oog={int((g['licence_out_of_grid_share'] > 0).sum()):5d} "
-          f"mean_cover={g['licence_cover_share'].mean():.3f}")
+        h = g["licence_has_any"] == 1
+        gh = g[h]
+        p(f"    {sp:10s} {len(g):5d} {int(h.sum()):8d} {int((gh['licence_cover_share'] > 0).sum()):9d} "
+          f"{int((gh['licence_expired_share'] > 0).sum()):9d} "
+          f"{int((gh['licence_other_sector_share'] > 0).sum()):7d} "
+          f"{int((gh['licence_out_of_grid_share'] > 0).sum()):5d} "
+          f"{gh['licence_cover_share'].mean():10.3f}")
+    p("  [INFO] per split — ALL ships (context only; oog is a ping-side spatial share and is "
+      "defined for unlicensed ships too):")
+    for sp, g in raw.groupby("split", sort=True):
+        p(f"    {sp:10s} n={len(g):5d} all_oog>0={int((g['licence_out_of_grid_share'] > 0).sum()):5d} "
+          f"all_mean_oog={g['licence_out_of_grid_share'].mean():.3f} "
+          f"all_mean_cover={g['licence_cover_share'].mean():.3f}")
 
     grid_ids = set(sector_grid("AS").values()) | set(sector_grid("BB").values())
     chk(len(grid_ids) == 112, f"canonical sector grid has 112 unique ids (got {len(grid_ids)})")
@@ -957,7 +988,6 @@ def validate(base: pd.DataFrame, raw: pd.DataFrame, man: pd.DataFrame, guard: pd
         "every licence row has a static identity (in-grid id or REG[row,col])")
 
     # ---- W3 policy: licence_has_any / static counts describe the licence RECORD -------------
-    n_rec_ships = int(raw_lic.notna().shape[0])  # rows, not ships -- keep explicit below
     ships_with_rows = int(pd.read_csv(REPO / "licences.csv")["ship_id"].nunique())
     chk(int((raw["licence_has_any"] == 1).sum()) == ships_with_rows,
         f"licence_has_any == 1 for all {ships_with_rows} ships holding a licence row "
@@ -967,6 +997,31 @@ def validate(base: pd.DataFrame, raw: pd.DataFrame, man: pd.DataFrame, guard: pd
         "at n_rows=0)")
     chk(bool((raw.loc[raw["licence_has_any"] == 0, "licence_n_rows"] == 0).all()),
         "ships with no licence row get licence_has_any=0 and zero static counts (not NaN)")
+
+    # ---- W1: dynamic licence shares masked exactly where they are undefined -----------------
+    DYNAMIC = ["licence_cover_share", "licence_expired_share", "licence_other_sector_share",
+               "licence_out_of_grid_share"]
+    lic_all = pd.read_csv(REPO / "licences.csv")
+    in_grid_ships = set(lic_all.loc[lic_all["sector_id"].map(normalise_sector_id).notna(),
+                                    "ship_id"])
+    all_offgrid_ships = (set(lic_all["ship_id"]) - in_grid_ships)
+    mask_rows = raw["ship_id"].isin(all_offgrid_ships)
+    chk(int(mask_rows.sum()) == 126,
+        f"all-off-grid licensed ships = {int(mask_rows.sum())} (expected 126)")
+    chk(bool(raw.loc[mask_rows, DYNAMIC].isna().all().all()),
+        "W1: all 4 dynamic licence shares are NaN for every all-off-grid-licence ship")
+    chk(bool((raw.loc[mask_rows, "licence_has_any"] == 1).all()),
+        "W1: those ships keep licence_has_any = 1")
+    static_ok = (raw.loc[mask_rows, ["licence_n_rows", "licence_n_sectors",
+                                     "licence_n_gears"]] > 0).all().all()
+    chk(bool(static_ok), "W1: their static counts (n_rows/n_sectors/n_gears) stay populated")
+    defined = raw.loc[~mask_rows]
+    no_ingrid_ping = defined["licence_out_of_grid_share"].isna()
+    chk(int(no_ingrid_ping.sum()) == 8,
+        f"only the {int(no_ingrid_ping.sum())} ships with zero in-grid pings still have NaN "
+        "dynamic shares")
+    chk(bool(defined.loc[~no_ingrid_ping, DYNAMIC].notna().all().all()),
+        "every ship with an in-grid licence row and in-grid pings has a defined dynamic block")
 
     chk(not label_reads_in_source(), "AST scan: no train_labels.csv read/open call in this script")
     return ok
@@ -1056,6 +1111,8 @@ def main() -> int:
         else:
             dec = "RELATIVISE"
             note = "sea-dependent at ship level -> fold_relativise() only"
+        if f in STATIC_NOTE:
+            note = STATIC_NOTE[f]
         rows.append(dict(feature=f, group=assign_group(f), decision=dec,
                          source=SOURCE.get(assign_group(f), "derived in fe1_featurize.py"),
                          ks_vs_sea=round(float(ks), 4) if np.isfinite(ks) else "",

@@ -282,3 +282,26 @@ silently absorbed.
 
 **Status:** recorded deviation, bounding the effect at +0.5 % on `dt_med`. Any downstream claim
 about reporting cadence should be read as "raw-ping cadence including duplicate timestamps".
+
+---
+
+## W-FE1-4 — dynamic licence shares are NaN, not 0, for ships with no in-grid licence row
+
+**What:** `licence_cover_share`, `licence_expired_share`, `licence_other_sector_share` and
+`licence_out_of_grid_share` are set to NaN for the **126 ships** whose licence rows are all
+off-grid (train 45 · unlabelled 52 · test 29). Those ships keep `licence_has_any = 1` and their
+static counts (`licence_n_rows`, `licence_n_sectors`, `licence_n_gears`); a further 8 ships with no
+in-grid ping are NaN by division, so **134 ships** in total carry NaN dynamic shares.
+
+**Why:** reporting 0 % coverage for a ship that holds licences which cannot cover any modelled cell
+is a false "licensed and compliant" signal. The dynamic block is undefined, and downstream models
+must read `licence_has_any` (and the static counts) to distinguish "holds nothing" from "holds
+something off-grid".
+
+**Deliberate asymmetry:** `licence_out_of_grid_share` stays **defined** for ships with no licence
+row at all. It is a ping-side spatial share (where the ship went), not a statement about holdings,
+and dropping it for 37,336 ships would destroy a real signal.
+
+**Status:** recorded; enforced by six validation checks
+(`all-off-grid licensed ships = 126`, all four shares NaN for them, `has_any = 1`, static counts
+populated, only the 8 no-in-grid-ping ships otherwise NaN, and every other ship fully defined).

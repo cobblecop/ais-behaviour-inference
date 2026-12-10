@@ -74,14 +74,14 @@ dist_mpa_boundary_km,4,RELATIVISE,protected_zones / sectors / licences / ports /
 frac_in_mpa,4,RELATIVISE,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0323,0.51,C2 manifest decision applied verbatim
 frac_slow_in_mpa,4,RELATIVISE,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.1034,0.5397,sea-dependent at ship level -> fold_relativise() only
 last_port_same_sea,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0,0.5,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_cover_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0654,0.5323,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_expired_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0193,0.4903,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_has_any,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5279,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_cover_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0656,0.5324,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_expired_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0194,0.4903,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_has_any,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5279,STATIC: 1 iff the ship holds >=1 parsable licence row (off-grid counts); dynamic licence shares are NaN when no row is in-grid
 licence_n_gears,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5279,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_n_rows,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5209,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_n_sectors,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5209,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_other_sector_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0101,0.5046,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_out_of_grid_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0579,0.4714,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_n_rows,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5209,"STATIC licence attribute: every parsable licence row held, off-grid included"
+licence_n_sectors,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5209,"STATIC licence attribute: counts distinct licence identities the ship holds, INCLUDING off-grid ones as `REG[row,col]` tokens (e.g. BB[-1,0]); not a count of in-grid sectors visited"
+licence_other_sector_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0099,0.5045,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_out_of_grid_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0589,0.471,stable across seas at ship level (label-free KS/rank-AUC test)
 n_port_calls_asof,4,RELATIVISE,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0394,0.523,C2 manifest decision applied verbatim
 port_call_days_mean_asof,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0347,0.5168,stable across seas at ship level (label-free KS/rank-AUC test)
 days_since_reg_change,5,KEEP,vessels.csv + registry_history (E1 strict UTC) + owner aggregates (E2 guard),0.0068,0.4983,stable across seas at ship level (label-free KS/rank-AUC test)

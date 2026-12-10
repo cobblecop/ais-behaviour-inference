@@ -32,7 +32,7 @@ The ping side produced an **integer cell code**; `licences.csv` carries a **stri
 |---|---|---|
 | `licence_cover_share` | identically **0** | mean 0.286 train / 0.347 unlabelled+test |
 | `licence_expired_share` | identically **0** | nonzero for **7.5 %** of licensed ships |
-| `licence_other_sector_share` | identically **1.0** | nonzero for **24.3 %** |
+| `licence_other_sector_share` | identically **1.0** | nonzero for **24.0 %** |
 | `licence_n_rows` / `n_sectors` / `n_gears` | not distinct in meaning | unchanged source, now consistent with the match |
 
 Three features were dead and one was inverted (`other_sector = 1` for every licensed vessel is
@@ -91,30 +91,37 @@ The 4,645 off-grid licence rows reference negative or out-of-range cells (`BB-1-
 
 ## 4. Validation (printed every run, all PASS)
 
+> **Superseded by FE1-FIX2 / FE1-FIX3.** The block below is the FE1-FIX output as it stood at
+> commit `4a38ec4`; current values are 27,664 licensed ships, 4,645 off-grid licence rows,
+> 82.0 % / 7.5 % / 24.0 %, with W1 masking applied to 126 all-off-grid-licence ships. The full
+> current block lives in `FE1_report.md` §6 and `FE1_FIX3_report.md`.
+
 ```
-[PASS] licensed ships = 27626 (expected ~27.6k)
-[PASS] licence_cover_share non-constant for licensed ships (n_unique=2882, sd=0.402)
-[PASS] licence_cover_share is not all zero for licensed ships (82.1% have positive coverage)
+[PASS] licensed ships = 27664                      (was 27626 before the sign fix)
+[PASS] licence_cover_share non-constant for licensed ships (n_unique=2896, sd=0.401)
+[PASS] licence_cover_share is not all zero for licensed ships (82.0% have positive coverage)
 [PASS] licence_expired_share not degenerate (7.5% of licensed ships have expired-sector pings)
-[PASS] licence_other_sector_share not degenerate (24.3% have other-sector pings;
+[PASS] licence_other_sector_share not degenerate (24.0% have other-sector pings;
        was 100% under the old integer/string mismatch)
 [PASS] canonical sector grid has 112 unique ids (got 112)
 [PASS] normalise_sector_id is idempotent on canonical ids
-[PASS] every licence sector_id parses to a canonical id (0 unparsed)
-[PASS] licence rows outside the 56x2 sector grid = 1664 (reported, not silently matched)
+[PASS] every licence sector_id parses (0 unparsed)
+[PASS] licence buckets (canonical_in_grid=48314, dash_in_grid=0, out_of_grid=4645, unparsed=0)
+       = 52959 of 52959
 ```
 
-Per-split licence counts (licensed / covered>0 / expired>0 / other-sector>0 / out-of-grid>0):
+Per-split licence counts, **licensed ships only** (`g[h]`, FE1-FIX3 aggregation):
 
 ```
-test       ships=15000 licensed= 6710 covered= 5587 expired= 337 other=1647 oog=4672 mean_cover=0.347
-train      ships=25000 licensed= 9746 covered= 7810 expired=1097 other=2450 oog=9293 mean_cover=0.286
-unlabelled ships=25000 licensed=11170 covered= 9292 expired= 645 other=2651 oog=7878 mean_cover=0.347
+split      ships licensed covered>0 expired>0 other>0 oog>0 mean_cover
+test       15000     6711      5587       338    1625  1516      0.779
+train      25000     9782      7810      1099    2406  2655      0.735
+unlabelled 25000    11171      9292       647    2607  2439      0.781
 ```
 
-Sanity of the covered population: of the 27,626 licensed ships, 82.1 % have some in-sector
-coverage, 68.7 % are fully covered, 17.9 % have none (fishing outside their licensed sectors or
-dates), 7.5 % show expired-sector pings and 24.3 % show other-sector pings. Those proportions are
+Sanity of the covered population: of the 27,664 licensed ships, 82.0 % have some in-sector
+coverage, 68.6 % are fully covered, 17.5 % have none (fishing outside their licensed sectors or
+dates), 7.5 % show expired-sector pings and 24.0 % show other-sector pings. Those proportions are
 what a real licence-vs-behaviour mismatch looks like; identical 0/0/1 is what a broken key looks
 like.
 

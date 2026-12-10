@@ -13,6 +13,11 @@ Status: **succeeded**.
 > read from `sectors.csv`, licence ids are **normalised across all three dash dialects**, and
 > out-of-grid pings get an explicit `OUT_OF_GRID` bucket instead of being called "other sector".
 > All artefacts regenerated; see `FE1_FIX_report.md`.
+>
+> **FE1-FIX2** (`task_539cfc25f691`) made the parser sign-aware and reconciled all 52,959 licence
+> rows. **FE1-FIX3** (`task_5677a7b3032c`) masked the dynamic licence shares to NaN for the 126
+> ships holding only off-grid licences, corrected the per-split licensed aggregation and replaced
+> every superseded number in this report. See `FE1_FIX2_report.md` / `FE1_FIX3_report.md`.
 
 > ## ✅ LABEL-FREE
 > `train_labels.csv` was **never opened**. No label statistic, no label-derived feature/prior/
@@ -136,17 +141,27 @@ The first FE1 build assigned each ping an **integer** sector code (`row*7+col`) 
   ship holds, including off-grid ones (identity `BB[-1,0]`); a ship whose licences are all
   off-grid therefore has `licence_has_any = 1` with populated static counts and NaN dynamic
   shares. Ships holding no licence row at all get `licence_has_any = 0` and zero counts.
+  `licence_n_sectors` counts those off-grid identities (`BB[-1,0]`) as sectors — it is a static
+  count of licence records, not of in-grid sectors visited.
 
 Resulting distribution (all 65,000 ships, per split in `work/reports/fe1_output.txt`):
 
 | quantity | value |
 |---|---|
 | licensed ships | **27,664 / 65,000 (42.6 %)** — train 9,782 · unlabelled 11,171 · test 6,711 |
-| mean `licence_cover_share` | 0.286 (train) · 0.347 (unlabelled) · 0.347 (test) |
-| licensed ships with coverage > 0 | **82.0 %** (68.6 % fully covered, 18.0 % zero) |
+| mean `licence_cover_share` | 0.287 (train) · 0.348 (unlabelled) · 0.348 (test) |
+| licensed ships with coverage > 0 | **82.0 %** (68.6 % fully covered, 17.5 % zero) |
 | licensed ships with expired-sector pings | **7.5 %** |
-| licensed ships with other-sector pings | **24.5 %** (was 100 % before the fix) |
+| licensed ships with other-sector pings | **24.0 %** (was 100 % before the fix) |
+| ships with masked dynamic licence shares | **134** = 126 all-off-grid-licence (W1) + 8 no in-grid ping |
 | pings outside the grid | 19.2 % (train) · 16.3 % (unlabelled/test) |
+
+**W1 masking rule (implemented, asserted).** The four dynamic shares are undefined for a ship
+whose licence rows are all off-grid: they exist, but nothing they hold could ever cover an in-grid
+ping, so `0 %` coverage would read as "licensed and compliant". Those ships keep
+`licence_has_any = 1` and their static counts and get NaN instead. `licence_out_of_grid_share` is
+a **ping-side spatial share** and stays defined for ships with no licence row at all (`has_any=0`),
+because it measures where the ship went, not what it holds.
 
 **Sector-derived features are consistent with the bucket.** `n_sectors_visited`, `sector_entropy`
 and `gap_across_sector_n` are computed on the same canonical ids, with `OUT_OF_GRID` treated as one
@@ -224,38 +239,49 @@ artifact, because the artifact stores components and the fold code owns the stat
 [PASS] AST scan: no train_labels.csv read/open call in this script
 ```
 
-Licence-specific checks added in FE1-FIX (all PASS on the regenerated artefacts):
+Licence-specific checks, current values (all PASS on the regenerated artefacts; the 27,626 /
+1,664 / 82.1 % / 24.3 % block that stood here before FE1-FIX2 is **superseded**):
 
 ```
-[PASS] licensed ships = 27626 (expected ~27.6k)
-[PASS] licence_cover_share non-constant for licensed ships (n_unique=2882, sd=0.402)
-[PASS] licence_cover_share is not all zero for licensed ships (82.1% have positive coverage)
+[PASS] licensed ships = 27664 (expected ~27.6k)
+[PASS] licence_cover_share non-constant for licensed ships (n_unique=2896, sd=0.401)
+[PASS] licence_cover_share is not all zero for licensed ships (82.0% have positive coverage)
 [PASS] licence_expired_share not degenerate (7.5% of licensed ships have expired-sector pings)
-[PASS] licence_other_sector_share not degenerate (24.3% have other-sector pings;
+[PASS] licence_other_sector_share not degenerate (24.0% have other-sector pings;
        was 100% under the old integer/string mismatch)
 [PASS] canonical sector grid has 112 unique ids (got 112)
 [PASS] normalise_sector_id is idempotent on canonical ids
-[PASS] every licence sector_id parses to a canonical id (0 unparsed)
-[PASS] licence rows outside the 56x2 sector grid = 1664 (reported, not silently matched)
+[PASS] sign-aware parse on exact examples (7 cases, 0 wrong: [])
+[PASS] licence buckets sum to the row count (canonical_in_grid=48314, dash_in_grid=0,
+       out_of_grid=4645, unparsed=0) = 52959 of 52959
+[PASS] all-off-grid licensed ships = 126 (expected 126)
+[PASS] W1: all 4 dynamic licence shares are NaN for every all-off-grid-licence ship
+[PASS] W1: those ships keep licence_has_any = 1
+[PASS] only the 8 ships with zero in-grid pings still have NaN dynamic shares
 ```
 
-Per-split licence counts printed every run (licensed / covered>0 / expired>0 / other-sector>0 /
-out-of-grid>0 / mean coverage):
+Per-split licence counts, **licensed ships only** (`g[h]`), printed every run:
 
 ```
-test       ships=15000 licensed= 6710 covered= 5587 expired= 337 other=1647 oog=4672 mean_cover=0.347
-train      ships=25000 licensed= 9746 covered= 7810 expired=1097 other=2450 oog=9293 mean_cover=0.286
-unlabelled ships=25000 licensed=11170 covered= 9292 expired= 645 other=2651 oog=7878 mean_cover=0.347
+split      ships licensed covered>0 expired>0 other>0 oog>0 mean_cover
+test       15000     6711      5587       338    1625  1516      0.779
+train      25000     9782      7810      1099    2406  2655      0.735
+unlabelled 25000    11171      9292       647    2607  2439      0.781
 ```
 
-NaN handling is **explicit, not silent**: 14 production columns legitimately contain NaN —
-`rssi_shore_corr` (15 constant-rssi ships), `day_slow_share` (61) / `night_slow_share` (65, no
-pings in that half of the day), `days_since_prior_port_call` and `last_port_same_sea` (19,822, no
-as-of port call), `owner_shell_flag` (15,605, owner guard), and the 8 licence columns for the
-**8 ships whose every ping is off-grid** (undefined in-grid denominator — their static licence
-attributes are still populated). The 37,336 ships that hold no licence row at all are *not* NaN:
-they get `licence_has_any = 0` and zero counts, which is what "no licence on record" means. Trees handle NaN natively; the exact list and counts
-are printed every run so no downstream step has to guess.
+All-ship context, printed separately so the two are never confused: `licence_out_of_grid_share`
+is a **ping-side spatial share** and is defined for unlicensed ships too —
+test 4,643 ships > 0 (mean 0.136) · train 9,267 (0.162) · unlabelled 7,827 (0.138).
+
+NaN handling is **explicit, not silent**: exactly **10** production columns legitimately contain
+NaN — six non-licence (`rssi_shore_corr`, `day_slow_share`, `night_slow_share`,
+`days_since_prior_port_call`, `last_port_same_sea`, `owner_shell_flag`) and the **four dynamic
+licence shares** (`licence_cover_share`, `licence_expired_share`,
+`licence_other_sector_share`, `licence_out_of_grid_share`), which are undefined for **134 ships**
+= 126 whose licence rows are all off-grid (W1: masked, `licence_has_any` stays 1 and the static
+counts stay populated) + 8 with no in-grid ping. The 37,336 ships holding no licence row at all
+are *not* NaN: `licence_has_any = 0` with zero static counts. Trees handle NaN natively; the exact
+list is printed every run.
 
 ---
 
@@ -301,7 +327,7 @@ ac9b203f4ea5c2a6aa6730b24f668e93  registry_history.csv
 | **E7** duplicate aggregation | **applied** | per-ping dedup by (ship_id, ts) with averaging; rates use `count(distinct ts)` |
 | **E8** weights/thresholds | n/a | no model |
 | **E9** no sample_submission/LB | **honoured** | never read |
-| **E10** audit log | **this table** + `work/audit/E10_waivers.md` | label-free throughout; three written waivers: **W-FE1-1** (no per-ping gear field), **W-FE1-2** (`OUT_OF_GRID` bucket), **W-FE1-3** (dt/gap on raw timeline) |
+| **E10** audit log | **this table** + `work/audit/E10_waivers.md` | label-free throughout; four written waivers: **W-FE1-1** (no per-ping gear field), **W-FE1-2** (`OUT_OF_GRID` bucket), **W-FE1-3** (dt/gap on raw timeline), **W-FE1-4** (NaN dynamic licence shares for 126 all-off-grid ships) |
 
 ---
 

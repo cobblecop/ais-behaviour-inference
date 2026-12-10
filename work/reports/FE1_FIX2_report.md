@@ -76,7 +76,8 @@ One rule, applied everywhere and asserted in the run:
 * Consequence, deliberately chosen: a ship whose licences are all off-grid has
   `licence_has_any = 1`, populated static counts, and **NaN** dynamic shares — "holds licences,
   but none on the modelled grid". The alternative (0/NaN) would claim the ship holds no licence,
-  which is false.
+  which is false. *(This masking is implemented and asserted in **FE1-FIX3** for the 126 affected
+  ships; at this commit only the 8 no-in-grid-ping ships were NaN.)*
 * Ships holding no licence row at all: `licence_has_any = 0`, all static counts 0 (not NaN).
 * 65,000 − 27,664 = 37,336 ships are in that second group.
 
@@ -116,10 +117,11 @@ lost.
 [PASS] static counts populated for every ship with licence rows (no all-off-grid ship left at n_rows=0)
 [PASS] ships with no licence row get licence_has_any=0 and zero static counts (not NaN)
 [PASS] licensed ships = 27664 (expected ~27.6k)
-[PASS] licence_cover_share non-constant for licensed ships (n_unique=2896, sd=0.403)
+[PASS] licence_cover_share non-constant for licensed ships (n_unique=2896, sd=0.401)
 [PASS] licence_cover_share is not all zero for licensed ships (82.0% have positive coverage)
 [PASS] licence_expired_share not degenerate (7.5% of licensed ships have expired-sector pings)
-[PASS] licence_other_sector_share not degenerate (24.5% have other-sector pings)
+[PASS] licence_other_sector_share not degenerate (24.0% have other-sector pings;
+       the 24.5% quoted at commit e562452 predates the FE1-FIX3 W1 masking)
 [PASS] canonical sector grid has 112 unique ids (got 112)
 [PASS] AST scan: no train_labels.csv read/open call in this script
 ```
@@ -127,16 +129,21 @@ lost.
 All twelve original FE1 checks and the nine FE1-FIX licence checks still pass unchanged (row
 count, split sizes, DROP absence, RELATIVISE containment, owner guard ×4, inf scan).
 
-Per-split licence counts (licensed / covered>0 / expired>0 / other-sector>0 / out-of-grid>0 /
-mean coverage):
+Per-split licence counts, **licensed ships only** (`g[h]`; the aggregation was corrected in
+FE1-FIX3 — this block previously mixed all-ship `oog`/`mean_cover` with licensed counts):
 
 ```
-test       ships=15000 licensed= 6711 covered= 5587 expired= 338 other=1654 oog=4672 mean_cover=0.347
-train      ships=25000 licensed= 9782 covered= 7810 expired=1099 other=2451 oog=9293 mean_cover=0.286
-unlabelled ships=25000 licensed=11171 covered= 9292 expired= 647 other=2659 oog=7878 mean_cover=0.347
+split      ships licensed covered>0 expired>0 other>0 oog>0 mean_cover
+test       15000     6711      5587       338    1625  1516      0.779
+train      25000     9782      7810      1099    2406  2655      0.735
+unlabelled 25000    11171      9292       647    2607  2439      0.781
 ```
 
 ## 7. Artefacts (regenerated, two runs byte-identical)
+
+> **FE1-FIX3 regenerated these artefacts** (W1 masking + licensed aggregation). Current hashes:
+> `4374f2a8…` base · `075ef5b5…` raw · `b7712647…` manifest. The FE1-FIX2 hashes below are kept
+> for traceability.
 
 ```
 fe39f8cb15a7029b3dfeb740ee278cfc  work/features/fe1_base.parquet          65,000 x 56   8.2 MB
