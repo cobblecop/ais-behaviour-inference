@@ -75,4 +75,10 @@ Unchanged vs the A1 baseline.
 - `work/docs/MANDATORY_SPEC_BLOCK.md` — E2 owner-guard clarified (binding default vs comparison-only unsafe variant).
 - `work/docs/DARKFLEET_PLAN_v2.md` — matched the "COMPARISON-ONLY / CURRENTLY UNSAFE" wording.
 - `starter_notebook.ipynb` — added boilerplate comment to `random_state=0` cell (JSON valid).
-- `.gitignore` — widened wake pattern to `work/specs/*_wake*.md` (covers `*_wake_retry.md`); stray `-l` removed.
+- `.gitignore` — widened the wake pattern to `work/specs/*_wake*.md` (covers `*_wake_retry.md`).
+  This is the **only** change in that file for this task.
+
+> **Correction (C2).** An earlier draft of this section also claimed "stray `-l` removed" in this
+> commit. That was wrong: the stray `-l` file was already absent before this commit (A2-FIX had
+> removed it), so no `-l` deletion happened here. Corrected in the C2 commit
+> (`work/reports/C2_report.md` §9).

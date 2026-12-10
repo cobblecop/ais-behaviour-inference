@@ -17,4 +17,8 @@ DELIVERABLE
 BLOCKER / WARNING / NOTE findings with exact file/commit references and concrete fixes, then verdict (safe / conditional / unsafe). A review finding problems is still outcome=succeeded.
 
 FINISH (exactly once):
-orca orchestration send --from term_126612ac-5207-4cbc-bcb2-db7aca141203 --type worker_done --subject "C1-FINAL2 fresh-eyes review complete" --body "<3 sentences: what you reviewed, what you found, verdict>" --task-id <TASK_ID> --dispatch-id <DISPATCH_ID> --outcome succeeded --environment local
+orca orchestration send --from <TERMINAL_HANDLE_FROM_YOUR_DISPATCH_OR_WAKE_MESSAGE> --type worker_done --subject "C1-FINAL2 fresh-eyes review complete" --body "<3 sentences: what you reviewed, what you found, verdict>" --task-id <TASK_ID> --dispatch-id <DISPATCH_ID> --outcome succeeded --environment local
+
+Note: Orca reassigns the `--from term_...` handle per dispatch, so it is NEVER hard-coded in a
+spec. Always take the handle from the dispatch/wake message that delivered this task. The same
+rule applies to every future review spec.

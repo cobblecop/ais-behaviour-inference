@@ -168,3 +168,27 @@ stable macro-F1 OOF estimates).
 
 **Status:** waived, acknowledged, scoped to C1. Downstream E2 MUST consume these folds (not make
 random ones) and must not add any label statistic to a feature/test path.
+
+---
+
+## W-C2-1 — C2 label-free adversarial validation (RECORDED, no deviation)
+
+**What:** `work/scripts/c2_adversarial_validation.py` fits a *domain* discriminator
+(AS = 0 / BB = 1) over 51 per-ship candidate features on all 65,000 ships, re-runs it on the
+pruned and on the per-sea-relativised sets, and emits `work/reports/c2_feature_manifest.csv`
+(DROP / RELATIVISE / KEEP). Results: full 1.0000, pruned 0.9999, pruned+relativised 1.0000,
+KEEP-only 0.8004, BB-internal sanity 0.5027 (see `work/reports/C2_report.md`).
+
+**Why no waiver is required:** `train_labels.csv` was **never opened** and no label statistic,
+prior, threshold, pseudo-label or model input was produced. The target is a constructed domain
+flag, exactly as in E10 W1. The same constraints as W1 apply and are extended:
+
+- The 51 candidate aggregates and the cached matrix
+  (`work/reports/c2_candidate_matrix.parquet`) are **DIAGNOSTIC-ONLY**. A3/A4/A5 **MUST NOT**
+  import them as production features; production sea-relative versions are fit per fold under
+  E2/W3.
+- The discriminator is never used as a feature, a stack input or a prediction, and no submission
+  is produced.
+- `sample_submission.csv`, the leaderboard and the Kaggle token were not used.
+
+**Status:** recorded (not a deviation). No label touched.

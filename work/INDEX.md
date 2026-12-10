@@ -112,6 +112,23 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | **owner guard** | `work/reports/c1_owner_fold_guard.csv` | **tracked label-free** (`ship_id,owner_id,fold`) — owner features forbidden for these ships |
 | **forced-owner variant** | `work/reports/c1_folds_primary_forcedowner.csv` | **tracked label-free** sensitivity only (unsafe: 22,125-ship giant component; E2 keeps capped primary) |
 
+### C2 artifacts (label-free adversarial validation)
+
+| artifact | path | notes |
+|---|---|---|
+| C2 task spec | `work/specs/C2_spec.md` | copy of record |
+| C2 review spec | `work/specs/C2_REVIEW_spec.md` | copy of record (fresh-eyes diff review of C2) |
+| **C2 report** | `work/reports/C2_report.md` | **authoritative** — AS/BB adversarial ladder, residual AUC, diagnosis, E1–E10 audit, LABEL-FREE |
+| **feature manifest** | `work/reports/c2_feature_manifest.csv` | **tracked** machine-readable manifest: 51 candidates × DROP / RELATIVISE / KEEP + reasons (A3/A4/A5 MUST consume) |
+| C2 script | `work/scripts/c2_adversarial_validation.py` | seeded (20261210), deterministic, two runs byte-identical |
+| C2 raw output | `work/reports/c2_adversarial_output.txt` | KS table, rank-residual table, AUC ladder, gain/permutation importances, pairwise diagnosis |
+| C2 candidate matrix | `work/reports/c2_candidate_matrix.parquet` | 65,000 × 55 **DIAGNOSTIC-ONLY** per-ship candidate matrix (gitignored, regenerated deterministically; NOT a production feature file) |
+
+**C2 headline:** full candidate set AUC **1.0000**; geography-blind/pruned **0.9999** (reconciles
+B3's 0.9996 ± 0.0001, feature-set effect); pruned+relativised **residual AUC 1.0000** (per-sea z
+and per-sea rank both fail); KEEP-only **0.8004**; BB-internal sanity **0.5027**. The AS↔BB gap is
+**multivariate** and cannot be closed by feature pruning — see `C2_report.md` §4.
+
 ## Raw audit outputs (`work/reports/`)
 
 `a2_part1_output.txt` … `a2_part6_output.txt`, `check_utc_date_boundary_output.txt`,

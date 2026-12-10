@@ -1,0 +1,52 @@
+feature,family,decision,adversarial_gain_importance,adversarial_gain_share,adversarial_perm_importance,ks_as_vs_bb,residual_auc_after_per_sea_rank,as_mean,bb_mean,relativised_counterpart,reason
+track_month,raw,DROP,622204.9214,0.875894,0.0,1.0,0.5003,6.9678,10.4552,(none — calendar month is the shift itself),AS Jun-Aug vs BB Oct-Nov: the calendar month IS the shift
+nearest_port_id,raw,DROP,79654.5131,0.112132,0.0,0.9983,0.4905,3.7025,11.1303,dist_nearest_port_km,raw port id is a per-sea vocabulary (P01-P06 vs P11-P16)
+lon_mean,raw,DROP,8366.8255,0.011778,0.0,0.9984,0.5,72.2228,81.4584,(none — no sea-free replacement for absolute position),"raw longitude: KS ~0.99, direct sea fingerprint"
+wave_mean,raw,DROP,0.1642,0.0,0.0,0.1065,0.5,1.3212,1.2687,wave_anomaly_z,raw weather level is sea/season specific -> per-sea z (wave_anomaly_z)
+lat_mean,raw,DROP,0.1593,0.0,0.0,0.0662,0.5,14.8922,14.5363,(none — no sea-free replacement for absolute position),"raw latitude: AS~72E/BB~81E, direct sea fingerprint"
+wind_mean,raw,DROP,0.1216,0.0,0.0,0.0961,0.5,9.4816,8.9902,wind_anomaly_z,raw weather level is sea/season specific -> per-sea z (wind_anomaly_z)
+cur_mean,raw,DROP,0.0865,0.0,0.0,0.0841,0.5,0.7158,0.6524,cur_anomaly_z,raw current level is sea/season specific -> per-sea z (cur_anomaly_z)
+track_day,raw,DROP,0.0379,0.0,0.0,0.0231,0.499,15.1489,15.0215,(none — calendar day is the shift itself),day-of-month carries the same seasonal shift
+owner_fleet_size,static,DROP,0.0356,0.0,0.0,0.0072,0.5094,193.1854,192.0626,,owner identity: fenced by the E2 owner guard; not a transferable feature
+draught_std,static,DROP,0.0,0.0,0.0,0.0048,0.0127,0.0015,0.0051,,"99% exact zeros in both seas (a reporting artefact, not a measurement); the nonzero share is 0.8% AS vs 1.3% BB, so the value is a near-perfect sea fingerprint"
+last_port_id_asof,raw,DROP,0.0,0.0,0.0,0.7075,0.4381,1.8926,7.0608,days_since_prior_port_call,raw port id from as-of port_calls is a per-sea vocabulary
+mpa_zone_id,raw,DROP,0.0,0.0,0.0,0.0267,0.1561,-0.4365,-0.3321,"frac_in_mpa, dist_mpa_boundary_km",raw zone id is a per-sea vocabulary (ZAS*/ZBB*)
+sector_code,raw,DROP,0.0,0.0,0.0,0.1918,0.5007,26.5836,20.09,(none — sector grid is a per-sea vocabulary),raw sector id is a per-sea vocabulary (AS*/BB*)
+sog_slow_share,relativised,DROP,0.0,0.0,0.0,0.016,0.7879,0.1023,0.0972,,heavy point mass: per-sea rank still separates (residual AUC 0.79); use the deduplicated slow-time fraction from the behaviour pipeline instead
+gap_gt1h_share,relativised,RELATIVISE,114.7402,0.000162,0.0,0.699,0.5001,0.0145,0.0709,,"absolute scale shifts between seas (KS=0.699); replace with the per-sea quantile fitted per fold, not the raw value"
+dshore_mean,relativised,RELATIVISE,4.678,7e-06,0.0,0.0833,0.5,106.2694,118.1033,,"absolute km is not sea-invariant (coast/port/MPA geometry differs; KS=0.083); use the per-sea quantile (rank) value, not raw km"
+sog_std,relativised,RELATIVISE,3.907,6e-06,0.0,0.1659,0.5,0.4788,0.537,,"absolute scale shifts between seas (KS=0.166); replace with the per-sea quantile fitted per fold, not the raw value"
+dist_mpa_boundary_km,relativised,RELATIVISE,2.4953,4e-06,0.0,0.1431,0.5,243.0116,191.0454,,"absolute km is not sea-invariant (coast/port/MPA geometry differs; KS=0.143); use the per-sea quantile (rank) value, not raw km"
+dt_p90,relativised,RELATIVISE,2.0754,3e-06,0.0,0.6187,0.5,1577.3738,2893.5564,,"absolute scale shifts between seas (KS=0.619); replace with the per-sea quantile fitted per fold, not the raw value"
+sog_mean,relativised,RELATIVISE,1.8608,3e-06,0.0,0.2029,0.5,6.5292,5.2121,,"absolute scale shifts between seas (KS=0.203); replace with the per-sea quantile fitted per fold, not the raw value"
+depth_std,relativised,RELATIVISE,1.7598,2e-06,0.0,0.1254,0.5,479.2626,558.6204,,"absolute scale shifts between seas (KS=0.125); replace with the per-sea quantile fitted per fold, not the raw value"
+n_dedup,relativised,RELATIVISE,0.9875,1e-06,0.0,0.2648,0.5,179.7243,125.5002,,"absolute scale shifts between seas (KS=0.265); replace with the per-sea quantile fitted per fold, not the raw value"
+dt_med,relativised,RELATIVISE,0.9784,1e-06,0.0,0.2122,0.5,861.3348,1029.9297,,"absolute scale shifts between seas (KS=0.212); replace with the per-sea quantile fitted per fold, not the raw value"
+dshore_std,relativised,RELATIVISE,0.8449,1e-06,0.0,0.053,0.5,32.5417,31.7028,,"absolute km is not sea-invariant (coast/port/MPA geometry differs; KS=0.053); use the per-sea quantile (rank) value, not raw km"
+dist_nearest_port_km,relativised,RELATIVISE,0.7103,1e-06,0.0,0.0297,0.5,179.8096,172.6398,,"absolute km is not sea-invariant (coast/port/MPA geometry differs; KS=0.030); use the per-sea quantile (rank) value, not raw km"
+ping_rate_per_h,relativised,RELATIVISE,0.6342,1e-06,0.0,0.3916,0.5,3.9894,2.8063,,"absolute scale shifts between seas (KS=0.392); replace with the per-sea quantile fitted per fold, not the raw value"
+length_m,static,RELATIVISE,0.5773,1e-06,0.0,0.1889,0.5,129.1325,93.4795,,"absolute scale shifts between seas (KS=0.189); replace with the per-sea quantile fitted per fold, not the raw value"
+depth_mean,relativised,RELATIVISE,0.5081,1e-06,0.0,0.1185,0.5,1433.4368,1959.0422,,"absolute scale shifts between seas (KS=0.119); replace with the per-sea quantile fitted per fold, not the raw value"
+loa_mean,static,RELATIVISE,0.4378,1e-06,0.0,0.1852,0.5002,129.13,93.4795,,"absolute scale shifts between seas (KS=0.185); replace with the per-sea quantile fitted per fold, not the raw value"
+dist_nearest_anchorage_km,relativised,RELATIVISE,0.1084,0.0,0.0,0.1057,0.5,516.5192,448.1743,,"absolute km is not sea-invariant (coast/port/MPA geometry differs; KS=0.106); use the per-sea quantile (rank) value, not raw km"
+dist_nearest_commercial_km,relativised,RELATIVISE,0.0994,0.0,0.0,0.052,0.5,248.2462,262.58,,"absolute km is not sea-invariant (coast/port/MPA geometry differs; KS=0.052); use the per-sea quantile (rank) value, not raw km"
+sog_max,relativised,RELATIVISE,0.0782,0.0,0.0,0.2291,0.4999,7.5511,6.3344,,"absolute scale shifts between seas (KS=0.229); replace with the per-sea quantile fitted per fold, not the raw value"
+depth_grad,relativised,RELATIVISE,0.0726,0.0,0.0,0.1231,0.5,86.0848,121.4878,,"absolute scale shifts between seas (KS=0.123); replace with the per-sea quantile fitted per fold, not the raw value"
+n_raw,relativised,RELATIVISE,0.0528,0.0,0.0,0.2645,0.4999,181.5216,126.7552,,"absolute scale shifts between seas (KS=0.265); replace with the per-sea quantile fitted per fold, not the raw value"
+frac_in_mpa,relativised,RELATIVISE,0.0149,0.0,0.0,0.032,0.1561,0.0101,0.0158,,"sea-specific point mass: per-sea rank still separates (residual AUC=0.156); coarsen into per-fold per-sea quantile buckets, never use the raw value"
+gross_tonnage,static,RELATIVISE,0.0006,0.0,0.0,0.1732,0.5,9458.9992,4772.2828,,"absolute scale shifts between seas (KS=0.173); replace with the per-sea quantile fitted per fold, not the raw value"
+has_imo,static,RELATIVISE,0.0004,0.0,0.0,0.0422,0.7715,0.7286,0.6865,,"sea-specific point mass: per-sea rank still separates (residual AUC=0.772); coarsen into per-fold per-sea quantile buckets, never use the raw value"
+n_port_calls_asof,relativised,RELATIVISE,0.0002,0.0,0.0,0.0394,0.3939,1.2478,1.3368,,"sea-specific point mass: per-sea rank still separates (residual AUC=0.394); coarsen into per-fold per-sea quantile buckets, never use the raw value"
+dshore_min,relativised,RELATIVISE,0.0,0.0,0.0,0.1051,0.4629,56.7853,70.277,,"absolute km is not sea-invariant (coast/port/MPA geometry differs; KS=0.105); use the per-sea quantile (rank) value, not raw km"
+track_hours,relativised,KEEP,0.4162,1e-06,0.017798,0.0106,0.5,44.8569,44.5936,,stable across seas (KS=0.011); safe as a numeric feature
+night_share,relativised,KEEP,0.1641,0.0,0.019708,0.0423,0.5002,0.4998,0.5004,,already scale-free / sea-relative; KS=0.042 (small)
+draught_mean,static,KEEP,0.127,0.0,0.012106,0.0663,0.4999,7.5301,7.1603,,stable across seas (KS=0.066); safe as a numeric feature
+cur_anomaly_z,relativised,KEEP,0.1121,0.0,0.103788,0.0805,0.5,0.0,-0.0,,already scale-free / sea-relative; KS=0.081 (small)
+wind_anomaly_z,relativised,KEEP,0.0402,0.0,0.149996,0.0456,0.5,0.0,-0.0,,already scale-free / sea-relative; KS=0.046 (small)
+wave_anomaly_z,relativised,KEEP,0.0373,0.0,0.165382,0.0933,0.5,-0.0,0.0,,already scale-free / sea-relative; KS=0.093 (small)
+cur_along_cog,relativised,KEEP,0.0245,0.0,0.09936,0.0681,0.5,-0.0209,0.0156,,already scale-free / sea-relative; KS=0.068 (small)
+dup_share,relativised,KEEP,0.0201,0.0,0.036974,0.1086,0.5199,0.0098,0.0098,,already scale-free / sea-relative; KS=0.109 (small)
+year_built,static,KEEP,0.0143,0.0,-5.2e-05,0.0088,0.4872,2009.402,2009.5415,,stable across seas (KS=0.009); safe as a numeric feature
+days_since_prior_port_call,relativised,KEEP,0.0001,0.0,0.009679,0.0449,0.4577,29.8267,27.6302,,stable across seas (KS=0.045); safe as a numeric feature
+flag_code,static,KEEP,0.0,0.0,-0.002222,0.0061,0.5186,8.9748,8.9331,,"categorical registry code (global, never ordinal); mix differs between seas (KS=0.006) so use as categorical only"
+vessel_type_code,static,KEEP,0.0,0.0,0.001555,0.0358,0.5755,2.6668,2.5904,,"categorical registry code (global, never ordinal); mix differs between seas (KS=0.036) so use as categorical only"

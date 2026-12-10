@@ -13,6 +13,8 @@ outputs/*
 !work/reports/c1_folds_temporal.csv
 !work/reports/c1_owner_fold_guard.csv
 !work/reports/c1_folds_primary_forcedowner.csv
+# C2 feature manifest is a tiny label-free machine-readable deliverable (E2/A3 input)
+!work/reports/c2_feature_manifest.csv
 
 # --- Python / env ---------------------------------------------------------
 __pycache__/
