@@ -49,12 +49,14 @@ the repo root and are **never committed**. Do not modify, move, rename or delete
 ## Install / run
 
 The pinned dependency set is in `pyproject.toml`; `uv.lock` is the reproducibility source.
+The repo-local `.venv` is created by `uv sync` — see `work/reports/A2_FIX_report.md` §4
+(E4 goal met: repo-local .venv + uv.lock).
 
 ```bash
 # Option A — create a repo-local venv (recommended, E4 goal)
 uv sync
 
-# Option B — reuse the existing sibling venv (see E4 waiver in A2_FIX_report.md)
+# Option B — reuse the existing sibling venv (fallback for speed only)
 /home/noel/Hack4hack/Hack4Hack - ML Challenge/.venv/bin/python <script>
 ```
 

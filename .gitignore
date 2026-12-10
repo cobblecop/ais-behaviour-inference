@@ -16,7 +16,6 @@ __pycache__/
 venv/
 .pytest_cache/
 .ruff_cache/
-uv.lock.is-ok
 
 # --- Notebook / editor noise ---------------------------------------------
 .DS_Store

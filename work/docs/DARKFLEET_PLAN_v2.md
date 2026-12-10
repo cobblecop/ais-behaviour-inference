@@ -28,7 +28,19 @@ These are gates, not suggestions. A task that violates any of them is to be stop
 - Labels: 25,000 rows, 18 classes, counts exactly as in the original plan (cargo_transit 4441 … identity_swap 78, rescue_assist 97).
 - Registry crosstabs are exact: `cargo_transit` = 2598 tanker + 1668 cargo; `trawling` = 1827 research + 1496 fishing; fishing-with-trawling 98.9% licensed vs research 0.3%; sanctions 0.938 registry changes; `owner_num>300` 29.5% vs 12.0%.
 - Ports P01–P06/R01 (AS), P11–P16/R02 (BB); MPAs ZAS1–5 / ZBB1–5; 56 sectors per sea.
-- `registry_history` is **NOT** de facto safe: A2 found **82 / 21 / 24** registry changes at or after track start in train / unlabelled / test, so **E1's `date < track_start` filter is mandatory** and the same-day boundary must be decided explicitly (a change "on" the track-start day is post-start under `<`, and is excluded). (N2 — corrected in A2-FIX)
+- `registry_history` is **NOT** de facto safe, and the same-day boundary is now fixed by an explicit **strict** rule.
+  **Enforced E1 boundary (STRICT):** keep a change only if
+  `registry_history.date < date(track_start)`, comparing **calendar dates**, i.e.
+  `CAST(registry_history.date AS DATE) < CAST(to_timestamp(track_start_ts) AS DATE)`.
+  Under this rule a change on the **same calendar day** as track start is **EXCLUDED** (not as-of).
+  **Excluded-row counts (the mandatory filter):** **84 / 21 / 24** changes in
+  train / unlabelled / test, of which **2 / 0 / 0** are same-day (same calendar day as
+  track_start — dropped only by this strict rule) and **82 / 21 / 24** are on later days
+  (post-track under any rule).
+  *(For the record, the alternative loose rule `date < track_start` with the date taken at
+  midnight — same-day INCLUDED — would exclude only the later-day rows, 82 / 21 / 24; the
+  strict rule above is the one enforced because a same-day re-flag/rename cannot be assumed
+  to precede the first ping.)* (N2 — corrected in A2-FIX, boundary tightened in DOC-FIX)
 - Environment: `pyarrow 26.0.1`, `polars 2.2.0`, `duckdb 2.0.1`, `shapely 2.2.0`, `optuna 5.1.0`, pandas 3.1.2, numpy 2.5.5, torch 2.15.0+cpu, lightgbm 4.7.0, xgboost 3.4.1, catboost 1.2.10, sklearn 1.9.1. Local has no GPU; Kaggle GPU available (E5).
 
 ---

@@ -104,7 +104,7 @@ numbers. Raw output: `work/reports/a2_part6_output.txt`. It **does not read any 
 - `pyproject.toml`: pins the 13 verified packages (python 3.12). torch is sourced from the
   **PyTorch CPU index** (`explicit = true`) so resolution yields `torch 2.15.0+cpu` and does
   not pull CUDA wheels.
-- `uv.lock`: generated (`uv lock`, 114 KB) and re-locked after the CPU-torch source so the lock
+- `uv.lock`: generated (`uv lock`, 99,188 bytes / ~97 KiB) and re-locked after the CPU-torch source so the lock
   contains `torch 2.15.0+cpu` and **zero nvidia-* runtime packages** for the non-darwin marker
   (only xgboost's optional `nvidia-nccl-cu13` marker remains, an xgboost 3.4.1 upstream dep).
 - `README.md`: layout, install/run commands, no-leakage rule summary, Kaggle-private-notebook

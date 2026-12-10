@@ -196,9 +196,16 @@ track-start-only filtering still leaves in-window errors, so the check must be p
 | unlabelled | 8,987 | 21 (0.2%) |
 | test | 5,554 | 24 (0.4%) |
 
-Small but non-zero. Consistent with the plan's NOTE N2 ("registry is de facto safe") — but the
-filter is still required because 0.2–0.9% of changes postdate the track and the ship's own
-re-flagging/renaming *during* a trip is itself a sanctions-evasion signal, so timing matters.
+Small but non-zero. Note: the plan originally claimed in NOTE N2 that `registry_history` was
+"de facto safe" — that claim was **wrong and is corrected in A2-FIX/DOC-FIX**. **E1's
+`date < date(track_start)` filter is mandatory**: 0.2–0.9% of changes postdate the track, and the
+ship's own re-flagging/renaming *during* a trip is itself a sanctions-evasion signal, so timing
+matters. (Counts above are `date >= track_start`; the stricter `date >= date(track_start)` rule
+adopted in the plan gives 84 / 21 / 24 for train / unlabelled / test, adding 2 same-day train rows.)
+
+⚠ The plan's exact enforced boundary is the **strict** `date < date(track_start)` rule (see
+`work/docs/DARKFLEET_PLAN_v2.md` §1); the `date >= track_start` numbers in the table above are
+approximately equal but this report predates the tightening — use the plan's 84 / 21 / 24.
 
 ---
 

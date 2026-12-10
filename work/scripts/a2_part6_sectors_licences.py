@@ -9,9 +9,10 @@ Definition used for "in-grid" (matches the A2-FIX review expectation):
   sectors.csv, using inclusive bounds lat_min <= lat <= lat_max and lon_min <= lon <= lon_max.
   Both regions' sectors are considered (a ping may sit in an AS box on the BB grid's west edge).
 
-Run:
-  "/home/noel/Hack4hack/Hack4Hack - ML Challenge/.venv/bin/python" \
-      work/scripts/a2_part6_sectors_licences.py
+Run (from the repo root, with the pinned repo-local env):
+  uv run work/scripts/a2_part6_sectors_licences.py
+  # or the repo-local interpreter directly:
+  .venv/bin/python work/scripts/a2_part6_sectors_licences.py
 """
 import re
 from pathlib import Path
