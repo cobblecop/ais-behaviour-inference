@@ -147,10 +147,10 @@ Transit labels are unimodal on LOA (skew ≈ −0.15) but still bimodal on draug
 
 ## 6. Misdeclaration candidates (DIAGNOSTIC ONLY)
 
-`|ping_LOA − registry_length|` is **0.25–0.29 m across ALL (label, type) cells** — i.e. the ping
-dimensions are **near-copies (<=0.30 m)** of the registry length. **Consequence: there is no independent
-size signal to detect misdeclaration; the agreement is circular.** Misdeclaration can therefore
-*not* be inferred from LOA agreement — any such feature would be tautological.
+The ping dimensions (`dim_bow`+`dim_stern`) are **near-copies of registry `length_m` (<=0.30 m)**
+across all (label, type) cells. **Consequence: there is no independent size signal to detect
+misdeclaration; the agreement is circular.** Misdeclaration can therefore *not* be inferred from
+LOA agreement — any such feature would be tautological.
 
 ## 7. Conclusion & recommended downstream treatment
 

@@ -28,7 +28,11 @@ E8. Uniform/balanced weights + per-class thresholds; no empirical-prior weightin
     label smoothing that flattens rare classes; binary detectors for rare classes.
 E9. Never use sample_submission labels (all cargo_transit placeholders) or leaderboard
     feedback as signal. Final file: exactly 15,000 rows, columns id,label, exact 18 spellings.
-E10. Record an E1-E10 audit in your report; any deviation needs a written waiver.
+E10. Record an E1-E10 audit in your report; any deviation needs a written waiver. Re-running an
+    already-committed diagnostic SOLELY for a byte-identical reproducibility check is permitted
+    if disclosed in the report (see W4); it is NOT a precedent for ad-hoc label reads, and any
+    new label analysis still requires a fresh explicit authorisation. No new label-derived
+    artifact (feature, prior, threshold, pseudo-label, model input) may result from such a re-run.
 
 Data facts: train 25k AS / unlabelled 25k BB / test 15k BB, pairwise-disjoint ship IDs;
 pings 4,538,039 / 3,171,783 / 1,898,423; ts is Unix seconds; 18 labels with identity_swap=78,

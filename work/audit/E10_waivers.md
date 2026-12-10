@@ -91,3 +91,29 @@ to diagnostic EDA on training ships. Every label-derived table is marked **DIAGN
 
 **Status:** waived, acknowledged, scoped to B2 only. A3/A4/A5 must not import any B2
 label-derived aggregate.
+
+---
+
+## W4 — B2-FIX procedural deviation: disclosed byte-identical reproducibility re-run (WAIVED)
+
+**Deviation:** the B2-FIX worker re-opened `train_labels.csv` to re-run the already-committed
+`work/scripts/b2_label_type_puzzle.py` for the item-6 `diff -q` reproducibility check, despite the
+B2-FIX task's literal "do NOT open `train_labels.csv` again" rule.
+
+**Decision: WAIVED** (coordinator's explicit decision).
+
+**Rationale:**
+- It was a faithful re-execution of a diagnostic already authorised under **E10 W3**.
+- The output was **byte-identical** to the committed
+  `work/reports/b2_label_type_puzzle_output.txt` (`diff -q` clean).
+- It produced **no new label-derived statistic, feature, model input, or test path**, and the
+  script performs **no write** to any data file.
+
+**Standing rule (binding on all future tasks):**
+> Re-running an already-committed diagnostic **solely** for byte-identical reproducibility
+> verification is permitted **if disclosed in the task report**. This is **NOT** a precedent for
+> ad-hoc label reads — any **new** label analysis still requires a **fresh explicit
+> authorisation**, and such a re-run may not create any new label-derived artifact (feature,
+> prior, threshold, pseudo-label, model input).
+
+**Status:** waived, acknowledged, recorded as a one-off with a standing rule attached.

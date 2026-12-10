@@ -42,6 +42,7 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | B2 review spec | `work/specs/B2_REVIEW_spec.md` | *(created in repo)* | copy of record |
 | **B2 report** | `work/reports/B2_report.md` | *(created in repo)* | **authoritative** (label/registry puzzle, DIAGNOSTIC ONLY) |
 | B2-FIX task spec | `work/specs/B2_FIX_spec.md` | *(created in repo)* | copy of record |
+| B2-FIX review spec | `work/specs/B2_FIX_REVIEW_spec.md` | *(created in repo)* | copy of record |
 | **B2-FIX report** | `work/reports/B2_FIX_report.md` | *(created in repo)* | **authoritative** |
 
 > **Wake-file policy (A3-UNBLOCK):** `work/specs/*_wake.md` are **durable on disk but gitignored
