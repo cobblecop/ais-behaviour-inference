@@ -16,7 +16,7 @@ q=f"""select ship_id,
   avg(current_speed) cur_mean, avg(dist_shore_km) dshore_mean,
   avg(depth_m) depth_mean, avg(sog) sog_mean, max(sog) sog_max,
   avg(is_night) night_frac
-from read_parquet('{WS}/train_pings.parquet') group by ship_id"""
+from read_parquet('{WS}/train_pings.parquet') group by ship_id order by ship_id"""
 
 AS = con.execute(q).df(); 
 q2=f"""select ship_id,
@@ -26,7 +26,7 @@ q2=f"""select ship_id,
   avg(current_speed) cur_mean, avg(dist_shore_km) dshore_mean,
   avg(depth_m) depth_mean, avg(sog) sog_mean, max(sog) sog_max,
   avg(is_night) night_frac
-from read_parquet('{WS}/unlabelled_pings.parquet') group by ship_id"""
+from read_parquet('{WS}/unlabelled_pings.parquet') group by ship_id order by ship_id"""
 BB1=con.execute(q2).df()
 q3=f"""select ship_id,
   count(*) n_raw, count(distinct ts) n_dedup,
@@ -35,7 +35,7 @@ q3=f"""select ship_id,
   avg(current_speed) cur_mean, avg(dist_shore_km) dshore_mean,
   avg(depth_m) depth_mean, avg(sog) sog_mean, max(sog) sog_max,
   avg(is_night) night_frac
-from read_parquet('{WS}/test_pings.parquet') group by ship_id"""
+from read_parquet('{WS}/test_pings.parquet') group by ship_id order by ship_id"""
 BB2=con.execute(q3).df()
 AS['sea']='AS'; BB1['sea']='BB'; BB2['sea']='BB'
 AS=AS.drop(columns=['sea_placeholder'])
@@ -54,10 +54,10 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import roc_auc_score
 X = pd.concat([AS[feats],BB[feats]],ignore_index=True).fillna(0)
 y = np.r_[np.zeros(len(AS)),np.ones(len(BB))]
-skf=StratifiedKFold(5,shuffle=True,random_state=0)
+skf=StratifiedKFold(5,shuffle=True,random_state=20261210)
 oof=np.zeros(len(y)); imps=np.zeros(len(feats))
 for tr,va in skf.split(X,y):
-    m=LGBMClassifier(n_estimators=300,learning_rate=0.05,num_leaves=31,verbose=-1,n_jobs=6)
+    m=LGBMClassifier(n_estimators=300,learning_rate=0.05,num_leaves=31,verbose=-1,n_jobs=6,random_state=20261210,deterministic=True,force_row_wise=True)
     m.fit(X.iloc[tr],y[tr])
     oof[va]=m.predict_proba(X.iloc[va])[:,1]
     imps+=m.feature_importances_

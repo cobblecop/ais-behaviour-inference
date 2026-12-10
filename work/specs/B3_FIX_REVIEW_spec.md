@@ -1,5 +1,7 @@
 Fresh-eyes diff review of B3-FIX — read-only
 
+> **Seed history note.** Historical outputs referenced here used seed 42 (B3) / 0 (A2-5b); superseded by the binding project seed 20261210 (C1-FIX).
+
 Reviewer: DeepSeek V4.1 Flash 1017. Do NOT modify ANY file, do NOT train, do NOT write code/submissions, do NOT handle the token.
 
 Review target: git DIFF after baseline a8d77e9 (`git log --oneline a8d77e9..HEAD`, `git diff a8d77e9..HEAD`). Read work/specs/B3_FIX_spec.md, work/reports/B3_FIX_report.md, work/reports/B3_report.md, work/scripts/b3_domain_shift.py, work/reports/b3_*_output.txt, work/INDEX.md, git status.

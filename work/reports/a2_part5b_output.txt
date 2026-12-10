@@ -17,12 +17,12 @@ sog_max      |     7.551 |     6.334 |     5.300 |     4.400 |    4.608 |    3.8
 night_frac   |     0.500 |     0.500 |     0.500 |     0.500 |    0.083 |    0.094
 
 ### Adversarial validation AUC (AS vs BB), 5-fold, per-ship features only
-AUC = 0.9322   (0.5 = indistinguishable, >0.7 = strong shift)
+AUC = 0.9326   (0.5 = indistinguishable, >0.7 = strong shift)
 
 feature importance (top 6):
-  sog_mean         8218  (18.3%)
-  depth_mean       7636  (17.0%)
-  sog_max          5428  (12.1%)
-  dshore_mean      5124  (11.4%)
-  cur_mean         4642  (10.3%)
-  wind_mean        3307  (7.3%)
+  sog_mean         8132  (18.1%)
+  depth_mean       7627  (16.9%)
+  sog_max          5432  (12.1%)
+  dshore_mean      5129  (11.4%)
+  cur_mean         4665  (10.4%)
+  wind_mean        3254  (7.2%)

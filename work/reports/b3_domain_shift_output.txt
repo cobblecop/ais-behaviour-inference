@@ -79,35 +79,35 @@ Top 12 shifted by KS:
 5-fold adversarial AUC (AS vs BB) = 1.0000 +/- 0.0000   (0.5=indistinguishable)
 
 Top 15 discriminator importances (mean over folds):
-  dt_p99             1123.40
-  lon_mean           1120.60
-  dt_med             789.80
+  lon_mean           1114.00
+  dt_p99             998.60
   gap_gt1h           734.60
-  dt_p90             467.40
-  n_raw              402.80
-  dshore_mean        343.40
-  track_hours        227.40
-  depth_mean         217.40
-  loa_mean           212.60
-  dt_max             190.80
-  sog_max            144.20
-  lat_mean           130.80
-  wind_cur_ratio     128.40
-  sog_mean           107.80
+  dt_med             711.20
+  n_raw              423.80
+  dt_p90             398.80
+  dshore_mean        370.40
+  track_hours        304.40
+  loa_mean           237.00
+  depth_mean         230.20
+  dt_max             142.80
+  wind_cur_ratio     141.40
+  rotm128_share      126.00
+  lat_mean           125.80
+  sog_mean           120.80
 
-GEOGRAPHY-BLIND 5-fold adversarial AUC (raw lat/lon removed) = 0.9996 +/- 0.0000
+GEOGRAPHY-BLIND 5-fold adversarial AUC (raw lat/lon removed) = 0.9996 +/- 0.0001
   top 10 (geography-blind):
-    dt_med             1512.60
-    dt_p90             1344.80
-    dt_p99             523.20
-    sog_mean           395.00
-    track_hours        377.40
-    depth_mean         366.80
-    gap_gt1h           359.80
-    length_m           303.20
-    sog_std            265.00
-    dt_max             256.00
+    dt_med             1505.20
+    dt_p90             1350.40
+    dt_p99             516.80
+    sog_mean           388.60
+    depth_mean         377.20
+    track_hours        372.80
+    gap_gt1h           355.60
+    sog_std            261.20
+    length_m           250.20
+    loa_mean           228.00
 
-contrast: unlabelled vs test (both BB) 5-fold AUC = 0.5051 +/- 0.0032
+contrast: unlabelled vs test (both BB) 5-fold AUC = 0.4985 +/- 0.0037
 
 NOTE: all of this is LABEL-FREE. No label file was read. The discriminator is DIAGNOSTIC ONLY and must never be used as a feature or for predictions.

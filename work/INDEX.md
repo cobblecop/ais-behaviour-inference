@@ -86,6 +86,23 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | `b1_ping_quality.py` | `work/reports/b1_ping_quality_output.txt` | **B1** label-free ping quality + physics audit |
 | `b2_label_type_puzzle.py` | `work/reports/b2_label_type_puzzle_output.txt` | **B2** label/registry puzzle — DIAGNOSTIC ONLY (reads train_labels.csv) |
 | `b3_domain_shift.py` | `work/reports/b3_domain_shift_output.txt` | **B3** AS vs BB domain-shift audit — LABEL-FREE |
+| `c1_make_folds.py` | `work/reports/c1_output.txt` | **C1** OOD CV fold design (seed 20261210) — labels used only to stratify folds |
+
+### C1 / C1-FIX artifacts
+
+| artifact | path | notes |
+|---|---|---|
+| C1 task spec | `work/specs/C1_spec.md` | copy of record (seed-20261210 policy) |
+| C1 review spec | `work/specs/C1_REVIEW_spec.md` | copy of record |
+| C1-FIX task spec | `work/specs/C1_FIX_spec.md` | copy of record |
+| **C1 report** | `work/reports/C1_report.md` | **authoritative** CV design |
+| **C1-FIX report** | `work/reports/C1_FIX_report.md` | **authoritative** seed closure + owner guard + circular region |
+| C1 script | `work/scripts/c1_make_folds.py` | seeded, deterministic, reusable |
+| C1 raw output | `work/reports/c1_output.txt` | component sizes, per-fold class counts, checks |
+| **primary folds** | `work/reports/c1_folds_primary.csv` | **tracked label-free deliverable** (`ship_id,fold,split_type`) — E2 MUST consume |
+| region folds | `work/reports/c1_folds_region.csv` | **tracked label-free** leave-one-region-out (OOD stress test) |
+| temporal folds | `work/reports/c1_folds_temporal.csv` | **tracked label-free** temporal holdout (OOD stress test) |
+| **owner guard** | `work/reports/c1_owner_fold_guard.csv` | **tracked label-free** (`ship_id,owner_id,fold`) — owner features forbidden for these ships |
 
 ## Raw audit outputs (`work/reports/`)
 

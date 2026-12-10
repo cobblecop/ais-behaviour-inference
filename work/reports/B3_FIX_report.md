@@ -1,5 +1,7 @@
 # B3-FIX — deterministic discriminator + report corrections
 
+> **Seed history note.** Numbers/values in this document that were produced before C1-FIX used the historical seed 42 (B3) or 0 (A2 part 5b). They are **superseded by the binding project seed 20261210**; the currently-committed B3 output and this report's AUC figures were regenerated at seed 20261210 (see `work/reports/C1_FIX_report.md`). Treat any residual '42' mention as historical context only.
+
 Task: `task_b9eafdd1c293` / dispatch `ctx_4131b44ae378`
 Workspace: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 Env: repo-local `.venv` via `uv run` (python 3.12.13)

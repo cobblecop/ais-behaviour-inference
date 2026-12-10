@@ -1,5 +1,7 @@
 # B3 — Arabian Sea vs Bay of Bengal domain-shift audit
 
+> **Seed history note.** Numbers/values in this document that were produced before C1-FIX used the historical seed 42 (B3) or 0 (A2 part 5b). They are **superseded by the binding project seed 20261210**; the currently-committed B3 output and this report's AUC figures were regenerated at seed 20261210 (see `work/reports/C1_FIX_report.md`). Treat any residual '42' mention as historical context only.
+
 Task: `task_8ea0f42b7873` / dispatch `ctx_7ad2e61e4cb2`
 Workspace: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 Env: repo-local `.venv` via `uv run` (python 3.12.13)
@@ -20,11 +22,11 @@ Script: `work/scripts/b3_domain_shift.py` → raw output `work/reports/b3_domain
 **The AS↔BB shift is near-total and is embedded in *behavioural/environmental/coverage*
 features, not only in raw coordinates.** Raw `lon` alone separates AS from BB almost perfectly
 (KS = 0.998), but **removing raw lat/lon still leaves a geography-blind 5-fold adversarial AUC of
-0.9996 ± 0.0000** — driven by *gap cadence, depth, speed and vessel size*. So dropping raw coordinates is
+0.9996 ± 0.0001** — driven by *gap cadence, depth, speed and vessel size*. So dropping raw coordinates is
 necessary but **not sufficient**: the per-ship behaviour features themselves carry the sea
 identity and must be relativised (per-domain z-scores / quantile ranks) before they can transfer.
 
-Contrast: **unlabelled vs test (both BB) 5-fold AUC = 0.5051 ± 0.0032** — statistically indistinguishable, which
+Contrast: **unlabelled vs test (both BB) 5-fold AUC = 0.4985 ± 0.0037** — statistically indistinguishable, which
 is the sanity check that the 0.9996 is a genuine AS↔BB difference, not a random-split artefact.
 
 ## 2. Per-feature shift ranking (AS vs BB), by KS
@@ -76,9 +78,9 @@ Seeded **5-fold StratifiedKFold** (mean ± std over folds), LightGBM with
 
 | variant | 5-fold AUC (mean ± std) | top drivers |
 |---|---:|---|
-| all features | **1.0000 ± 0.0000** | `dt_p99`, `lon_mean`, `dt_med`, `gap_gt1h`, `dt_p90`, `n_raw` |
-| **geography-blind (no raw lat/lon)** | **0.9996 ± 0.0000** | `dt_med`, `dt_p90`, `dt_p99`, `sog_mean`, `track_hours`, `depth_mean`, `gap_gt1h`, `length_m`, `sog_std`, `dt_max` |
-| unlabelled vs test (both BB) — sanity | 0.5051 ± 0.0032 | (≈ chance, as expected) |
+| all features | **1.0000 ± 0.0000** | `lon_mean`, `dt_p99`, `gap_gt1h`, `dt_med`, `n_raw`, `dt_p90` |
+| **geography-blind (no raw lat/lon)** | **0.9996 ± 0.0001** | `dt_med`, `dt_p90`, `dt_p99`, `sog_mean`, `depth_mean`, `track_hours`, `gap_gt1h`, `sog_std`, `length_m`, `loa_mean` |
+| unlabelled vs test (both BB) — sanity | 0.4985 ± 0.0037 | (≈ chance, as expected) |
 
 Interpretation: the two seas are **perfectly separable** even after removing coordinates, because
 the *covariate distributions themselves* (reporting cadence, gap structure, depth, speed, size)

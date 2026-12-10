@@ -52,23 +52,25 @@ encounter pairs split across folds: 0  OK
 owners spanning >1 fold: 182 / 3,336 (expected 0 after owner grouping; exceptions documented)
 ship set partition: OK
 
+owner-fold GUARD: 182 multi-fold owners, 15,605 ships -> c1_owner_fold_guard.csv (owner-derived features forbidden)
+
 wrote c1_folds_primary.csv  rows=25,000  cols=['ship_id', 'fold', 'split_type']
 
 ==============================================================================
 SECONDARY OOD: leave-one-region-out (KMeans k=5 on label-free geo/env)
 ==============================================================================
-cluster ship counts: c0:5366, c1:4718, c2:4496, c3:4369, c4:6051
+cluster ship counts: c0:5835, c1:6068, c2:2954, c3:4781, c4:5362
 
 region x primary-fold ship counts (sanity, not enforced):
 fold     0     1     2     3     4
 fold                              
-0     1069  1017  1054  1088  1138
-1      953   950   957   907   951
-2      880   886   915   904   911
-3      863   914   877   870   845
-4     1235  1233  1197  1231  1155
+0     1175  1109  1132  1212  1207
+1     1227  1233  1242  1140  1226
+2      573   569   592   625   595
+3      989   973   950   942   927
+4     1036  1116  1084  1081  1045
 
-NOTE: leave-one-region-out intentionally MAY split encounter pairs across regions (pairs split = 502); it is an OOD stress test, not the grouped CV.
+NOTE: leave-one-region-out intentionally MAY split encounter pairs across regions (pairs split = 512); it is an OOD stress test, not the grouped CV.
 wrote c1_folds_region.csv  rows=25,000
 
 ==============================================================================
@@ -79,6 +81,6 @@ temporal fold ship counts: 0:19527, 1:5473
   NOTE: temporal holdout may split pairs by time (pairs split = 7)
 wrote c1_folds_temporal.csv  rows=25,000
 
-fold-file schema check: all three files = [ship_id, fold, split_type] (no label) OK
+fold-file schema check: 3 fold files = [ship_id, fold, split_type]; guard = [ship_id, owner_id, fold] (all NO label column) OK
 
 NOTE: labels were used ONLY to stratify the primary train folds (W-C1-1). No label statistic is written to any fold file, feature, model, or test path.

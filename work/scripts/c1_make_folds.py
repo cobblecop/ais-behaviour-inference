@@ -317,6 +317,22 @@ def main():
                          "split_type": "primary_sgkf"})
     prim = prim.sort_values("ship_id").reset_index(drop=True)
     prim.to_csv(OUT_DIR / "c1_folds_primary.csv", index=False)
+
+    # ---- owner-fold leakage GUARD (label-free; E2 must consult this) ----
+    # list every ship whose owner_id spans >1 fold so E2 can forbid owner-derived features
+    # (owner fleet size, owner mean reg changes, owner type entropy, shell-owner flags) for them.
+    vt = vessels[["ship_id", "owner_id"]].dropna().copy()
+    vt["fold"] = vt.ship_id.map(fold_of)
+    vt = vt.dropna(subset=["fold"])
+    span = vt.groupby("owner_id")["fold"].nunique()
+    multi_owners = sorted(span[span > 1].index)
+    guard = vt[vt.owner_id.isin(multi_owners)][["ship_id", "owner_id", "fold"]].copy()
+    guard = guard.sort_values(["owner_id", "ship_id"]).reset_index(drop=True)
+    guard["fold"] = guard["fold"].astype(int)
+    guard.to_csv(OUT_DIR / "c1_owner_fold_guard.csv", index=False)
+    p(f"\nowner-fold GUARD: {len(multi_owners):,} multi-fold owners, "
+      f"{len(guard):,} ships -> c1_owner_fold_guard.csv (owner-derived features forbidden)")
+
     p(f"\nwrote c1_folds_primary.csv  rows={len(prim):,}  "
       f"cols={list(prim.columns)}")
 
@@ -325,15 +341,20 @@ def main():
     p(f"SECONDARY OOD: leave-one-region-out (KMeans k={REGION_K} on label-free geo/env)")
     p("=" * 78)
     con = duckdb.connect(); con.execute("PRAGMA threads=6")
+    # circular current direction: mean of sin/cos (a linear mean of degrees is meaningless
+    # across the 0/360 wrap). This is a label-free environmental feature used ONLY for
+    # region fold assignment.
     geo = con.execute(f"""
       SELECT ship_id, avg(lat) lat_mean, avg(lon) lon_mean, avg(depth_m) depth_mean,
-             avg(dist_shore_km) dshore_mean, avg(current_dir) curdir_mean
-      FROM '{PINGS}' GROUP BY ship_id
+             avg(dist_shore_km) dshore_mean,
+             avg(sin(radians(current_dir))) cur_dir_sin,
+             avg(cos(radians(current_dir))) cur_dir_cos
+      FROM '{PINGS}' GROUP BY ship_id ORDER BY ship_id
     """).fetchdf()
     con.close()
     geo = geo.set_index("ship_id").loc[all_ships].reset_index()
     # normalise features (label-free only); lat/lon used ONLY for assignment
-    feats = ["lat_mean", "lon_mean", "depth_mean", "dshore_mean", "curdir_mean"]
+    feats = ["lat_mean", "lon_mean", "depth_mean", "dshore_mean", "cur_dir_sin", "cur_dir_cos"]
     X = geo[feats].fillna(geo[feats].median()).values
     X = (X - X.mean(0)) / (X.std(0) + 1e-9)
     km = KMeans(n_clusters=REGION_K, n_init=10, random_state=SEED)
@@ -383,7 +404,10 @@ def main():
     for fn in ("c1_folds_primary.csv", "c1_folds_region.csv", "c1_folds_temporal.csv"):
         cols = pd.read_csv(OUT_DIR / fn, nrows=0).columns.tolist()
         assert cols == ["ship_id", "fold", "split_type"], f"{fn} has unexpected cols {cols}"
-    p("\nfold-file schema check: all three files = [ship_id, fold, split_type] (no label) OK")
+    gcols = pd.read_csv(OUT_DIR / "c1_owner_fold_guard.csv", nrows=0).columns.tolist()
+    assert gcols == ["ship_id", "owner_id", "fold"], f"guard has unexpected cols {gcols}"
+    p("\nfold-file schema check: 3 fold files = [ship_id, fold, split_type]; "
+      "guard = [ship_id, owner_id, fold] (all NO label column) OK")
 
     p("\nNOTE: labels were used ONLY to stratify the primary train folds (W-C1-1). No label "
       "statistic is written to any fold file, feature, model, or test path.")

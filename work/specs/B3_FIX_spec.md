@@ -1,5 +1,7 @@
 Task B3-FIX — deterministic discriminator + report corrections
 
+> **Seed history note.** Historical outputs referenced here used seed 42 (B3) / 0 (A2-5b); superseded by the binding project seed 20261210 (C1-FIX).
+
 Workspace: /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
 Use repo-local .venv / `uv run`. Authoritative block: work/docs/MANDATORY_SPEC_BLOCK.md.
 

@@ -5,6 +5,21 @@ Status: authoritative. Supersedes the original plan in `work/specs/REVIEW_spec.m
 
 **PROJECT SEED POLICY (binding):** the ONE project seed is **SEED=20261210** for every split, model, resampling and bootstrap (numpy, sklearn, LightGBM, XGBoost, CatBoost, torch, KMeans). Never use 42 or any other seed anywhere in this project.
 
+**Owner-fold leakage guard (binding, E2):** 182 `owner_id`s have ships in more than one
+primary CV fold (`work/reports/c1_owner_fold_guard.csv`, columns ship_id/owner_id/fold). For any
+ship in that file, **owner-derived features MUST NOT be used** — that includes owner fleet size,
+owner mean registry-change counts, owner type entropy, shell-owner (`owner_num`-like) flags, and
+any other aggregate computed over an owner's fleet. Rationale: such a feature computed over an
+owner that straddles folds leaks validation ships into training via their owner-mates. The
+validated primary folds are kept unchanged; if an experiment needs owner features for guarded
+ships, E2 must instead run an alternative fold variant that forces every owner-mate into one
+(larger) component and report the comparison. This policy is enforced by joining the guard file
+and masking owner features for the listed ships.
+
+**CV design (from C1, binding):** E2 MUST consume `work/reports/c1_folds_primary.csv`
+(StratifiedGroupKFold seed 20261210, groups = capped encounter+owner components). The
+leave-one-region-out and temporal-holdout files are OOD stress tests, not the primary split.
+
 ---
 
 ## 0. NON-NEGOTIABLE ENFORCEMENT CONTRACT

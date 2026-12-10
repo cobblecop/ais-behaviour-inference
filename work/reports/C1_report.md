@@ -93,21 +93,35 @@ Per-fold totals: exactly **5,000** each; min class-per-fold = **15**.
 ## 5. Secondary OOD splits (Workstream C)
 
 **Leave-one-region-out.** KMeans(k=5, random_state=20261210) over label-free per-ship
-`[lat_mean, lon_mean, depth_mean, dshore_mean, curdir_mean]` (standardised). lat/lon are used
-**only** for fold assignment, never as a model feature. Cluster sizes c0:5366, c1:4718, c2:4496,
-c3:4369, c4:6051. → `c1_folds_region.csv` (fold = cluster id). This intentionally **may** split
-encounter pairs across regions (502 pairs split) — it is an OOD stress test, not the grouped CV.
+`[lat_mean, lon_mean, depth_mean, dshore_mean, cur_dir_sin, cur_dir_cos]` (standardised).
+Current direction is folded as a **circular feature** — `cur_dir_sin = mean(sin(rad current_dir))`
+and `cur_dir_cos = mean(cos(rad current_dir))` — because a linear mean of degrees is meaningless
+across the 0/360 wrap. lat/lon are used **only** for fold assignment, never as a model feature.
+Cluster sizes c0:5835, c1:6068, c2:2954, c3:4781, c4:5362. → `c1_folds_region.csv`
+(fold = cluster id). This intentionally **may** split encounter pairs across regions — it is an
+OOD stress test, not the grouped CV.
 
 **Temporal holdout.** A ship is VALID if its track **midpoint** falls in `2026-08-10..2026-08-30`,
 else TRAIN. → `c1_folds_temporal.csv` (0 = train < 2026-08-10 = 19,527 ships; 1 = valid
 2026-08-10..2026-08-30 = 5,473 ships). May split pairs by time (7 pairs split); documented.
 
+## 5b. Owner-fold leakage guard (E2 binding)
+
+The validated primary folds are **kept unchanged**. To stop owner-aggregate leakage, the script
+emits `work/reports/c1_owner_fold_guard.csv` (columns `ship_id, owner_id, fold`, label-free) for
+the **182 multi-fold owners** (15,605 ships). **Policy (also in `DARKFLEET_PLAN_v2.md`):** for any
+ship in that file, **owner-derived features MUST NOT be used** — owner fleet size, owner mean
+registry-change counts, owner type entropy, shell-owner flags, or any owner-fleet aggregate —
+because such a feature computed over a fold-straddling owner leaks validation ships into training.
+If an experiment needs owner features for guarded ships, E2 must instead run an alternative fold
+variant that forces all owner-mates into one larger component and report the comparison.
+
 ## 6. Determinism
 
 Seeded splits + deterministic sorting (component ids by sorted ship order; fold files sorted by
 `ship_id`; KMeans seeded). **Verified:** two consecutive `uv run` executions produce
-**byte-identical** `c1_folds_primary.csv`, `c1_folds_region.csv`, `c1_folds_temporal.csv` and
-`c1_output.txt`.
+**byte-identical** `c1_folds_primary.csv`, `c1_folds_region.csv`, `c1_folds_temporal.csv`,
+`c1_owner_fold_guard.csv` and `c1_output.txt`.
 
 ## 7. Folded-in B4-FIX notes
 
@@ -141,6 +155,18 @@ Seeded splits + deterministic sorting (component ids by sorted ship order; fold 
 fold assignment. No label statistic is exported to any fold file, feature, model or test path;
 the label-tagged diagnostic episode file is never imported.
 
+- **Audit-only label statistic:** the per-fold class-count table in §3 is an **audit-only**
+  diagnostic (it exists to prove stratification worked). It is **not** a fold file, not a feature,
+  and not on any model/test path.
+- **Temporal straddle caveat:** the temporal holdout assigns each ship by its track **midpoint**.
+  A ship whose AIS track straddles 2026-08-10 is placed wholly on one side by that midpoint rule,
+  so a few pings from its "other" side can leak across the boundary — acceptable for an OOD stress
+  test, and it does split 7 encounter pairs by time.
+- **Region/temporal OOD stress tests:** the leave-one-region-out and temporal files intentionally
+  split some encounter pairs (region: 502 pairs, temporal: 7 pairs) because they model *different*
+  generalisation axes (unseen geography / unseen time). They are reported alongside the grouped
+  primary CV, never used as the primary split.
+
 ## 10. Data integrity
 
 ```
@@ -154,6 +180,6 @@ Unchanged vs the A1 baseline.
 
 - E2 must consume `c1_folds_primary.csv` (primary grouped CV) plus the region/temporal files for
   OOD stress tests; do not make random splits.
-- **Follow-up (out of C1 scope):** `work/scripts/b3_domain_shift.py` still uses `random_state=42`
-  for its LightGBM/CV. Under the new binding seed policy it should be regenerated at
-  `SEED=20261210` in a dedicated B3 re-run so no seed-42 artifact remains anywhere in the project.
+- **Seed closure (done in C1-FIX):** `work/scripts/b3_domain_shift.py` and
+  `work/scripts/a2_part5b_adv.py` were migrated from seeds 42/0 to **SEED=20261210** and their
+  outputs regenerated (see `work/reports/C1_FIX_report.md`); no active seed-42/0 remains.

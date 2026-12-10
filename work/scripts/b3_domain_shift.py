@@ -196,10 +196,10 @@ def main():
     import lightgbm as lgb
 
     LGB_PARAMS = dict(n_estimators=300, learning_rate=0.05, num_leaves=31,
-                      random_state=42, deterministic=True, force_row_wise=True,
+                      random_state=20261210, deterministic=True, force_row_wise=True,
                       n_jobs=6, verbose=-1)
 
-    def cv_auc(Xdf, yv, n_splits=5, seed=42):
+    def cv_auc(Xdf, yv, n_splits=5, seed=20261210):
         """Seeded StratifiedKFold; returns (mean_auc, std_auc, oof_importance_series).
 
         Plain StratifiedKFold is correct HERE because this is a DOMAIN diagnostic: each row
@@ -238,7 +238,7 @@ def main():
     Xb = pd.concat([feats["unlabelled"][num_cols], feats["test"][num_cols]],
                    ignore_index=True).astype("float64")
     yb = np.r_[np.zeros(len(feats["unlabelled"])), np.ones(len(feats["test"]))]
-    auc2_m, auc2_s, _, _ = cv_auc(Xb, yb, n_splits=5, seed=42)
+    auc2_m, auc2_s, _, _ = cv_auc(Xb, yb, n_splits=5, seed=20261210)
     p(f"\ncontrast: unlabelled vs test (both BB) 5-fold AUC = {auc2_m:.4f} +/- {auc2_s:.4f}")
 
     p("\nNOTE: all of this is LABEL-FREE. No label file was read. The discriminator is "

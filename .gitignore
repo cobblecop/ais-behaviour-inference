@@ -11,6 +11,7 @@ outputs/*
 !work/reports/c1_folds_primary.csv
 !work/reports/c1_folds_region.csv
 !work/reports/c1_folds_temporal.csv
+!work/reports/c1_owner_fold_guard.csv
 
 # --- Python / env ---------------------------------------------------------
 __pycache__/
