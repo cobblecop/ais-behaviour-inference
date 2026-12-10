@@ -137,6 +137,7 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | C3 task spec | `work/specs/C3_spec.md` | copy of record |
 | **C3 report** | `work/reports/C3_report.md` | **authoritative** — metrics, per-class table, noise estimate, leakage caveats, E1–E10, W-C3-1 |
 | C3 harness | `work/scripts/c3_noisy_eval.py` | OOF ensemble on the C1 primary folds, C2-manifest-gated features, per-fold/per-sea relativisation |
+| **BASE baseline** | `work/scripts/baseline_model.py` | KEEP + `fold_relativise()` RELATIVISE, C1 primary folds, 2×LGBM+XGB balanced (SEED 20261210) → `outputs/submission.csv` |
 | C3 metrics | `work/reports/c3_metrics.csv` | standard OOF macro-F1 + pre-registered clean-subset (p=0.5/0.7/0.8) per setting |
 | C3 per-class | `work/reports/c3_per_class.csv` | precision/recall/F1/support for 18 classes |
 | C3 noise estimate | `work/reports/c3_noise_estimate.csv` | confident-learning-style given-vs-predicted joint per class |
@@ -147,13 +148,32 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | **C3-FIX report** | `work/reports/C3_FIX_report.md` | **authoritative** — single-seed fix, XGBoost categorical parity, regenerated metrics |
 | C3-FIX review spec | `work/specs/C3_FIX_REVIEW_spec.md` | copy of record |
 
+### BASE — validated tabular baseline + submission (Section 4)
+
+| artifact | path | notes |
+|---|---|---|
+| BASE task spec | `work/specs/BASE_spec.md` | copy of record |
+| **BASE report** | `work/reports/BASELINE_report.md` | **authoritative** — OOF macro-F1 0.3379, per-class table, calibration, fold audit, E1–E10 |
+| baseline script | `work/scripts/baseline_model.py` | KEEP as-is + `fold_relativise()` for the 55 RELATIVISE, DROP never; SEED 20261210 |
+| **submission** | `outputs/submission.csv` | **tracked** 15,000 × `id,label`, 18 spellings, ids in sample_submission order |
+| OOF / test probabilities | `work/reports/baseline_oof_probs.parquet` · `baseline_test_probs.parquet` | label-free at inference; `y` present in OOF only for TRAIN evaluation |
+| evaluation detail | `work/reports/baseline_metrics.csv` · `baseline_per_class.csv` · `baseline_confusion.csv` · `baseline_calibration.csv` | standard OOF + clean-subset diagnostics (DIAGNOSTIC ONLY) |
+
+**BASE headline:** 108 features (53 KEEP + 55 RELATIVISE) → **standard OOF macro-F1 0.3379**
+(top-1 0.4773) with a 2 × LightGBM + 1 × XGBoost ensemble, selected on standard OOF only; best
+single member LightGBM-A 0.3294. Class-balanced weights, argmax, **no** threshold tuning. The
+dominant error sink is the `at_anchor` column (3,508 predictions, of which 1,447 are
+`rendezvous_wait`/`drifting_breakdown`/`fuel_transfer`); rare classes (`identity_swap` 0.050,
+`research_survey` 0.126) are the macro-F1 floor. Clean-subset diagnostic saturates (no error has
+p(given) ≥ 0.5) — reported for C3 comparability, never used for selection.
+
 ### FE1 artifacts (production per-ship features, Groups 1–5 + 7 — LABEL-FREE)
 
 | artifact | path | notes |
 |---|---|---|
 | FE1 task spec | `work/specs/FE1_spec.md` | copy of record |
 | **FE1 report** | `work/reports/FE1_report.md` | **authoritative** — inventory, E1 counts, owner guard, fold contract, audit |
-| FE1 pipeline | `work/scripts/fe1_featurize.py` | deterministic (~65 s), 12 self-checks, AST label-scan |
+| FE1 pipeline | `work/scripts/fe1_featurize.py` | deterministic (~70 s), 37 self-checks, AST label-scan |
 | **production matrix** | `work/features/fe1_base.parquet` | **tracked** 65,000 × 55 = `ship_id, split, domain` + 52 KEEP features |
 | **feature manifest** | `work/features/fe1_feature_manifest.csv` | **tracked** 113 rows: feature, group, KEEP/RELATIVISE/DROP, source, KS, rank-AUC |
 | raw components | `work/features/fe1_raw_components.parquet` | 65,000 × 117, **NOT model inputs** — input to `fold_relativise()`, gitignored cache |
@@ -177,7 +197,7 @@ all 15,605 guarded ships with `owner_feat_available=0`. E1: port_calls 31,194/37
 now uses **canonical `AS{r}-{c}`/`BB{r}-{c}` sector ids** with a **sign-aware** parser and an explicit
 `OUT_OF_GRID` bucket: all 52,959 licence rows reconcile to **48,314 in-grid · 0 dash-in-grid ·
 4,645 off-grid · 0 unparsed**; 27,664 licensed ships, 82.0 % with positive coverage, 7.5 % with
-expired-sector pings, 24.5 % with other-sector pings (previously 100 % — the integer-vs-string
+expired-sector pings, 24.0 % with other-sector pings (previously 100 % — the integer-vs-string
 blocker). Static licence counts describe the licence record (off-grid rows included, identity
 `BB[-1,0]`); dynamic shares describe pings and are **NaN for 134 ships** (126 holding only
 off-grid licences — W1 masking — plus 8 with no in-grid ping). Exactly **10** production columns

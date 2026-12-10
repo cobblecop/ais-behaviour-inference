@@ -1022,6 +1022,18 @@ def validate(base: pd.DataFrame, raw: pd.DataFrame, man: pd.DataFrame, guard: pd
         "dynamic shares")
     chk(bool(defined.loc[~no_ingrid_ping, DYNAMIC].notna().all().all()),
         "every ship with an in-grid licence row and in-grid pings has a defined dynamic block")
+    n_nan_rows = int(raw[["licence_cover_share", "licence_expired_share",
+                          "licence_other_sector_share", "licence_out_of_grid_share"]]
+                     .isna().any(axis=1).sum())
+    chk(n_nan_rows == 134,
+        f"total ships with any NaN dynamic licence share = {n_nan_rows} "
+        "(126 all-off-grid-licence + 8 with no in-grid ping)")
+    chk(bool(raw[["licence_cover_share", "licence_expired_share", "licence_other_sector_share",
+                  "licence_out_of_grid_share"]].isna().all(axis=1).sum() == 134),
+        "the four dynamic licence columns are NaN on exactly the same 134 rows")
+    n_nan_cols = int(sum(raw[c].isna().any() for c in raw.columns))
+    p(f"  [INFO] raw components contain NaN in {n_nan_cols} columns; production matrix in "
+      f"{int(sum(base[c].isna().any() for c in base.columns))}")
 
     chk(not label_reads_in_source(), "AST scan: no train_labels.csv read/open call in this script")
     return ok

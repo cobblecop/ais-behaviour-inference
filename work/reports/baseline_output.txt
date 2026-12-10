@@ -1,0 +1,99 @@
+
+==============================================================================
+BASE — validated tabular baseline (SEED=20261210)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: train_labels.csv read as TARGET + evaluation reference for TRAIN ships only
+        (no label-derived feature, no prior, no threshold, no leaderboard, no token)
+
+==============================================================================
+1. feature matrix (C2 gate: KEEP as-is, RELATIVISE via fold_relativise(), DROP never)
+==============================================================================
+  KEEP=53 RELATIVISE=55 -> 108 features; DROP present anywhere: ['sog_slow_share', 'draught_std', 'has_imo', 'owner_fleet_size', 'current_speed_mean', 'wave_mean', 'wind_mean']
+  categoricals: vessel_type_code, flag_code
+  train=25000 test=15000 unlabelled=25000
+
+==============================================================================
+2. target and folds (C1 primary folds consumed verbatim)
+==============================================================================
+  fold sizes: 0=5000, 1=5000, 2=5000, 3=5000, 4=5000
+  classes: 18 · label counts: cargo_transit=4441, trawling=3466, tanker_transit=3461, at_anchor=2837, longlining=2086, purse_seining=1723, research_survey=1090, rendezvous_wait=1009, drifting_breakdown=757, unlicensed_fishing=708, fuel_transfer=634, catch_transshipment=595, going_dark=579, mpa_fishing=542, gps_spoofing=459, sanctions_tanker=438, rescue_assist=97, identity_swap=78
+
+==============================================================================
+3. OOF predictions on the 5 C1 folds (no random split, no in-sample prediction)
+==============================================================================
+  fold 0: n_train=20000 n_val=5000 done
+  fold 1: n_train=20000 n_val=5000 done
+  fold 2: n_train=20000 n_val=5000 done
+  fold 3: n_train=20000 n_val=5000 done
+  fold 4: n_train=20000 n_val=5000 done
+
+==============================================================================
+4. OOF metrics (standard macro-F1 is the ONLY selection criterion)
+==============================================================================
+   model  oof_macro_f1  oof_accuracy     n  clean_f1_p50  clean_n_p50  clean_frac_p50  clean_f1_p70  clean_n_p70  clean_frac_p70  clean_f1_p80  clean_n_p80  clean_frac_p80
+   lgb_a        0.3294        0.4659 25000           1.0         8537          0.3415        1.0000         4448          0.1779        0.9444         2896          0.1158
+   lgb_b        0.3269        0.4774 25000           1.0         9096          0.3638        0.9444         5451          0.2180        0.8889         3636          0.1454
+     xgb        0.3107        0.4193 25000           1.0         5520          0.2208        1.0000         2349          0.0940        0.8889         1420          0.0568
+ensemble        0.3379        0.4773 25000           1.0         8239          0.3296        1.0000         3400          0.1360        0.8333         2140          0.0856
+  selected on STANDARD OOF macro-F1 only: ensemble
+  (clean-subset macro-F1 is DIAGNOSTIC ONLY — never used for selection, tuning or training)
+  NOTE: the clean-subset rule saturates here (1.0000 at p>=0.5) because no error has
+        p(given) >= 0.5 — the diagnostic is reported for comparability with C3, and the
+        max-probability calibration table below is the informative confidence view.
+  confidence calibration (max-prob bin -> accuracy), DIAGNOSTIC:
+      bin    n   frac  mean_max_prob  accuracy
+[0.0,0.2)  224 0.0090         0.1899    0.1562
+[0.2,0.3) 3270 0.1308         0.2526    0.1869
+[0.3,0.4) 2523 0.1009         0.3505    0.2755
+[0.4,0.5) 5032 0.2013         0.4563    0.4398
+[0.5,0.6) 5840 0.2336         0.5472    0.5082
+[0.6,0.7) 3598 0.1439         0.6446    0.5589
+[0.7,0.8) 1955 0.0782         0.7455    0.6445
+[0.8,0.9) 1298 0.0519         0.8475    0.7874
+[0.9,1.0] 1260 0.0504         0.9521    0.8873
+  per-class:
+              class    n  precision  recall     f1
+          at_anchor 2837     0.5650  0.6986 0.6247
+      cargo_transit 4441     0.5486  0.6125 0.5788
+catch_transshipment  595     0.3034  0.2387 0.2672
+ drifting_breakdown  757     0.3625  0.2959 0.3258
+      fuel_transfer  634     0.4239  0.2681 0.3285
+         going_dark  579     0.3253  0.2107 0.2558
+       gps_spoofing  459     0.5421  0.2244 0.3174
+      identity_swap   78     1.0000  0.0256 0.0500
+         longlining 2086     0.2593  0.2800 0.2692
+        mpa_fishing  542     0.1948  0.1661 0.1793
+      purse_seining 1723     0.6414  0.8044 0.7137
+    rendezvous_wait 1009     0.3426  0.2448 0.2855
+      rescue_assist   97     0.4000  0.1031 0.1639
+    research_survey 1090     0.1430  0.1128 0.1262
+   sanctions_tanker  438     0.5082  0.2123 0.2995
+     tanker_transit 3461     0.4445  0.4629 0.4535
+           trawling 3466     0.6451  0.6267 0.6357
+ unlicensed_fishing  708     0.1905  0.2274 0.2073
+  macro-F1 = 0.3379 · top-1 accuracy = 0.4773
+
+==============================================================================
+5. final model on ALL 25,000 train ships -> 15,000 test predictions
+==============================================================================
+  wrote outputs/submission.csv: 15000 rows
+
+==============================================================================
+6. artifacts and submission validation
+==============================================================================
+  work/reports/baseline_oof_probs.parquet: (25000, 22)
+  work/reports/baseline_test_probs.parquet: (15000, 20)
+  [PASS] submission row count = 15000 (expected 15,000)
+  [PASS] columns = ['id', 'label'] (expected id,label)
+  [PASS] submission ids unique
+  [PASS] submission ids == sample_submission ids
+  [PASS] submission id ORDER matches sample_submission
+  [PASS] labels within the 18 allowed spellings
+  [PASS] no NaN in submission
+  [PASS] all labels are strings
+  [PASS] OOF covers all 25,000 train ships
+  [PASS] every fold produced OOF rows
+  [PASS] test probabilities sum to 1
+  [PASS] OOF probabilities sum to 1
+  [INFO] submission label distribution: {'trawling': 2527, 'tanker_transit': 2030, 'cargo_transit': 2012, 'at_anchor': 1854, 'purse_seining': 1343, 'longlining': 1311, 'drifting_breakdown': 772, 'research_survey': 697, 'going_dark': 586, 'catch_transshipment': 423, 'unlicensed_fishing': 341, 'rendezvous_wait': 317, 'sanctions_tanker': 233, 'mpa_fishing': 214, 'fuel_transfer': 175, 'gps_spoofing': 121, 'identity_swap': 23, 'rescue_assist': 21}

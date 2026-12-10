@@ -10,7 +10,7 @@ Status: **succeeded** (counts superseded by **FE1-FIX2**, see the note below and
 > parser here dropped minus signs, so `BB-1-0` parsed as `BB1-0`: 2,981 off-grid licences were
 > promoted into real cells and the off-grid total was under-reported as 1,664. The true figure is
 > **4,645 of 52,959** rows, `dash_in_grid = 0`, `unparsed = 0`; licensed ships are **27,664** and
-> the resulting shares are 82.0 % coverage>0 / 7.5 % expired / 24.5 % other-sector. Numbers below
+> the resulting shares are 82.0 % coverage>0 / 7.5 % expired / 24.0 % other-sector. Numbers below
 > marked *(FIX2)* are the corrected ones.
 
 ---
@@ -91,10 +91,12 @@ The 4,645 off-grid licence rows reference negative or out-of-range cells (`BB-1-
 
 ## 4. Validation (printed every run, all PASS)
 
-> **Superseded by FE1-FIX2 / FE1-FIX3.** The block below is the FE1-FIX output as it stood at
-> commit `4a38ec4`; current values are 27,664 licensed ships, 4,645 off-grid licence rows,
-> 82.0 % / 7.5 % / 24.0 %, with W1 masking applied to 126 all-off-grid-licence ships. The full
-> current block lives in `FE1_report.md` §6 and `FE1_FIX3_report.md`.
+> **Superseded by FE1-FIX2 / FE1-FIX3 — this block now shows the CURRENT values.** The original
+> FE1-FIX text (licensed ships 27,626 · off-grid rows 1,664 · 82.1 % / 24.3 %) described the
+> commit `4a38ec4` artefacts and is no longer accurate: the sign-aware parser (FE1-FIX2) and the
+> W1 masking of 126 all-off-grid-licence ships (FE1-FIX3) changed every number below. The full
+> current validation block, including the 134-ship NaN assertion, lives in `FE1_report.md` §6 and
+> `FE1_FIX3_report.md`.
 
 ```
 [PASS] licensed ships = 27664                      (was 27626 before the sign fix)

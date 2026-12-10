@@ -120,6 +120,9 @@ group  decision
   [PASS] W1: their static counts (n_rows/n_sectors/n_gears) stay populated
   [PASS] only the 8 ships with zero in-grid pings still have NaN dynamic shares
   [PASS] every ship with an in-grid licence row and in-grid pings has a defined dynamic block
+  [PASS] total ships with any NaN dynamic licence share = 134 (126 all-off-grid-licence + 8 with no in-grid ping)
+  [PASS] the four dynamic licence columns are NaN on exactly the same 134 rows
+  [INFO] raw components contain NaN in 21 columns; production matrix in 10
   [PASS] AST scan: no train_labels.csv read/open call in this script
 
 ==============================================================================
