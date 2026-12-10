@@ -20,6 +20,9 @@ outputs/*
 !work/reports/c3_per_class.csv
 !work/reports/c3_noise_estimate.csv
 !work/reports/c3_likely_mislabels.csv
+# FE1 production artifacts (label-free). The raw-components cache stays ignored: it is regenerable.
+!work/features/fe1_feature_manifest.csv
+!work/features/fe1_base.parquet
 
 # --- Python / env ---------------------------------------------------------
 __pycache__/

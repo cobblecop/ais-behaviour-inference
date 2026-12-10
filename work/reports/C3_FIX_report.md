@@ -59,8 +59,19 @@ constants fixed at the top of the file and are only ever read into printed/repor
 | S2_uniform | 0.2968 | 0.9444 (n=9,989; 40.0 %) | 0.8333 (n=4,270; 17.1 %) | 0.6111 (n=2,720; 10.9 %) |
 
 Before → after (both settings measured the same way): S1 **0.3176 → 0.3160**, S2 **0.2980 → 0.2968**.
-The ranking is unchanged and the difference is within run-to-run noise of this deliberately weak
-ensemble; the point of the fix is correctness of the protocol, not a score movement.
+The ranking is unchanged. The movement is **attributable to the two protocol fixes themselves**, not
+to sampling: the second LightGBM member now draws its randomness from the project seed instead of
+20261211, and XGBoost now sees the two categorical codes it was previously denying itself, so the
+ensemble members changed and the OOF probabilities changed with them. (A pure re-seed of a *fixed*
+member set would move the number similarly, but here the members genuinely differ — the fix is the
+cause, and the point of the fix is protocol correctness rather than a score movement.)
+
+One subset number moved more than the rest: clean macro-F1 at p ≥ 0.8 fell **0.7222 → 0.6111**.
+That band is the smallest subset (n = 1,375 / 25,000 = 5.5 %) and the most brittle — its macro-F1
+is a mean over 18 classes, so a single class flipping from F1 = 1.0 to F1 = 0.0 moves it by 1/18 =
+0.0556, and losing two classes' worth of confident hits moves it by ~0.11. Read the p = 0.8 column
+as a **small-subset diagnostic with ~1/18 quantisation**, not as a stable measurement; the p = 0.5
+and p = 0.7 columns (n = 6,501 and 2,515) are the ones worth comparing across settings.
 
 Per-class (selected): best `purse_seining` 0.7186, `trawling` 0.6425, `at_anchor` 0.5681,
 `cargo_transit` 0.5668; worst `identity_swap` 0.0250 (1/78), `rescue_assist` 0.0870 (recall 0.0515 on 97).

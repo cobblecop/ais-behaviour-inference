@@ -217,7 +217,23 @@ c984c15eca3a367dc93f348fa61ce5ba  test_pings.parquet
 before that branch, so the feature was already classified RELATIVISE (coarse buckets). Verified
 cosmetic — the C2 manifest and C2 log MD5s are **unchanged** after the edit and a full re-run.
 
-## 10. Files changed
+## 10. Changes made by C3-FIX (and how they touch this report)
+
+C3-FIX (`task_0688b7da3335`, commit after `6b4c5ee`, see `work/reports/C3_FIX_report.md`) changed
+three things in this harness, all already reflected in the numbers above:
+
+1. **Single seed.** The second LightGBM member used `SEED+1` (20261211); it now uses `SEED`. Member
+   diversity comes from hyper-parameters. The "seed everywhere" statement at the top of this report
+   was false before that fix and is true now.
+2. **Categorical parity.** XGBoost previously saw 34 of 36 features (the two registry codes were
+   dropped); it now consumes both via `enable_categorical=True`, so all three members use all 36.
+3. **Regenerated outputs.** Standard OOF macro-F1 moved 0.3176 → **0.3160** (S1) and 0.2980 →
+   **0.2968** (S2) as a direct consequence of (1) and (2); every table, MD5 and the mislabel count in
+   this report is from the post-fix run. The clean-subset discipline is unchanged: selection is on
+   standard OOF macro-F1 only, and the p ≥ 0.8 column is a small-subset diagnostic (~1/18
+   quantisation) rather than a stable measurement.
+
+## 11. Files changed
 
 - `work/scripts/c3_noisy_eval.py` — new harness.
 - `work/reports/C3_report.md` — this report.
@@ -228,7 +244,7 @@ cosmetic — the C2 manifest and C2 log MD5s are **unchanged** after the edit an
 - `work/INDEX.md` — C3 rows.
 - `.gitignore` — whitelists the four C3 CSVs (they are `*.csv` and otherwise ignored).
 
-## 11. What is left
+## 12. What is left
 
 - The harness is in place; the next modelling workstream should plug better models into the same
   gate (C2 manifest + C1 folds) and report the same two numbers side by side.

@@ -147,6 +147,25 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | **C3-FIX report** | `work/reports/C3_FIX_report.md` | **authoritative** — single-seed fix, XGBoost categorical parity, regenerated metrics |
 | C3-FIX review spec | `work/specs/C3_FIX_REVIEW_spec.md` | copy of record |
 
+### FE1 artifacts (production per-ship features, Groups 1–5 + 7 — LABEL-FREE)
+
+| artifact | path | notes |
+|---|---|---|
+| FE1 task spec | `work/specs/FE1_spec.md` | copy of record |
+| **FE1 report** | `work/reports/FE1_report.md` | **authoritative** — inventory, E1 counts, owner guard, fold contract, audit |
+| FE1 pipeline | `work/scripts/fe1_featurize.py` | deterministic (~65 s), 12 self-checks, AST label-scan |
+| **production matrix** | `work/features/fe1_base.parquet` | **tracked** 65,000 × 55 = `ship_id, split, domain` + 52 KEEP features |
+| **feature manifest** | `work/features/fe1_feature_manifest.csv` | **tracked** 113 rows: feature, group, KEEP/RELATIVISE/DROP, source, KS, rank-AUC |
+| raw components | `work/features/fe1_raw_components.parquet` | 65,000 × 117, **NOT model inputs** — input to `fold_relativise()`, gitignored cache |
+| FE1 raw output | `work/reports/fe1_output.txt` | deterministic log incl. all validation checks |
+
+**FE1 headline:** 113 features across Groups 1–5 and 7 → **52 KEEP / 54 RELATIVISE / 7 DROP** after
+the C2 manifest gate (C2 decisions verbatim, C2-unseen features decided by the same label-free
+KS/rank rule). Production matrix carries KEEP only; RELATIVISE reach a model solely through
+`fold_relativise()` (per-fold AS statistics, label-free BB pool). Owner features are NaN for all
+15,605 guarded ships with `owner_feat_available=0`. E1: port_calls 31,194/37,555 · 33,341/37,304 ·
+20,130/22,602 links kept; registry_history 9,059/9,143 · 8,966/8,987 · 5,530/5,554.~
+
 **C3 headline (post-C3-FIX, all members at seed 20261210 and all 36 features):** standard OOF
 macro-F1 **0.3160** (balanced weights; uniform 0.2968) on the C1 primary folds; pre-registered
 clean-subset macro-F1 **0.8333** at p≥0.7 (n=2,515, 10.1 %) — diagnostic and optimistic, never used

@@ -1,0 +1,86 @@
+
+==============================================================================
+FE1 — LABEL-FREE per-ship features (Groups 1-5, 7)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: NOT read. No label-derived feature, prior or threshold (E10 / label-free task).
+
+==============================================================================
+1. per-split feature build
+==============================================================================
+  [train] per-ping aggregates ...
+  [train] deduplicated point table ...
+  [train] spatial + gap-context features ...
+  [train] side tables (E1) ...
+    E1 port_calls: kept 31194/37555 ship-call links (departure < track_start)
+    E1 registry_history: kept 9059/9143 changes (strict UTC date < track_start)
+    E2 owner guard: masked 15605 of 25000 ships (62.4%) — owner features NaN + owner_feat_available=0
+  [unlabelled] per-ping aggregates ...
+  [unlabelled] deduplicated point table ...
+  [unlabelled] spatial + gap-context features ...
+  [unlabelled] side tables (E1) ...
+    E1 port_calls: kept 33341/37304 ship-call links (departure < track_start)
+    E1 registry_history: kept 8966/8987 changes (strict UTC date < track_start)
+    E2 owner guard: masked 0 of 25000 ships (0.0%) — owner features NaN + owner_feat_available=0
+  [test] per-ping aggregates ...
+  [test] deduplicated point table ...
+  [test] spatial + gap-context features ...
+  [test] side tables (E1) ...
+    E1 port_calls: kept 20130/22602 ship-call links (departure < track_start)
+    E1 registry_history: kept 5530/5554 changes (strict UTC date < track_start)
+    E2 owner guard: masked 0 of 15000 ships (0.0%) — owner features NaN + owner_feat_available=0
+  assembled 65000 ships x 131 columns
+
+==============================================================================
+2. C2 manifest gate + label-free decisions for new features
+==============================================================================
+  C2 manifest loaded: 58 decisions (DROP 16, RELATIVISE 31, KEEP 11)
+  decisions: KEEP=52 RELATIVISE=54 DROP=7
+
+==============================================================================
+3. outputs
+==============================================================================
+  work/features/fe1_base.parquet: 65000 x 55 (8.4 MB) — production, model-ready
+  work/features/fe1_raw_components.parquet: 65000 x 117 (28.3 MB) — components + diagnostics, NOT model inputs
+  work/features/fe1_feature_manifest.csv: 113 feature rows
+
+group  decision  
+1      KEEP          18
+       RELATIVISE    19
+2      DROP           1
+       KEEP           4
+       RELATIVISE    11
+3      KEEP           8
+       RELATIVISE     6
+4      KEEP          10
+       RELATIVISE     6
+5      DROP           3
+       KEEP           9
+       RELATIVISE     6
+7      DROP           3
+       KEEP           3
+       RELATIVISE     6
+
+==============================================================================
+4. validation checks
+==============================================================================
+  [PASS] row count = 65000 (expected 65,000)
+  [PASS] ship_id unique across all splits
+  [PASS] split sizes {'test': 15000, 'train': 25000, 'unlabelled': 25000}
+  [PASS] no DROP column in the production matrix (found: [])
+  [PASS] no raw RELATIVISE column in the production matrix (found: [])
+  [PASS] all 54 RELATIVISE columns available as raw components
+  [PASS] owner guard (raw components): all 4 owner columns are NaN for the 15605 guarded ships
+  [PASS] owner guard (raw components): owner values intact for unguarded ships
+  [PASS] owner guard: owner_feat_available == 0 for every guarded ship
+  [PASS] owner guard: owner_feat_available == 1 for every unguarded ship
+  [PASS] no +/-inf in the production matrix (0 found)
+  [INFO] production columns containing NaN (6 of 53): rssi_shore_corr, day_slow_share, night_slow_share, days_since_prior_port_call, last_port_same_sea, owner_shell_flag
+  [PASS] AST scan: no train_labels.csv read/open call in this script
+
+==============================================================================
+5. determinism
+==============================================================================
+  7fa3b41bdb29d1f49edd2c218772db43  work/features/fe1_base.parquet
+  2be2d7ca11a31316a1b94b9ca01b1917  work/features/fe1_raw_components.parquet
+  c3ed842494254aeec28845030fca8547  work/features/fe1_feature_manifest.csv
