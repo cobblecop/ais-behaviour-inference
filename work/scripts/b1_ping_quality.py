@@ -176,7 +176,13 @@ def sec3_duplicates(con, name, path):
     keydup_groups = con.execute(f"""
         select count(*) from (
           select 1 from read_parquet('{path.as_posix()}') group by ship_id, ts having count(*)>1)""").fetchone()[0]
-    # of those groups, how many differ in payload
+    # of those groups, how many differ in payload.
+    # NOTE: this check inspects only 8 columns (lat, lon, sog, cog, heading, rot, receiver,
+    # rssi). That is sufficient because the full-row exact-duplicate group counts above are
+    # byte-for-byte equal to the (ship_id, ts) key-duplicate counts (44,931 / 31,404 / 18,796),
+    # so the "exact duplicates" conclusion does not depend on the 8-column subset — a group
+    # that differed in any of the other 17 columns would already have shown up as an unequal
+    # full-row vs key-duplicate count.
     differing = con.execute(f"""
         select count(*) from (
           select ship_id, ts,

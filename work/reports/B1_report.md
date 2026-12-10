@@ -21,7 +21,7 @@ Script: `work/scripts/b1_ping_quality.py` → raw output `work/reports/b1_ping_q
   `nav_status=15` 0.60 / 0.61 / 0.59 % (train / unlabelled / test).
 - **No placeholder text anywhere:** `destination` has 0 blank/null and 0 `UNKNOWN`/`ORDERS`/`NA`
   values. `destination` is 6 ports + 1 anchorage (`P01–P06`+`R01` in AS; `P11–P16`+`R02` in BB)
-  with the anchorage at ~0.04–0.08 %.
+  with the anchorage at **0.04–0.11 %** (train `R01` 0.04 %, unlabelled `R02` 0.08 %, test `R02` 0.11 %).
 - Categorical sets are small and clean: `receiver` {S,T}, `ais_class` {A,B}, `msg_type` {1,18,3},
   `firmware` {v2.1,v3.0,v3.4,v4.0}. **No unknown/blank categories to handle.**
 
@@ -30,13 +30,17 @@ Near-stationary step distance (sog<0.5 kn, 1 s ≤ dt ≤ 600 s), robust stats (
 
 | split | n | median | MAD | p95 | p99 |
 |---|---:|---:|---:|---:|---:|
-| train | 54,418 | 0.0848 | 0.0470 | 0.259 | 1.491 |
-| unlabelled | 46,204 | 0.0523 | 0.0289 | 0.211 | 1.147 |
-| test | 27,631 | 0.0509 | 0.0278 | 0.211 | 1.217 |
+| train | 54,418 | 0.0848 | 0.0470 | 0.2590 | 1.4911 |
+| unlabelled | 46,204 | 0.0523 | 0.0289 | 0.2112 | 1.1471 |
+| test | 27,293 | 0.0523 | 0.0285 | 0.2125 | 1.1596 |
 
-- **Terrestrial T jitter is much tighter than satellite S**: train T median 0.044 km vs S
-  0.093 km; unlabelled T 0.029 km vs S 0.061 km. So position noise is **receiver-dependent**
-  (~2× larger on S) — a stationary ship's apparent drift is *not* uniform across receivers.
+- **Positional noise is receiver- AND tail-dependent — not a blanket ~2× factor.** At the
+  **median**, terrestrial T is tighter than satellite S in every split (train T 0.0442 vs S
+  0.0931 km; unlabelled T 0.0294 vs S 0.0612; test T 0.0305 vs S 0.0599). **But in train the T
+  tail is far heavier**: T p95 **0.7588** vs S 0.2562, T p99 **1.7554** vs S 1.1573 km. In
+  unlabelled/test the ordering flips at the tail — T p95 (0.0952 / 0.0972) is *lower* than S
+  (0.2193 / 0.2206). So any jitter/straightness threshold must be **receiver-aware and
+  tail-aware**, fitted per split/receiver, not corrected by a single 2× constant.
 - AIS class B (`msg_type=18`) is slightly noisier than class A at the p99 tail.
 - **sog-vs-haversine agreement is good**: median |implied_kn − sog| = 0.38 / 0.35 / 0.35 kn;
   only **0.33 / 0.76 / 0.75 %** of moving pings disagree by >5 kn (train/unlabelled/test).
@@ -68,13 +72,14 @@ Steps dt (s), all pings:
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | train | 710 | 1470 | 3095 | 167,076 | 0.66% | 0.14% | 0.07% | 0.03% | 0.00% |
 | unlabelled | 828 | 2559 | 7120 | 187,056 | 4.90% | 0.41% | 0.12% | 0.04% | 0.00% |
-| test | 826 | 2559 | 7096 | 187,056 | 4.90% | 0.41% | 0.12% | 0.04% | 0.00% |
+| test | 830 | 2566 | 7122 | 181,469 | 4.93% | 0.41% | 0.12% | 0.04% | 0.00% |
 
-- **BB (unlabelled/test) has a much fatter >1 h tail (4.90 % vs 0.66 % in AS)** — consistent
+- **BB (unlabelled/test) has a much fatter >1 h tail (4.90–4.93 % vs 0.66 % in AS)** — consistent
   with A2's finding that BB has ~30 % fewer pings/ship and worse coverage. This is a
   **coverage** difference, not a behaviour difference, and reinforces the need for the
   per-sea reception-density feature.
-- **`msg_type=3` is a slow channel**: median dt 1605 s (AS) / 1759 s (BB), >1 h = 8.05 % / 21.67 %.
+- **`msg_type=3` is a slow channel**: median dt 1605 s (AS) / 1759 s (BB); >1 h share is
+  8.05 % in AS and **21.49–21.67 %** in BB (unlabelled 21.67 %, test 21.49 %).
   It is a static-ish class-B/position report channel, so it must not be mixed into cadence
   features without a msg_type split.
 - receivers T vs S differ only modestly (T slightly longer gaps than S).
