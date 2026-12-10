@@ -161,17 +161,23 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | FE1-FIX task spec | `work/specs/FE1_FIX_spec.md` | copy of record (BLOCKER B1 licence-sector fix) |
 | **FE1-FIX report** | `work/reports/FE1_FIX_report.md` | **authoritative** — canonical sector ids, dialect normalisation, OUT_OF_GRID, licence validation |
 | FE1-FIX review spec | `work/specs/FE1_FIX_REVIEW_spec.md` | copy of record |
+| FE1-FIX2 task spec | `work/specs/FE1_FIX2_spec.md` | copy of record (BLOCKER B2 sign-aware sector parsing) |
+| **FE1-FIX2 report** | `work/reports/FE1_FIX2_report.md` | **authoritative** — signed parse, 52,959-row bucket reconciliation, `licence_has_any` policy, E7 dt caveat |
+| FE1-FIX2 review spec | `work/specs/FE1_FIX2_REVIEW_spec.md` | copy of record |
 
-**FE1 headline (post-FE1-FIX):** 115 features across Groups 1–5 and 7 → **53 KEEP / 55 RELATIVISE
+**FE1 headline (post-FE1-FIX2):** 115 features across Groups 1–5 and 7 → **53 KEEP / 55 RELATIVISE
 / 7 DROP** after the C2 manifest gate (C2 decisions verbatim, C2-unseen features decided by the same
 label-free KS/rank rule). Production matrix carries KEEP only; RELATIVISE reach a model solely
 through `fold_relativise()` (per-fold AS statistics, label-free BB pool). Owner features are NaN for
 all 15,605 guarded ships with `owner_feat_available=0`. E1: port_calls 31,194/37,555 · 33,341/37,304
 · 20,130/22,602 links kept; registry_history 9,059/9,143 · 8,966/8,987 · 5,530/5,554. Licence join
-now uses **canonical `AS{r}-{c}`/`BB{r}-{c}` sector ids** with all three dash dialects normalised and
-an explicit `OUT_OF_GRID` bucket: 27,626 licensed ships, 82.1 % with positive coverage, 7.5 % with
-expired-sector pings, 24.3 % with other-sector pings (previously 100 % — the integer-vs-string
-blocker).~
+now uses **canonical `AS{r}-{c}`/`BB{r}-{c}` sector ids** with a **sign-aware** parser and an explicit
+`OUT_OF_GRID` bucket: all 52,959 licence rows reconcile to **48,314 in-grid · 0 dash-in-grid ·
+4,645 off-grid · 0 unparsed**; 27,664 licensed ships, 82.0 % with positive coverage, 7.5 % with
+expired-sector pings, 24.5 % with other-sector pings (previously 100 % — the integer-vs-string
+blocker). Static licence counts describe the licence record (off-grid rows included, identity
+`BB[-1,0]`); dynamic shares describe pings. E7 caveat: dt/gap features read raw pings, so ~1.0 % of
+steps are dt=0 (per-ship `dt_med` shifts ≤ 0.5 % when de-duplicated).
 
 **C3 headline (post-C3-FIX, all members at seed 20261210 and all 36 features):** standard OOF
 macro-F1 **0.3160** (balanced weights; uniform 0.2968) on the C1 primary folds; pre-registered

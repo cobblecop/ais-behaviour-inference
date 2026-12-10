@@ -25,15 +25,15 @@ Artifacts
 
 | path | shape | size | role |
 |---|---|---|---|
-| `work/features/fe1_base.parquet` | 65,000 × 55 | 8.4 MB | **production matrix** — `ship_id, split, domain` + 52 model-ready features |
-| `work/features/fe1_raw_components.parquet` | 65,000 × 117 | 28.3 MB | raw components for every RELATIVISE feature + diagnostic DROP columns — **never a model input** |
-| `work/features/fe1_feature_manifest.csv` | 113 rows | 12 KB | `feature, group, decision (KEEP/RELATIVISE/DROP), source, ks_vs_sea, rank_auc_vs_sea, note` |
-| `work/scripts/fe1_featurize.py` | — | — | the pipeline, deterministic, ~65 s |
+| `work/features/fe1_base.parquet` | 65,000 × 56 | 8.2 MB | **production matrix** — `ship_id, split, domain` + 53 model-ready features |
+| `work/features/fe1_raw_components.parquet` | 65,000 × 119 | 28.6 MB | raw components for every RELATIVISE feature + diagnostic DROP columns — **never a model input** |
+| `work/features/fe1_feature_manifest.csv` | 115 rows | 12 KB | `feature, group, decision (KEEP/RELATIVISE/DROP), source, ks_vs_sea, rank_auc_vs_sea, note` |
+| `work/scripts/fe1_featurize.py` | — | — | the pipeline, deterministic, ~70 s |
 | `work/reports/fe1_output.txt` | — | — | deterministic log |
 
 ---
 
-## 1. Feature inventory (113 features over Groups 1–5 and 7)
+## 1. Feature inventory (115 features over Groups 1–5 and 7)
 
 | group | features | KEEP | RELATIVISE | DROP |
 |---|---:|---:|---:|---:|
@@ -110,26 +110,42 @@ The first FE1 build assigned each ping an **integer** sector code (`row*7+col`) 
 
 * `sector_grid(region)` reads the 56 cells per sea from `sectors.csv` and maps `(row, col)` →
   canonical `AS{r}-{c}` / `BB{r}-{c}`.
-* `normalise_sector_id()` canonicalises **all three dialects** present in `licences.csv` —
-  `AS3-5` (canonical, 49,930 rows), `AS-1-10` (dashed, 881), `BB6--0`
-  (double dash, 2,097) — and is idempotent on canonical ids.
+* `parse_sector_id()` is **sign-aware**: `^(AS|BB)(-?\d+)-(-?\d+)$`. `BB-1-0` is row **−1**,
+  `BB0--1` is col **−1**, `BB-1--1` is (−1, −1), `BB3--2` is (3, −2). No minus sign is ever
+  dropped (FE1-FIX2 — the earlier pattern silently coerced `BB-1-0` → `BB1-0`, promoting
+  off-grid licences into real cells).
+* `normalise_sector_id()` returns the canonical id **only if the cell is in the 8×7 per-sea grid**;
+  negative or out-of-range components return `None` = `OUT_OF_GRID`, never a positive cell.
+* Full reconciliation of all **52,959** licence rows, buckets summing exactly:
+
+  | bucket | rows |
+  |---|---:|
+  | canonical dialect, in grid (`AS3-5`) | **48,314** |
+  | dash dialect, in grid | **0** — every dash-dialect id carries a negative component |
+  | out of grid (negative row 932 · negative col 2,148 · row > 7 → 41 · col > 6 → 1,629; overlaps) | **4,645** |
+  | unparsed | **0** |
+  | **total** | **52,959** |
+
+  Affected ships: 3,876 hold at least one off-grid licence row.
 * Pings outside the grid (~**19 % train**, 16.3 % unlabelled/test) carry the sentinel
   `OUT_OF_GRID`; they are **excluded from the licence denominator** and counted separately in
   `licence_out_of_grid_share`. They are never reported as "other sector".
-* 1,664 licence rows normalise to sectors that do not exist on the 2-degree grid; they are
-  counted and dropped from matching (reported in the log), not silently matched to something.
-* Shares use the **in-grid ping count** as denominator; `licence_has_any` is 1 when the ship holds
-  at least one on-grid licence row.
+* Off-grid licence rows are counted, logged and never matched — not coerced onto a neighbour.
+* Shares use the **in-grid ping count** as denominator. Static attributes (`licence_has_any`,
+  `licence_n_rows/sectors/gears`) describe the **licence record** and count every parsable row a
+  ship holds, including off-grid ones (identity `BB[-1,0]`); a ship whose licences are all
+  off-grid therefore has `licence_has_any = 1` with populated static counts and NaN dynamic
+  shares. Ships holding no licence row at all get `licence_has_any = 0` and zero counts.
 
 Resulting distribution (all 65,000 ships, per split in `work/reports/fe1_output.txt`):
 
 | quantity | value |
 |---|---|
-| licensed ships | **27,626 / 65,000 (42.5 %)** — train 9,746 · unlabelled 11,170 · test 6,710 |
+| licensed ships | **27,664 / 65,000 (42.6 %)** — train 9,782 · unlabelled 11,171 · test 6,711 |
 | mean `licence_cover_share` | 0.286 (train) · 0.347 (unlabelled) · 0.347 (test) |
-| licensed ships with coverage > 0 | **82.1 %** (68.7 % fully covered, 17.9 % zero) |
+| licensed ships with coverage > 0 | **82.0 %** (68.6 % fully covered, 18.0 % zero) |
 | licensed ships with expired-sector pings | **7.5 %** |
-| licensed ships with other-sector pings | **24.3 %** (was 100 % before the fix) |
+| licensed ships with other-sector pings | **24.5 %** (was 100 % before the fix) |
 | pings outside the grid | 19.2 % (train) · 16.3 % (unlabelled/test) |
 
 **Sector-derived features are consistent with the bucket.** `n_sectors_visited`, `sector_entropy`
@@ -180,7 +196,9 @@ artifact, because the artifact stores components and the fold code owns the stat
 * **E6**: `heading=511`, `rot=-128`, `nav_status=15` are NULLed before every kinematic use; only
   their *shares* are kept as features (`sentinel_*_share`), matching C2.
 * **E7**: `(ship_id, ts)` duplicates are **aggregated** (`avg`) for the point-level computations and
-  the per-ship rates use `count(distinct ts)`; raw counts are kept as counts only.
+  the per-ship rates use `count(distinct ts)`; raw counts are kept as counts only. **Residual
+  (waiver W-FE1-3):** the dt/gap block reads the raw timeline on purpose, so the 0.996 % of steps
+  that are duplicate timestamps have `dt = 0`; de-duplicating shifts per-ship `dt_med` by ≤ 0.5 %.
 * Spatial: MPA point-in-polygon per ping (shapely `contains_xy`), 2° sector grid arithmetic,
   haversine distances to the three port classes, MPA boundary distance at the mean position.
 * `reception_density` is the mean number of distinct ships heard in the same (sector, day) cell —
@@ -234,9 +252,9 @@ NaN handling is **explicit, not silent**: 14 production columns legitimately con
 `rssi_shore_corr` (15 constant-rssi ships), `day_slow_share` (61) / `night_slow_share` (65, no
 pings in that half of the day), `days_since_prior_port_call` and `last_port_same_sea` (19,822, no
 as-of port call), `owner_shell_flag` (15,605, owner guard), and the 8 licence columns for the
-**8 ships whose every ping is off-grid** (undefined in-grid denominator). The 37,366 ships that
-hold no licence row at all are *not* NaN: they get `licence_has_any = 0` and 0-share, which is
-what "no licence on record" correctly means. Trees handle NaN natively; the exact list and counts
+**8 ships whose every ping is off-grid** (undefined in-grid denominator — their static licence
+attributes are still populated). The 37,336 ships that hold no licence row at all are *not* NaN:
+they get `licence_has_any = 0` and zero counts, which is what "no licence on record" means. Trees handle NaN natively; the exact list and counts
 are printed every run so no downstream step has to guess.
 
 ---
@@ -245,13 +263,16 @@ are printed every run so no downstream step has to guess.
 
 * Wall clock **≈ 70 s**, peak RSS **≈ 2.9 GB** (budget was 12 GB), 6 cores but single-threaded
   DuckDB for determinism.
-* Two consecutive runs are **byte-identical** (`md5sum` on stdout + output files, after FE1-FIX):
+* Two consecutive runs are **byte-identical** (`md5sum -c` on all three artefacts + `cmp` on the
+  full stdout log; three runs verified after FE1-FIX2):
 
 ```
-57d6a3f8dbb3918ab4b8c75ed3ca7e6b  work/features/fe1_base.parquet         (65,000 x 56, 8.2 MB)
-dfdba294a097fc8fd2538d4a4398d85c  work/features/fe1_raw_components.parquet (65,000 x 119, 28.6 MB)
-fee1bb010beac67e4bba41fd04266386  work/features/fe1_feature_manifest.csv  (115 rows)
+fe39f8cb15a7029b3dfeb740ee278cfc  work/features/fe1_base.parquet         (65,000 x 56, 8.2 MB)
+efef20cb94d4ad52443e3a830971e5c6  work/features/fe1_raw_components.parquet (65,000 x 119, 28.6 MB)
+e63967c30fc4dcb60d29ec3d53697ccd  work/features/fe1_feature_manifest.csv  (115 rows)
 ```
+
+  (FE1-FIX hashes `57d6a3f8…` / `dfdba294…` / `fee1bb01…` are superseded by FE1-FIX2.)
 
 Data MD5s (unchanged vs the A1 baseline):
 
@@ -280,7 +301,7 @@ ac9b203f4ea5c2a6aa6730b24f668e93  registry_history.csv
 | **E7** duplicate aggregation | **applied** | per-ping dedup by (ship_id, ts) with averaging; rates use `count(distinct ts)` |
 | **E8** weights/thresholds | n/a | no model |
 | **E9** no sample_submission/LB | **honoured** | never read |
-| **E10** audit log | **this table** | no waiver needed — the task is fully label-free |
+| **E10** audit log | **this table** + `work/audit/E10_waivers.md` | label-free throughout; three written waivers: **W-FE1-1** (no per-ping gear field), **W-FE1-2** (`OUT_OF_GRID` bucket), **W-FE1-3** (dt/gap on raw timeline) |
 
 ---
 

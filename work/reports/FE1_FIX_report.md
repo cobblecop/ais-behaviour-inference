@@ -3,7 +3,15 @@
 **Task** `task_ddc99c1248ab` · **Dispatch** `ctx_8c13490b89f8` · **Spec** `work/specs/FE1_FIX_spec.md`
 **Baseline** `4d328fd` (FE1) · **Seed** `20261210` throughout · **Labels** never opened.
 
-Status: **succeeded**.
+Status: **succeeded** (counts superseded by **FE1-FIX2**, see the note below and
+`FE1_FIX2_report.md`).
+
+> **FE1-FIX2 (`task_539cfc25f691`) corrected the licence counts in this report.** The dialect
+> parser here dropped minus signs, so `BB-1-0` parsed as `BB1-0`: 2,981 off-grid licences were
+> promoted into real cells and the off-grid total was under-reported as 1,664. The true figure is
+> **4,645 of 52,959** rows, `dash_in_grid = 0`, `unparsed = 0`; licensed ships are **27,664** and
+> the resulting shares are 82.0 % coverage>0 / 7.5 % expired / 24.5 % other-sector. Numbers below
+> marked *(FIX2)* are the corrected ones.
 
 ---
 
@@ -41,11 +49,12 @@ plausible-looking zeros.
 
    | dialect | example | rows |
    |---|---|---|
-   | canonical | `AS3-5`, `BB0-0` | 49,930 |
-   | dashed (one or two-digit column) | `AS-1-10`, `AS-2-6` | 881 |
-   | double dash | `BB6--0` | 2,097 |
+   | canonical in grid | `AS3-5`, `BB0-0` | 48,314 *(FIX2)* |
+   | dash dialect in grid | — | 0 *(FIX2)* |
+   | out of grid (negative / out of range) | `BB-1-0`, `BB0--1`, `AS0-7` | 4,645 *(FIX2)* |
+   | unparsed | — | 0 |
 
-   Every one of the 52,959 licence rows parses (0 unparsed).
+   Every one of the 52,959 licence rows parses; the four buckets sum to 52,959.
 3. **`sector_ids(lat, lon, region, grid)`** — assigns a canonical id per ping by cell lookup,
    and a sentinel **`OUT_OF_GRID`** for anything off the 2-degree grid. Nothing is clipped into
    a neighbouring cell any more.
@@ -73,11 +82,12 @@ train       pings on-grid 3,628,201 / 4,493,108 (80.8%)   OUT_OF_GRID 864,907 (1
 unlabelled  pings on-grid 2,628,608 / 3,140,379 (83.7%)   OUT_OF_GRID 511,771 (16.3%)
 test        pings on-grid 1,573,690 / 1,879,627 (83.7%)   OUT_OF_GRID 305,937 (16.3%)
 
-licences: 52,959 rows, 1,664 normalise to no on-grid sector  ->  51,295 usable (reported, never matched)
+licences: 52,959 rows -> 48,314 in-grid · 4,645 off-grid · 0 unparsed   (FIX2)
 ```
 
-The 1,664 unusable licence rows reference cells that do not exist on the 2-degree grid
-(`AS-1-10`, `AS0-7`, …). They are counted, logged and dropped — not coerced onto a neighbour.
+The 4,645 off-grid licence rows reference negative or out-of-range cells (`BB-1-0`, `BB3--2`,
+`AS0-7`, `AS8-4`, …). They are counted, logged and never matched — not coerced onto a neighbour.
+*(The 1,664 figure quoted earlier was the artefact of a sign-dropping parser.)*
 
 ## 4. Validation (printed every run, all PASS)
 
@@ -128,10 +138,12 @@ RELATIVISE containment, owner guard ×4, inf scan, AST no-label-read scan).
 ## 6. Artefacts (regenerated, deterministic)
 
 ```
-57d6a3f8dbb3918ab4b8c75ed3ca7e6b  work/features/fe1_base.parquet          65,000 x 56   8.2 MB
-dfdba294a097fc8fd2538d4a4398d85c  work/features/fe1_raw_components.parquet 65,000 x 119 28.6 MB
-fee1bb010beac67e4bba41fd04266386  work/features/fe1_feature_manifest.csv  115 rows
+fe39f8cb15a7029b3dfeb740ee278cfc  work/features/fe1_base.parquet          65,000 x 56   8.2 MB
+efef20cb94d4ad52443e3a830971e5c6  work/features/fe1_raw_components.parquet 65,000 x 119 28.6 MB
+e63967c30fc4dcb60d29ec3d53697ccd  work/features/fe1_feature_manifest.csv  115 rows
 ```
+*(MD5s are the FE1-FIX2 artefacts; the FE1-FIX hashes were `57d6a3f8…` / `dfdba294…` /
+`fee1bb01…` and are superseded.)*
 
 * Inventory: **115 features → 53 KEEP / 55 RELATIVISE / 7 DROP** (was 113 → 52 / 54 / 7; the two
   new licence features are both KEEP).

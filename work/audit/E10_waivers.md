@@ -262,3 +262,23 @@ fabricate a label from an absence of geometry. They remain included in
 `n_sectors_visited` / `sector_entropy` / `gap_across_sector_n` as a distinct area, consistently.
 
 **Status:** recorded; no deviation from E1 (nothing post-hoc is used).
+
+---
+
+## W-FE1-3 — dt/gap features are computed on the raw ping timeline (E7 residual, N2)
+
+**What:** `AGG_SQL` derives `dt_med/p90/p95/max`, `gap_gt1h…gt24h`, `gap_step_km_max` and
+`gap_implied_kmh` from the **raw** ping rows, so the ~0.99 % duplicate `(ship_id, ts)` rows
+contribute `dt = 0`. Measured on train: 44,931 of 4,513,039 consecutive steps are dt = 0
+(0.996 %); de-duplicating moves per-ship `dt_med` for 18,194/25,000 ships, mean 861.3 s → 865.8 s
+(+0.5 %), largest single-ship change 486 s.
+
+**Why not "fixed":** E7 requires that duplicates must not *inflate* coverage/ping-rate — and they
+do not: every coverage, rate, sector and licence feature uses the de-duplicated point table
+(`read_points`), and raw counts appear only as counts (`n_raw`, `dup_share`). Re-deriving the
+whole raw timeline per feature would change the C2 manifest baselines without improving the
+signal, so the caveat is documented in the module docstring and above `AGG_SQL` instead of being
+silently absorbed.
+
+**Status:** recorded deviation, bounding the effect at +0.5 % on `dt_med`. Any downstream claim
+about reporting cadence should be read as "raw-ping cadence including duplicate timestamps".

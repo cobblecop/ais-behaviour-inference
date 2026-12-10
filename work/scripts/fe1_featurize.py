@@ -14,6 +14,12 @@ E2  owner guard: owner-derived features are NaN + `owner_feat_available=0` for e
     `work/reports/c1_owner_fold_guard.csv`.
 E6  sentinels `heading=511`, `rot=-128`, `nav_status=15` are NULLed before any use.
 E7  duplicates: rates/coverage use deduplicated counts; raw counts are kept as counts only.
+    KNOWN CAVEAT (E7-N2, documented not hidden): `AGG_SQL` computes dt/gap features over RAW
+    ping rows, so the ~0.99% duplicate `(ship_id, ts)` rows contribute dt=0. Measured on train:
+    44,931 of 4,513,039 consecutive steps are dt=0 (0.996%); de-duplicating moves per-ship
+    `dt_med` for 18,194/25,000 ships, mean 861.3 s -> 865.8 s (+0.5%), max change 486 s. Left as
+    is for stability with the C2 manifest; the dedup-aware path (`read_points`) drives every
+    coverage/rate/sector/licence feature.
 C2  manifest gate: DROP features never enter the production matrix; RELATIVISE features are
     emitted only as raw components in the non-model-input side file and reach a model solely
     through `fold_relativise()` below.
@@ -85,21 +91,70 @@ def load_zones():
 
 
 OUT_OF_GRID = "OUT_OF_GRID"
-_SECTOR_RE = __import__("re").compile(r"^(AS|BB)-?(\d+)-+(\d+)$")
+# Sign-aware: `AS3-5`, `BB-1-0` (row -1), `BB0--1` (col -1), `BB-1--1`, `BB3--2`.
+# The previous pattern silently dropped the minus sign and coerced `BB-1-0` -> `BB1-0`,
+# i.e. an off-grid licence was promoted into a real in-grid cell (BLOCKER B2).
+_SECTOR_RE = __import__("re").compile(r"^(AS|BB)(-?\d+)-(-?\d+)$")
+_DASH_DIALECT_RE = __import__("re").compile(r"^(AS|BB)-")
+SECTOR_ROWS = 8   # lat 8..24 in 2-degree steps
+SECTOR_COLS = 7   # lon 60..74 (AS) / 80..94 (BB) in 2-degree steps
 
 
-def normalise_sector_id(raw: str) -> str | None:
-    """Canonicalise the sector-id dialects found in licences.csv -> `AS{r}-{c}` / `BB{r}-{c}`.
-
-    Observed dialects: `AS3-5` (canonical), `AS-1-10` (dashed, two-digit column), `BB6--0`
-    (double dash). Anything that does not parse returns None.
-    """
+def parse_sector_id(raw) -> tuple[str, int, int] | None:
+    """Signed parse -> (region, row, col). Returns None only if nothing parses at all."""
     if not isinstance(raw, str):
         return None
     m = _SECTOR_RE.match(raw.strip().upper())
     if not m:
         return None
-    return f"{m.group(1)}{int(m.group(2))}-{int(m.group(3))}"
+    return m.group(1), int(m.group(2)), int(m.group(3))
+
+
+def sector_in_grid(row: int, col: int) -> bool:
+    return 0 <= row < SECTOR_ROWS and 0 <= col < SECTOR_COLS
+
+
+def normalise_sector_id(raw) -> str | None:
+    """Canonical `AS{r}-{c}` / `BB{r}-{c}` for **in-grid** ids only.
+
+    A negative or out-of-range row/col returns None (= OUT_OF_GRID). It is never folded onto a
+    positive cell: `BB-1-0` is row -1, not row 1.
+    """
+    parsed = parse_sector_id(raw)
+    if parsed is None:
+        return None
+    region, row, col = parsed
+    if not sector_in_grid(row, col):
+        return None
+    return f"{region}{row}-{col}"
+
+
+def sector_key(raw) -> str | None:
+    """Stable identity for **any** parsable licence row, so static counts stay honest.
+
+    In-grid rows get the canonical id; off-grid rows get an explicit `REG[row,col]` token
+    (e.g. `BB[-1,0]`) that can never collide with a real sector id.
+    """
+    parsed = parse_sector_id(raw)
+    if parsed is None:
+        return None
+    region, row, col = parsed
+    if sector_in_grid(row, col):
+        return f"{region}{row}-{col}"
+    return f"{region}[{row},{col}]"
+
+
+def licence_bucket(raw) -> str:
+    """Exactly one bucket per licence row; the four buckets sum to the row count."""
+    parsed = parse_sector_id(raw)
+    if parsed is None:
+        return "unparsed"
+    region, row, col = parsed
+    if not sector_in_grid(row, col):
+        return "out_of_grid"
+    if _DASH_DIALECT_RE.match(str(raw).strip().upper()):
+        return "dash_in_grid"
+    return "canonical_in_grid"
 
 
 def sector_grid(region: str) -> dict:
@@ -158,6 +213,10 @@ def read_points(con: duckdb.DuckDBPyConnection, path: Path) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------- ping aggregates
+# NOTE (E7-N2): `b` reads RAW ping rows on purpose -- dt/gap statistics are defined on the
+# raw timeline. Duplicate (ship_id, ts) rows therefore yield dt=0 (~1.0% of steps; effect on
+# per-ship dt_med documented in the module docstring). Every feature that measures a RATE or a
+# COVERAGE uses `read_points()` (deduplicated) instead.
 AGG_SQL = """
 with b as (
   select ship_id, ts, lat, lon, sog, cog, heading, rot, nav_status, draught, rssi, receiver,
@@ -304,10 +363,18 @@ def licence_features(points: pd.DataFrame, lic: pd.DataFrame) -> pd.DataFrame:
     ing = pp[~oog]
 
     lic = lic.copy()
-    lic["sector_norm"] = lic["sector_id"].map(normalise_sector_id)
-    n_offgrid = int(lic["sector_norm"].isna().sum() +
-                    (~lic["sector_norm"].isin(set(sector_grid("AS").values())
-                                              | set(sector_grid("BB").values()))).sum())
+    lic["sector_norm"] = lic["sector_id"].map(normalise_sector_id)   # in-grid canonical, else None
+    lic["sector_key"] = lic["sector_id"].map(sector_key)             # identity for all parsed rows
+    lic["bucket"] = lic["sector_id"].map(licence_bucket)
+    counts = lic["bucket"].value_counts()
+    n_offgrid = int(counts.get("out_of_grid", 0))
+    p("    licence sector-id reconciliation: " + " · ".join(
+        f"{k}={int(counts.get(k, 0))}" for k in
+        ("canonical_in_grid", "dash_in_grid", "out_of_grid", "unparsed")) +
+      f" · total={len(lic)}")
+    if int(sum(counts.get(k, 0) for k in
+               ("canonical_in_grid", "dash_in_grid", "out_of_grid", "unparsed"))) != len(lic):
+        raise RuntimeError("licence bucket reconciliation failed")
     lic["valid_from"] = pd.to_datetime(lic["valid_from"])
     lic["valid_to"] = pd.to_datetime(lic["valid_to"])
 
@@ -333,7 +400,12 @@ def licence_features(points: pd.DataFrame, lic: pd.DataFrame) -> pd.DataFrame:
     agg = agg.join(p_oog, how="left")
     agg["n_oog"] = agg["n_oog"].fillna(0.0)
 
-    out = pd.DataFrame(index=agg.index)
+    # every ship of the split gets a row, including ships whose pings are all OUT_OF_GRID:
+    # for those the dynamic shares are genuinely undefined (NaN) but the static licence
+    # attributes still apply.
+    all_ships = pd.Index(np.sort(pp["ship_id"].unique()), name="ship_id")
+    agg = agg.reindex(all_ships)
+    out = pd.DataFrame(index=all_ships)
     tot = agg["total"].replace(0.0, np.nan)
     out["licence_cover_share"] = (agg["covered"] / tot).to_numpy()
     out["licence_expired_share"] = ((agg["same_sector"] - agg["covered"]).clip(lower=0)
@@ -342,17 +414,24 @@ def licence_features(points: pd.DataFrame, lic: pd.DataFrame) -> pd.DataFrame:
     out["licence_out_of_grid_share"] = (
         agg["n_oog"] / (agg["total"] + agg["n_oog"]).replace(0.0, np.nan)).to_numpy()
 
-    on_grid = set(sector_grid("AS").values()) | set(sector_grid("BB").values())
-    lic_ok = lic[lic["sector_norm"].isin(on_grid)]
-    extra = lic_ok.groupby("ship_id").agg(licence_n_rows=("sector_norm", "size"),
-                                          licence_n_sectors=("sector_norm", "nunique"),
-                                          licence_n_gears=("gear", "nunique"))
+    # ---- static licence attributes -------------------------------------------------------
+    # W3 policy (one rule, applied everywhere): `licence_has_any` and the static counts describe
+    # the licence RECORD, so they count every parsable row the ship holds, including off-grid
+    # ones (identity `REG[row,col]`). The dynamic coverage shares above describe PINGS and use
+    # in-grid pings/rows only. This keeps a ship whose licences are all off-grid at
+    # licence_has_any=1 with populated static counts and NaN coverage, which is the truthful
+    # reading ("holds licences, but none on the modelled grid") rather than "holds no licence".
+    lic_parsed = lic[lic["sector_key"].notna()]
+    extra = lic_parsed.groupby("ship_id").agg(licence_n_rows=("sector_key", "size"),
+                                              licence_n_sectors=("sector_key", "nunique"),
+                                              licence_n_gears=("gear", "nunique"))
     out = out.join(extra, how="left")
     for c in ("licence_n_rows", "licence_n_sectors", "licence_n_gears"):
         out[c] = out[c].fillna(0.0)
     out["licence_has_any"] = (out["licence_n_rows"] > 0).astype(float)
-    p(f"    licences: {len(lic)} rows, {n_offgrid} normalised to no on-grid sector, "
-      f"{len(lic_ok)} usable; pings OUT_OF_GRID = {int(oog.sum())} ({oog.mean():.1%})")
+    p(f"    licences: {len(lic)} rows, {n_offgrid} off-grid (never matched), "
+      f"{int(lic['sector_norm'].notna().sum())} in-grid; "
+      f"pings OUT_OF_GRID = {int(oog.sum())} ({oog.mean():.1%})")
     return out.reset_index()
 
 
@@ -840,13 +919,54 @@ def validate(base: pd.DataFrame, raw: pd.DataFrame, man: pd.DataFrame, guard: pd
     chk(len(grid_ids) == 112, f"canonical sector grid has 112 unique ids (got {len(grid_ids)})")
     chk(all(normalise_sector_id(x) == x for x in grid_ids),
         "normalise_sector_id is idempotent on canonical ids")
+
+    # ---- sign-aware parsing: exact examples, then full reconciliation ------------------------
+    examples = {"AS3-5": ("AS3-5", "canonical_in_grid"),
+                "BB-1-0": (None, "out_of_grid"),
+                "BB0--1": (None, "out_of_grid"),
+                "BB-1--1": (None, "out_of_grid"),
+                "BB3--2": (None, "out_of_grid"),
+                "AS0-7": (None, "out_of_grid"),
+                "bogus": (None, "unparsed")}
+    bad = [(k, normalise_sector_id(k), licence_bucket(k)) for k, (exp_id, exp_b)
+           in examples.items() if (normalise_sector_id(k), licence_bucket(k)) != (exp_id, exp_b)]
+    chk(not bad, f"sign-aware parse on exact examples "
+                 f"({len(examples)} cases, {len(bad)} wrong: {bad})")
+    chk(parse_sector_id("BB-1-0") == ("BB", -1, 0) and parse_sector_id("BB0--1") == ("BB", 0, -1)
+        and parse_sector_id("BB-1--1") == ("BB", -1, -1)
+        and parse_sector_id("BB3--2") == ("BB", 3, -2),
+        "negative components survive the parse (no sign is dropped)")
+
     raw_lic = pd.read_csv(REPO / "licences.csv")["sector_id"]
-    parsed = raw_lic.map(normalise_sector_id)
-    chk(int(parsed.isna().sum()) == 0,
-        f"every licence sector_id parses to a canonical id ({int(parsed.isna().sum())} unparsed)")
-    chk(int((~parsed.isin(grid_ids)).sum()) == 1664,
-        f"licence rows outside the 56x2 sector grid = {int((~parsed.isin(grid_ids)).sum())} "
-        "(reported, not silently matched)")
+    buckets = raw_lic.map(licence_bucket).value_counts()
+    names = ("canonical_in_grid", "dash_in_grid", "out_of_grid", "unparsed")
+    total = int(sum(int(buckets.get(k, 0)) for k in names))
+    chk(total == len(raw_lic) == 52959,
+        f"licence buckets sum to the row count ("
+        + ", ".join(f"{k}={int(buckets.get(k, 0))}" for k in names)
+        + f") = {total} of {len(raw_lic)}")
+    chk(int(buckets.get("unparsed", 0)) == 0,
+        f"no licence row is unparsed ({int(buckets.get('unparsed', 0))} unparsed)")
+    n_off = int(buckets.get("out_of_grid", 0))
+    chk(n_off > 1664, f"true off-grid licence rows = {n_off} (> the 1,664 the sign-dropping "
+                      "parser reported)")
+    chk(all(normalise_sector_id(x) is None
+            for x in ("BB-1-0", "BB0--1", "BB-1--1", "BB3--2", "AS-1-6", "AS0-7")),
+        "negative / out-of-range components never map to a positive in-grid cell")
+    chk(int((raw_lic.map(sector_key).notna()).sum()) == len(raw_lic),
+        "every licence row has a static identity (in-grid id or REG[row,col])")
+
+    # ---- W3 policy: licence_has_any / static counts describe the licence RECORD -------------
+    n_rec_ships = int(raw_lic.notna().shape[0])  # rows, not ships -- keep explicit below
+    ships_with_rows = int(pd.read_csv(REPO / "licences.csv")["ship_id"].nunique())
+    chk(int((raw["licence_has_any"] == 1).sum()) == ships_with_rows,
+        f"licence_has_any == 1 for all {ships_with_rows} ships holding a licence row "
+        f"(got {int((raw['licence_has_any'] == 1).sum())})")
+    chk(bool((raw.loc[raw["licence_has_any"] == 1, "licence_n_rows"] > 0).all()),
+        "static counts populated for every ship with licence rows (no all-off-grid ship left "
+        "at n_rows=0)")
+    chk(bool((raw.loc[raw["licence_has_any"] == 0, "licence_n_rows"] == 0).all()),
+        "ships with no licence row get licence_has_any=0 and zero static counts (not NaN)")
 
     chk(not label_reads_in_source(), "AST scan: no train_labels.csv read/open call in this script")
     return ok
