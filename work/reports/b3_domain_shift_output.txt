@@ -1,0 +1,113 @@
+
+==============================================================================
+B3 — AS vs BB domain-shift audit  (LABEL-FREE)
+==============================================================================
+train      : per-ship rows = 25,000
+unlabelled : per-ship rows = 25,000
+test       : per-ship rows = 15,000
+
+train (AS) ships = 25,000   BB (unlabelled+test) ships = 40,000
+
+==============================================================================
+2. PER-FEATURE SHIFT  (AS vs BB)  — KS and PSI
+==============================================================================
+feature                 AS_mean      BB_mean      AS_med      BB_med      KS     PSI
+lon_mean                 72.223       81.458      72.262      81.412   0.998  12.434
+gap_gt1h                  0.014        0.071       0.004       0.047   0.699   3.078
+dt_p99                 3514.705     7812.672    2362.330    5886.305   0.698   3.933
+dt_p90                 1577.374     2893.556    1391.200    2543.600   0.619   2.644
+dt_max                 9714.387    13730.844    3929.000    9031.000   0.483   2.328
+n_dedup                 179.724      125.500     165.000     116.000   0.265   0.496
+n_raw                   181.522      126.755     166.000     117.000   0.265   0.498
+sog_max                   7.551        6.334       5.300       4.400   0.229   1.663
+dt_med                  861.335     1029.930     765.500     912.500   0.212   0.257
+sog_mean                  6.529        5.212       4.792       3.495   0.203   1.607
+length_m                129.132       93.480     102.850      51.900   0.189   1.457
+loa_mean                129.130       93.480     103.000      52.000   0.185   1.467
+gross_tonnage          9458.999     4772.283    2548.500     473.500   0.173   0.592
+sog_std                   0.479        0.537       0.207       0.321   0.166   0.159
+cur_dir_sin              -0.199       -0.007      -0.265      -0.026   0.132   0.123
+depth_mean             1433.437     1959.042     526.980    1152.353   0.119   0.097
+nav15_share               0.006        0.006       0.005       0.002   0.113   0.104
+wave_mean                 1.321        1.269       1.204       1.046   0.107   0.090
+n_msg                     1.500        1.394       2.000       1.000   0.106     nan
+T_share                   0.391        0.332       0.320       0.156   0.104   0.049
+rssi_std                 10.918        9.932      11.797       9.336   0.102   0.058
+wind_mean                 9.482        8.990       9.473       8.615   0.096   0.073
+rssi_mean               -89.210      -91.646     -95.446    -100.194   0.092   0.058
+sog_fast_share            0.429        0.364       0.000       0.000   0.087   0.020
+dshore_max              167.964      176.748     124.300     147.800   0.087   0.058
+cur_dir_cos              -0.537       -0.481      -0.604      -0.531   0.085   0.036
+cur_mean                  0.716        0.652       0.691       0.620   0.084   0.046
+dshore_mean             106.269      118.103      78.975      97.733   0.083   0.045
+draught_mean              7.530        7.160       7.000       5.800   0.066   0.017
+lat_mean                 14.892       14.536      14.823      14.640   0.066   0.051
+dshore_std               32.542       31.703      17.381      20.772   0.053   0.036
+gap_gt6h                  0.001        0.002       0.000       0.000   0.051   0.016
+heading511_share          0.050        0.050       0.049       0.048   0.050   0.037
+rotm128_share             0.145        0.145       0.144       0.144   0.045   0.032
+night_share               0.500        0.500       0.500       0.500   0.042   0.032
+has_imo                   0.729        0.686       1.000       1.000   0.042     nan
+wind_cur_ratio           19.853       19.886      13.618      14.123   0.038   0.013
+vtype_code                2.667        2.590       2.000       2.000   0.036   0.015
+sog_slow_share            0.102        0.097       0.000       0.000   0.016   0.001
+track_hours              44.857       44.594      44.934      44.672   0.011   0.002
+year_built             2009.402     2009.542    2009.000    2010.000   0.009   0.001
+flag_code                 8.975        8.933       8.000       8.000   0.006   0.000
+draught_std               0.001        0.005       0.000       0.000   0.005     nan
+n_firmware                1.000        1.000       1.000       1.000   0.000     nan
+n_ais                     1.000        1.000       1.000       1.000   0.000     nan
+n_dest                    1.000        1.000       1.000       1.000   0.000     nan
+
+Top 12 shifted by KS:
+  lon_mean           KS=0.998  PSI=12.434
+  gap_gt1h           KS=0.699  PSI=3.078
+  dt_p99             KS=0.698  PSI=3.933
+  dt_p90             KS=0.619  PSI=2.644
+  dt_max             KS=0.483  PSI=2.328
+  n_dedup            KS=0.265  PSI=0.496
+  n_raw              KS=0.265  PSI=0.498
+  sog_max            KS=0.229  PSI=1.663
+  dt_med             KS=0.212  PSI=0.257
+  sog_mean           KS=0.203  PSI=1.607
+  length_m           KS=0.189  PSI=1.457
+  loa_mean           KS=0.185  PSI=1.467
+
+==============================================================================
+3. DOMAIN DISCRIMINATOR (AS=0 / BB=1)  — DIAGNOSTIC ONLY
+==============================================================================
+held-out adversarial AUC (AS vs BB) = 1.0000   (0.5=indistinguishable)
+
+Top 15 discriminator importances:
+  dt_p99             1211
+  lon_mean           1094
+  dt_med             819
+  gap_gt1h           586
+  dt_p90             515
+  n_raw              476
+  depth_mean         476
+  dshore_mean        295
+  rotm128_share      235
+  cur_dir_cos        225
+  wind_mean          185
+  sog_std            155
+  track_hours        144
+  cur_mean           121
+  dt_max             114
+
+GEOGRAPHY-BLIND adversarial AUC (raw lat/lon removed) = 0.9996
+  top 10 (geography-blind):
+    dt_med             1513
+    dt_p90             1340
+    dt_p99             541
+    sog_mean           449
+    depth_mean         401
+    track_hours        361
+    gap_gt1h           358
+    sog_std            253
+    loa_mean           251
+    dt_max             251
+
+contrast: unlabelled vs test (both BB) AUC = 0.5139
+
+NOTE: all of this is LABEL-FREE. No label file was read. The discriminator is DIAGNOSTIC ONLY and must never be used as a feature or for predictions.

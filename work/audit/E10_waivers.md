@@ -116,4 +116,11 @@ B2-FIX task's literal "do NOT open `train_labels.csv` again" rule.
 > authorisation**, and such a re-run may not create any new label-derived artifact (feature,
 > prior, threshold, pseudo-label, model input).
 
-**Status:** waived, acknowledged, recorded as a one-off with a standing rule attached.
+**Status:** waived, acknowledged.
+
+**Precision on scope (clarified in B3):** the **WAIVER itself is one-off** — it excuses only the
+single B2-FIX re-run described above. The **STANDING RULE** is separate and prospective: it
+*governs* future disclosed byte-identical reproducibility re-runs, so each such re-run is
+permitted *only if* it is disclosed in the task report and creates no new label-derived artifact.
+The standing rule does **not** re-waive the B2-FIX deviation retroactively, and it is **not** an
+open licence for label reads of any other kind.

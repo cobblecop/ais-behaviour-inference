@@ -15,10 +15,10 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | A1 task spec | `work/specs/A1_spec.md` | `/tmp/opencode/A1_spec.md` | copy of record |
 | A1 env report | `work/reports/A1_env_report.md` | `/tmp/opencode/A1_env_report.md` | copy of record (holds the md5 baseline) |
 | Original review spec | `work/specs/REVIEW_spec.md` | `/tmp/opencode/REVIEW_spec.md` | retained as auditor target |
-| **Authoritative plan** | `work/docs/DARKFLEET_PLAN_v2.md` | `/tmp/opencode/DARKFLEET_PLAN_v2.md` | **authoritative** — A2-FIX + DOC-FIX + PROPAGATE-FIX + A3-UNBLOCK |
+| **Authoritative plan** | `work/docs/DARKFLEET_PLAN_v2.md` | `/tmp/opencode/DARKFLEET_PLAN_v2.md` | **authoritative** — A2-FIX + DOC-FIX + PROPAGATE-FIX + A3-UNBLOCK + B1 + B2 + B2-FIX + B2-WAIVER + B3 |
 | Mandatory spec block | `work/docs/MANDATORY_SPEC_BLOCK.md` | `/tmp/opencode/MANDATORY_SPEC_BLOCK.md` | copy of record (paste verbatim into every spec) |
 | A2 task spec | `work/specs/A2_spec.md` | `/tmp/opencode/A2_spec.md` | copy of record |
-| A2 report | `work/reports/A2_report.md` | `/tmp/opencode/A2_report.md` | A2-FIX + DOC-FIX + PROPAGATE-FIX + A3-UNBLOCK |
+| A2 report | `work/reports/A2_report.md` | `/tmp/opencode/A2_report.md` | A2-FIX + DOC-FIX + PROPAGATE-FIX + A3-UNBLOCK + B1 + B2 + B2-FIX + B2-WAIVER + B3 |
 | A2 fresh-eyes review spec | `work/specs/A2_REVIEW_spec.md` | `/tmp/opencode/A2_REVIEW_spec.md` | copy of record |
 | A2-FIX task spec | `work/specs/A2_FIX_spec.md` | *(created in repo)* | copy of record |
 | A2-FIX review spec | `work/specs/A2_FIX_REVIEW_spec.md` | *(created in repo)* | copy of record |
@@ -44,6 +44,11 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | B2-FIX task spec | `work/specs/B2_FIX_spec.md` | *(created in repo)* | copy of record |
 | B2-FIX review spec | `work/specs/B2_FIX_REVIEW_spec.md` | *(created in repo)* | copy of record |
 | **B2-FIX report** | `work/reports/B2_FIX_report.md` | *(created in repo)* | **authoritative** |
+| B2-WAIVER task spec | `work/specs/B2_WAIVER_spec.md` | *(created in repo)* | copy of record |
+| B2-WAIVER review spec | `work/specs/B2_WAIVER_REVIEW_spec.md` | *(created in repo)* | copy of record |
+| **B2-WAIVER report** | `work/reports/B2_WAIVER_report.md` | *(created in repo)* | **authoritative** |
+| B3 task spec | `work/specs/B3_spec.md` | *(created in repo)* | copy of record |
+| **B3 report** | `work/reports/B3_report.md` | *(created in repo)* | **authoritative** (AS vs BB shift, LABEL-FREE) |
 
 > **Wake-file policy (A3-UNBLOCK):** `work/specs/*_wake.md` are **durable on disk but gitignored
 > and not tracked** (they change every dispatch and would otherwise dirty git forever). Only
@@ -64,11 +69,13 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | `check_utc_date_boundary.py` | `work/reports/check_utc_date_boundary_output.txt` | asserts strict UTC registry rule = 84/21/24 (loose 82/21/24) |
 | `b1_ping_quality.py` | `work/reports/b1_ping_quality_output.txt` | **B1** label-free ping quality + physics audit |
 | `b2_label_type_puzzle.py` | `work/reports/b2_label_type_puzzle_output.txt` | **B2** label/registry puzzle — DIAGNOSTIC ONLY (reads train_labels.csv) |
+| `b3_domain_shift.py` | `work/reports/b3_domain_shift_output.txt` | **B3** AS vs BB domain-shift audit — LABEL-FREE |
 
 ## Raw audit outputs (`work/reports/`)
 
 `a2_part1_output.txt` … `a2_part6_output.txt`, `check_utc_date_boundary_output.txt`,
-`b1_ping_quality_output.txt`, `b2_label_type_puzzle_output.txt` — verbatim stdout of the scripts above.
+`b1_ping_quality_output.txt`, `b2_label_type_puzzle_output.txt`, `b3_domain_shift_output.txt` —
+verbatim stdout of the scripts above.
 `a2_part6_output.txt` is the recomputation that validates the A2-FIX corrections.
 
 ## Audit (`work/audit/`)
