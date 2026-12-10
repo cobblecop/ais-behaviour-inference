@@ -116,12 +116,27 @@ because such a feature computed over a fold-straddling owner leaks validation sh
 If an experiment needs owner features for guarded ships, E2 must instead run an alternative fold
 variant that forces all owner-mates into one larger component and report the comparison.
 
+**Guard footprint (C1-FINAL).** The guard covers **15,605 / 25,000 = 62.4 %** of train ships.
+So owner-derived features are usable on only ~37.6 % of ships under the capped primary folds —
+practical impact: treat owner-family features as a *low-coverage* signal and default to masking
+them via the guard.
+
+**Forced-owner sensitivity variant (`c1_folds_primary_forcedowner.csv`, SEED=20261210).** Unioning
+**all** owner-mates with **no cap** (encounter links + full owner links) → **2,863 components,
+max size 22,125** (a single giant component formed by transitive closure of owner+encounter
+links), 1 component >100. Its 5-fold class counts are **unsafe**: one fold holds 22,125 ships vs
+~719 in the others, and **`identity_swap` (≥1/fold) and `rescue_assist` (≥2/fold)** fall below
+the ≥8 floor (min class-per-fold = 1). No encounter pair is split and no owner spans folds, but
+the split is unusable for stable macro-F1. **Decision: E2 keeps the capped primary folds and masks
+owner features via the guard.** The forced-owner file is published for transparency/comparison
+only (label-free, `ship_id/fold/split_type`).
+
 ## 6. Determinism
 
 Seeded splits + deterministic sorting (component ids by sorted ship order; fold files sorted by
 `ship_id`; KMeans seeded). **Verified:** two consecutive `uv run` executions produce
 **byte-identical** `c1_folds_primary.csv`, `c1_folds_region.csv`, `c1_folds_temporal.csv`,
-`c1_owner_fold_guard.csv` and `c1_output.txt`.
+`c1_owner_fold_guard.csv`, `c1_folds_primary_forcedowner.csv` and `c1_output.txt`.
 
 ## 7. Folded-in B4-FIX notes
 

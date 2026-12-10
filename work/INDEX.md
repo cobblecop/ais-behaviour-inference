@@ -95,6 +95,9 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | C1 task spec | `work/specs/C1_spec.md` | copy of record (seed-20261210 policy) |
 | C1 review spec | `work/specs/C1_REVIEW_spec.md` | copy of record |
 | C1-FIX task spec | `work/specs/C1_FIX_spec.md` | copy of record |
+| C1-FIX review spec | `work/specs/C1_FIX_REVIEW_spec.md` | copy of record |
+| C1-FINAL task spec | `work/specs/C1_FINAL_spec.md` | copy of record |
+| **C1-FINAL report** | `work/reports/C1_FINAL_report.md` | **authoritative** forced-owner variant + guard footprint |
 | **C1 report** | `work/reports/C1_report.md` | **authoritative** CV design |
 | **C1-FIX report** | `work/reports/C1_FIX_report.md` | **authoritative** seed closure + owner guard + circular region |
 | C1 script | `work/scripts/c1_make_folds.py` | seeded, deterministic, reusable |
@@ -103,6 +106,7 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | region folds | `work/reports/c1_folds_region.csv` | **tracked label-free** leave-one-region-out (OOD stress test) |
 | temporal folds | `work/reports/c1_folds_temporal.csv` | **tracked label-free** temporal holdout (OOD stress test) |
 | **owner guard** | `work/reports/c1_owner_fold_guard.csv` | **tracked label-free** (`ship_id,owner_id,fold`) — owner features forbidden for these ships |
+| **forced-owner variant** | `work/reports/c1_folds_primary_forcedowner.csv` | **tracked label-free** sensitivity only (unsafe: 22,125-ship giant component; E2 keeps capped primary) |
 
 ## Raw audit outputs (`work/reports/`)
 

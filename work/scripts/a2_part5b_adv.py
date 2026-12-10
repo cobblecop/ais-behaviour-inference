@@ -1,6 +1,8 @@
 """A2 part 5b: per-ship aggregation + adversarial validation (features only, NO labels)."""
 import duckdb, numpy as np, pandas as pd
-WS="/home/noel/Hack4hack/Hack4Hack - ML Challenge 2"
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[2]
+WS = str(ROOT)
 con=duckdb.connect(); con.execute("PRAGMA threads=6")
 out=[]
 def p(*a):
@@ -70,4 +72,4 @@ for i in order[:6]:
     p(f"  {feats[i]:12s} {imps[i]:8.0f}  ({100*imps[i]/imps.sum():.1f}%)")
 
 con.close()
-open("work/reports/a2_part5b_output.txt","w").write("\n".join(out))
+open(ROOT / "work/reports/a2_part5b_output.txt","w").write("\n".join(out))

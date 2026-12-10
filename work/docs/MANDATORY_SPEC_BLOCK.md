@@ -16,6 +16,7 @@ E2. Nested cross-fitting: outer StratifiedGroupKFold (groups = encounter pairs/c
     (cleaner, noise matrix, weights, OOF meta-features, AS z-scores, thresholds/multipliers,
     priors). A row's own fold never contributes to what predicts that row; final model
     cross-fitted again after cleaning. No public-leaderboard tuning.
+    E2 owner guard: ships in work/reports/c1_owner_fold_guard.csv (182 multi-fold owners, 15,605 / 25,000 = 62.4% of train ships) MUST NOT use owner-derived features (owner fleet size, owner mean registry changes, owner type entropy, shell-owner flags, any owner-fleet aggregate) unless a forced-owner fold variant (c1_folds_primary_forcedowner.csv) is used and compared.
 E3. Pair-label discipline: partner pings/registry only, NEVER partner labels; pair labels are
     targets only; reciprocity from predicted probabilities only; encounter pairs stay in one
     fold; log the grouping used and cap giant components (fall back to pair-level grouping).

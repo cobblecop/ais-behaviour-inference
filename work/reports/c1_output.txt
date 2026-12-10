@@ -57,6 +57,42 @@ owner-fold GUARD: 182 multi-fold owners, 15,605 ships -> c1_owner_fold_guard.csv
 wrote c1_folds_primary.csv  rows=25,000  cols=['ship_id', 'fold', 'split_type']
 
 ==============================================================================
+SENSITIVITY VARIANT: FORCED-OWNER folds (all owner-mates in one fold, no owner cap)
+==============================================================================
+  components: 2,863   max size: 22,125   components>100: 1
+  size histogram (size:count): 22125:1 ...
+
+  forced-owner per-fold class counts (n_splits=5):
+fold                   0    1     2    3    4
+label                                        
+at_anchor             75   75  2539   74   74
+cargo_transit        132  132  3913  132  132
+catch_transshipment   11   11   548   13   12
+drifting_breakdown    19   18   683   19   18
+fuel_transfer         15   14   576   15   14
+going_dark            15   14   522   14   14
+gps_spoofing          13   13   406   14   13
+identity_swap          2    2    71    1    2
+longlining            56   56  1863   55   56
+mpa_fishing           13   13   489   13   14
+purse_seining         50   51  1522   50   50
+rendezvous_wait       24   24   913   24   24
+rescue_assist          2    3    88    2    2
+research_survey       37   36   945   36   36
+sanctions_tanker      30   30   317   31   30
+tanker_transit       112  113  3011  113  112
+trawling              95   95  3084   95   97
+unlicensed_fishing    18   19   635   18   18
+
+  per-fold ship totals: f0:719, f1:719, f2:22125, f3:719, f4:718
+
+  min class-per-fold = 1   classes<8 in a fold = 2 -> ['identity_swap', 'rescue_assist']
+  encounter pairs split: 0   owners spanning >1 fold: 0 (forced-owner => should be 0)
+  partition: OK
+  VERDICT: forced-owner variant has an unsafe fold/class - E2 should keep the capped primary folds and mask owner features via the guard instead.
+  wrote c1_folds_primary_forcedowner.csv  rows=25,000
+
+==============================================================================
 SECONDARY OOD: leave-one-region-out (KMeans k=5 on label-free geo/env)
 ==============================================================================
 cluster ship counts: c0:5835, c1:6068, c2:2954, c3:4781, c4:5362

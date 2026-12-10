@@ -73,8 +73,8 @@ constant: it must be **relativised (per-sea rank) or masked** before use, not tr
 
 ## 3. Domain discriminator (AS=0 / BB=1) — DIAGNOSTIC ONLY
 
-Seeded **5-fold StratifiedKFold** (mean ± std over folds), LightGBM with
-`random_state=42, deterministic=True, force_row_wise=True`:
+Seeded **5-fold StratifiedKFold** (seed 20261210; mean ± std over folds), LightGBM with
+`random_state=20261210, deterministic=True, force_row_wise=True`:
 
 | variant | 5-fold AUC (mean ± std) | top drivers |
 |---|---:|---|

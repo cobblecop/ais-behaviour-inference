@@ -14,7 +14,13 @@ owner that straddles folds leaks validation ships into training via their owner-
 validated primary folds are kept unchanged; if an experiment needs owner features for guarded
 ships, E2 must instead run an alternative fold variant that forces every owner-mate into one
 (larger) component and report the comparison. This policy is enforced by joining the guard file
-and masking owner features for the listed ships.
+and masking owner features for the listed ships. **Footprint:** the guard covers **15,605 /
+25,000 = 62.4 %** of train ships, so owner-family features are usable on only ~37.6 % of
+ships under the primary folds. A forced-owner sensitivity variant
+(`work/reports/c1_folds_primary_forcedowner.csv`) was built: unioning all owner-mates with no
+cap collapses to a 22,125-ship giant component and makes two rare classes fall below 8/fold,
+so it is **unsafe** and published for comparison only — E2 keeps the capped primary folds and
+masks owner features via the guard.
 
 **CV design (from C1, binding):** E2 MUST consume `work/reports/c1_folds_primary.csv`
 (StratifiedGroupKFold seed 20261210, groups = capped encounter+owner components). The

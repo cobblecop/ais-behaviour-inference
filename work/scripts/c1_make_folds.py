@@ -151,6 +151,48 @@ def build_components(ep: pd.DataFrame, vessels: pd.DataFrame, cap: int, train_sh
     return comp_of_ship, info, sizes_map
 
 
+def build_components_forced_owner(ep: pd.DataFrame, vessels: pd.DataFrame, train_ships: set):
+    """Sensitivity variant: force ALL owner-mates into one component (NO cap on owner merges).
+
+    Every train ship is pre-registered as a singleton; encounter edges are unioned, then every
+    owner group of TRAIN ships is unioned in full (no size cap). This guarantees no owner spans
+    folds, at the cost of possibly large components / fewer effective groups.
+
+    Returns (component_id_by_ship, info dict, sizes_map).
+    """
+    from collections import Counter
+    uf = UnionFind()
+    for s in train_ships:
+        uf.find(s)
+    for a, b in zip(ep.a_ship, ep.b_ship):
+        if a in train_ships and b in train_ships:
+            uf.union(a, b)
+    owner = vessels.set_index("ship_id")["owner_id"].to_dict()
+    by_owner: dict[str, list[str]] = {}
+    for sid, ow in owner.items():
+        if pd.notna(ow) and sid in train_ships:
+            by_owner.setdefault(ow, []).append(sid)
+    for ow in sorted(by_owner):
+        ships = sorted(by_owner[ow])
+        if len(ships) < 2:
+            continue
+        base = ships[0]
+        for s in ships[1:]:
+            uf.union(base, s)
+    roots = {n: uf.find(n) for n in uf.parent}
+    comp_ids, comp_of_ship = {}, {}
+    for s in sorted(roots):
+        r = roots[s]
+        if r not in comp_ids:
+            comp_ids[r] = len(comp_ids)
+        comp_of_ship[s] = comp_ids[r]
+    sizes_map = Counter(comp_of_ship.values())
+    info = dict(n_nodes=len(comp_of_ship), n_components=len(comp_ids),
+                max_component=max(sizes_map.values()) if sizes_map else 0,
+                n_over_cap=sum(1 for n in sizes_map.values() if n > 100))
+    return comp_of_ship, info, sizes_map
+
+
 def pair_level_fallback(components_ship, ep, cap):
     """For components over cap, split them at pair level so no fold is swallowed.
 
@@ -336,6 +378,59 @@ def main():
     p(f"\nwrote c1_folds_primary.csv  rows={len(prim):,}  "
       f"cols={list(prim.columns)}")
 
+    # ---- sensitivity variant: forced-owner grouping (no cap on owner merges) ----
+    p("\n" + "=" * 78)
+    p("SENSITIVITY VARIANT: FORCED-OWNER folds (all owner-mates in one fold, no owner cap)")
+    p("=" * 78)
+    ofo_comp, ofo_info, ofo_sizes = build_components_forced_owner(ep, vessels, train_set)
+    ofo_groups = np.array([ofo_comp[s] for s in all_ships])
+    p(f"  components: {ofo_info['n_components']:,}   max size: {ofo_info['max_component']:,}   "
+      f"components>100: {ofo_info['n_over_cap']}")
+    ofo_size_hist = pd.Series(list(ofo_sizes.values())).value_counts().sort_index()
+    p("  size histogram (size:count): " + ", ".join(f"{int(k)}:{int(v)}" for k, v in ofo_size_hist.items()
+                                                     if k >= 50) + " ...")
+    # fit forced-owner folds with the same SGKF settings/seed
+    ofo_fold_of = {}
+    ofo_nsplits = n_splits
+    try:
+        sgkf2 = StratifiedGroupKFold(n_splits=ofo_nsplits, shuffle=True, random_state=SEED)
+        for f, (_tr, va) in enumerate(sgkf2.split(np.zeros(len(all_ships)), y, ofo_groups)):
+            for i in va:
+                ofo_fold_of[all_ships[i]] = f
+    except ValueError as e:
+        p(f"  NOTE: forced-owner SGKF failed ({e}); falling back to 3 folds")
+        ofo_nsplits = 3
+        sgkf2 = StratifiedGroupKFold(n_splits=ofo_nsplits, shuffle=True, random_state=SEED)
+        for f, (_tr, va) in enumerate(sgkf2.split(np.zeros(len(all_ships)), y, ofo_groups)):
+            for i in va:
+                ofo_fold_of[all_ships[i]] = f
+    ofo_ct = per_fold_class_counts(all_ships, ofo_fold_of, labels)
+    p(f"\n  forced-owner per-fold class counts (n_splits={ofo_nsplits}):")
+    p(ofo_ct.to_string())
+    ofo_foldtot = pd.Series(ofo_fold_of).value_counts().sort_index()
+    p("\n  per-fold ship totals: " + ", ".join(f"f{int(k)}:{int(v)}" for k, v in ofo_foldtot.items()))
+    ofo_min = int(ofo_ct.values.min())
+    ofo_bad_classes = [str(c) for c in ofo_ct.index if (ofo_ct.loc[c] < 8).any()]
+    p(f"\n  min class-per-fold = {ofo_min}   classes<8 in a fold = {len(ofo_bad_classes)}"
+      + (f" -> {ofo_bad_classes}" if ofo_bad_classes else ""))
+    ofo_nbad = check_no_pair_split(ep, ofo_fold_of)
+    ofo_nmulti, ofo_ownerc = check_no_owner_split(ofo_fold_of, vessels)
+    p(f"  encounter pairs split: {ofo_nbad}   owners spanning >1 fold: {ofo_nmulti} "
+      f"(forced-owner => should be 0)")
+    p(f"  partition: {'OK' if set(ofo_fold_of) == set(all_ships) else 'MISMATCH'}")
+    ofo = pd.DataFrame({"ship_id": all_ships,
+                        "fold": [ofo_fold_of[s] for s in all_ships],
+                        "split_type": "primary_forcedowner"})
+    ofo = ofo.sort_values("ship_id").reset_index(drop=True)
+    ofo.to_csv(OUT_DIR / "c1_folds_primary_forcedowner.csv", index=False)
+    if ofo_min >= 8 and ofo_nbad == 0:
+        p("  VERDICT: forced-owner variant is SAFE (all classes >=8/fold, no pair split) -> "
+          "E2 may use it when owner-derived features matter.")
+    else:
+        p("  VERDICT: forced-owner variant has an unsafe fold/class - E2 should keep the capped "
+          "primary folds and mask owner features via the guard instead.")
+    p(f"  wrote c1_folds_primary_forcedowner.csv  rows={len(ofo):,}")
+
     # ---- secondary: leave-one-region-out ----
     p("\n" + "=" * 78)
     p(f"SECONDARY OOD: leave-one-region-out (KMeans k={REGION_K} on label-free geo/env)")
@@ -406,6 +501,8 @@ def main():
         assert cols == ["ship_id", "fold", "split_type"], f"{fn} has unexpected cols {cols}"
     gcols = pd.read_csv(OUT_DIR / "c1_owner_fold_guard.csv", nrows=0).columns.tolist()
     assert gcols == ["ship_id", "owner_id", "fold"], f"guard has unexpected cols {gcols}"
+    fcols = pd.read_csv(OUT_DIR / "c1_folds_primary_forcedowner.csv", nrows=0).columns.tolist()
+    assert fcols == ["ship_id", "fold", "split_type"], f"forced-owner has unexpected cols {fcols}"
     p("\nfold-file schema check: 3 fold files = [ship_id, fold, split_type]; "
       "guard = [ship_id, owner_id, fold] (all NO label column) OK")
 
