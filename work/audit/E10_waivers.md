@@ -124,3 +124,27 @@ single B2-FIX re-run described above. The **STANDING RULE** is separate and pros
 permitted *only if* it is disclosed in the task report and creates no new label-derived artifact.
 The standing rule does **not** re-waive the B2-FIX deviation retroactively, and it is **not** an
 open licence for label reads of any other kind.
+
+---
+
+## W-B4-1 — B4 pairwise diagnostic: TRAIN-only label use (WAIVED)
+
+**Deviation:** the B4 pairwise-event verification (`work/scripts/b4_pair_events.py`) reads
+`train_labels.csv` to tag which TRAIN ships carry the four pairwise classes
+(`fuel_transfer`, `catch_transshipment`, `rescue_assist`, `identity_swap`), so the detector can be
+measured (precision/recall, ship-level coverage, per-class percentiles, identity_swap stitch).
+
+**Scope and guarantees:**
+- Label use is **TRAIN-only** and **DIAGNOSTIC ONLY**. Labels identify known TRAIN pairs; no
+  label statistic is computed on unlabelled or test ships (no labels exist there and none are read).
+- **No** label-derived threshold, prior, pair flag, "true partner" value or any other label-derived
+  quantity is written to a feature file, used as a model input, or used in any prediction / test
+  path. No model is trained in B4. No test ship is hand-labelled and no submission is written.
+- The reusable pair source `work/reports/b4_episodes_full.csv` is **LABEL-FREE**. Label tags live
+  only in `work/reports/b4_episodes_diagnostic_full.csv`, which is marked DIAGNOSTIC ONLY and must
+  never be imported by A3/A4.
+- **Production thresholds must be refit per fold under E2**, and reciprocity at inference comes
+  only from predicted probabilities (E3).
+
+**Status:** waived, acknowledged, scoped to B4 only. A3/A4/A5 must not import the
+`b4_episodes_diagnostic_*.csv` label-tagged file.

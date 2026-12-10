@@ -58,6 +58,11 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | **B4 report** | `work/reports/B4_report.md` | *(created in repo)* | **authoritative** (pairwise-event verification, LABEL-FREE detector) |
 | B4 raw output | `work/reports/b4_output_full.txt` | *(created in repo)* | episode stats / P-R / percentiles |
 | B4 identity stitch | `work/reports/b4_identity_stitch_full.txt`/`.csv` | *(created in repo)* | identity_swap diagnostic |
+| B4 episodes (LABEL-FREE) | `work/reports/b4_episodes_full.csv` | *(gitignored csv, on disk)* | **reusable pair source for A3/A4** |
+| B4 episodes (DIAGNOSTIC) | `work/reports/b4_episodes_diagnostic_full.csv` | *(gitignored csv, on disk)* | DIAGNOSTIC ONLY — **A3/A4 MUST NOT import** |
+| B4-FIX task spec | `work/specs/B4_FIX_spec.md` | *(created in repo)* | copy of record |
+| **B4-FIX report** | `work/reports/B4_FIX_report.md` | *(created in repo)* | **authoritative** (label-safe episode table, dedup, claim fixes) |
+| W-B4-1 waiver | `work/audit/E10_waivers.md` | *(created in repo)* | central TRAIN-only diagnostic label-use waiver |
 
 > **Wake-file policy (A3-UNBLOCK):** `work/specs/*_wake.md` are **durable on disk but gitignored
 > and not tracked** (they change every dispatch and would otherwise dirty git forever). Only
