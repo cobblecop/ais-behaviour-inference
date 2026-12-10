@@ -1,0 +1,192 @@
+
+==============================================================================
+B2 — label / registry-type puzzle  (DIAGNOSTIC EDA; labels = train ships only)
+==============================================================================
+train_labels.csv: 25000 ships, 18 classes
+merged diagnostic frame: 25000 rows, 44 cols
+contested-class ships: 12458
+
+==============================================================================
+1. LABEL x REGISTRY_TYPE crosstab (DIAGNOSTIC ONLY)
+==============================================================================
+vessel_type      bunker  cargo  fishing  reefer  research  tanker  tug
+label                                                                 
+cargo_transit        30   1668       38      30        46    2598   31
+research_survey       4     19      710       8       323      16   10
+tanker_transit       24   1932       32      30        31    1382   30
+trawling             20     34     1496      29      1827      32   28
+
+Mutual information label~vessel_type over contested classes: 0.5660 nats
+
+==============================================================================
+2. PHYSICAL EVIDENCE by (label, registry_type)  (DIAGNOSTIC ONLY)
+==============================================================================
+
+--- cargo_transit ---
+registry_type     n draught_mea  loa_ping_m gross_tonna    length_m    sog_mean  slow_share straightnes reversal_pe
+tanker        2598      10.998     240.069   22278.924     240.064      11.248       0.001       0.996       0.037
+cargo         1668       9.991     210.531   16550.776     210.538      12.948       0.002       0.995       0.125
+research        46      10.078     222.978   20220.565     222.993      11.192       0.000       0.999       0.000
+
+--- tanker_transit ---
+registry_type     n draught_mea  loa_ping_m gross_tonna    length_m    sog_mean  slow_share straightnes reversal_pe
+cargo         1932      10.044     209.673   16373.001     209.678      12.968       0.001       0.997       0.053
+tanker        1382      10.974     239.470   22204.305     239.466      11.207       0.001       0.998       0.070
+fishing         32       7.750     122.312    9870.781     122.375       8.277       0.000       0.999       0.000
+
+--- trawling ---
+registry_type     n draught_mea  loa_ping_m gross_tonna    length_m    sog_mean  slow_share straightnes reversal_pe
+research      1827       5.243      64.956     920.262      64.952       4.592       0.000       0.999       0.010
+fishing       1496       4.492      30.614     155.616      30.621       3.628       0.001       0.994       0.050
+cargo           34       5.991      93.441    5224.735      93.441       4.445       0.039       0.903       2.768
+
+--- research_survey ---
+registry_type     n draught_mea  loa_ping_m gross_tonna    length_m    sog_mean  slow_share straightnes reversal_pe
+fishing        710       4.460      30.608     157.579      30.612       3.446       0.001       0.996       0.069
+research       323       5.273      65.127     915.090      65.148       4.585       0.000       1.000       0.000
+cargo           19       7.153     133.895    9399.579     133.805       4.971       0.121       0.813       5.980
+
+==============================================================================
+3. DOES PHYSICS ALIGN WITH LABEL OR REGISTRY TYPE?  (DIAGNOSTIC ONLY)
+==============================================================================
+Key confusable pairs (registry_type vs label role):
+label              registry       n  draught  LOA_ping  reg_len    sog
+cargo_transit      tanker      2598    11.00     240.1    240.1  11.25
+cargo_transit      cargo       1668     9.99     210.5    210.5  12.95
+tanker_transit     cargo       1932    10.04     209.7    209.7  12.97
+tanker_transit     tanker      1382    10.97     239.5    239.5  11.21
+trawling           research    1827     5.24      65.0     65.0   4.59
+trawling           fishing     1496     4.49      30.6     30.6   3.63
+research_survey    fishing      710     4.46      30.6     30.6   3.45
+research_survey    research     323     5.27      65.1     65.1   4.58
+
+==============================================================================
+3b. separation ratios (Cohen's d) — which field does the evidence track?
+==============================================================================
+
+cargo_transit: tanker vs cargo
+   draught_mean       d = +0.550
+   loa_ping_m         d = +0.575
+   gross_tonnage      d = +0.539
+   length_m           d = +0.575
+   sog_mean           d = +1.351
+   slow_share         d = +0.039
+   straightness       d = +0.035
+   reversal_per100    d = +0.049
+
+tanker_transit: cargo vs tanker
+   draught_mean       d = +0.509
+   loa_ping_m         d = +0.570
+   gross_tonnage      d = +0.542
+   length_m           d = +0.570
+   sog_mean           d = +1.470
+   slow_share         d = +0.008
+   straightness       d = +0.026
+   reversal_per100    d = +0.013
+
+trawling: research vs fishing
+   draught_mean       d = +1.083
+   loa_ping_m         d = +2.685
+   gross_tonnage      d = +1.162
+   length_m           d = +2.684
+   sog_mean           d = +1.261
+   slow_share         d = +0.069
+   straightness       d = +0.131
+   reversal_per100    d = +0.061
+
+research_survey: fishing vs research
+   draught_mean       d = +1.148
+   loa_ping_m         d = +2.649
+   gross_tonnage      d = +1.841
+   length_m           d = +2.649
+   sog_mean           d = +2.256
+   slow_share         d = +0.085
+   straightness       d = +0.115
+   reversal_per100    d = +0.082
+
+==============================================================================
+4. HYPOTHESIS TESTS  (DIAGNOSTIC ONLY)
+==============================================================================
+
+H1: is the research-vs-fishing split inside trawling / research_survey driven by LICENCE?
+  trawling / registry=research: n=1827  licensed_asof=0.003  n_lic_mean=0.01  gears={'': 1821, 'trawling': 6}
+  trawling / registry=fishing : n=1496  licensed_asof=0.978  n_lic_mean=2.30  gears={'trawling': 1406, 'longlining': 57}
+  research_survey / registry=research: n= 323  licensed_asof=0.022  n_lic_mean=0.06  gears={'': 316, 'trawling': 7}
+  research_survey / registry=fishing : n= 710  licensed_asof=0.986  n_lic_mean=2.43  gears={'trawling': 696, '': 10}
+
+  Within registry_type=fishing: licence rate by label
+                   size      mean
+  label                          
+  cargo_transit      38  0.315789
+  research_survey   710  0.985915
+  tanker_transit     32  0.500000
+  trawling         1496  0.977941
+
+H2: is the cargo-vs-tanker split inside cargo_transit / tanker_transit hull-size driven?
+  cargo_transit: draught_mean by registry_type
+                size       mean       std
+   vessel_type                           
+   bunker         30   9.796667  2.486860
+   cargo        1668   9.991487  1.174913
+   fishing        38   8.926316  3.581837
+   reefer         30   9.770000  1.713466
+   research       46  10.078261  2.419634
+   tanker       2598  10.998460  2.309070
+   tug            31  10.854839  2.174985
+  tanker_transit: draught_mean by registry_type
+                size       mean       std
+   vessel_type                           
+   bunker         24  10.095833  1.596594
+   cargo        1932  10.044151  1.167638
+   fishing        32   7.750000  3.584555
+   reefer         30  10.806667  1.895172
+   research       31  10.196774  2.779506
+   tanker       1382  10.974457  2.306577
+   tug            30  10.516667  1.950081
+
+==============================================================================
+5. BIMODALITY within each contested label  (DIAGNOSTIC ONLY)
+==============================================================================
+label              metric           n     mean      std      min      max    skew
+cargo_transit      draught_mean  4441    10.58     2.04     3.10    15.00    0.28
+cargo_transit      loa_ping_m    4441   227.92    54.79    16.00   330.00   -0.14
+cargo_transit      sog_mean      4441    11.88     1.55     0.07    15.02   -1.17
+tanker_transit     draught_mean  3461    10.41     1.85     3.20    15.00    0.28
+tanker_transit     loa_ping_m    3461   221.08    56.06    17.00   330.00   -0.17
+tanker_transit     sog_mean      3461    12.19     1.60     0.09    15.05   -1.27
+trawling           draught_mean  3466     4.94     0.89     3.00    15.00    1.52
+trawling           loa_ping_m    3466    50.49    25.07    15.00   314.00    2.45
+trawling           sog_mean      3466     4.18     0.98     0.10    14.49    2.55
+research_survey    draught_mean  1090     4.79     1.09     3.00    11.90    1.70
+research_survey    loa_ping_m    1090    44.46    31.49    15.00   321.00    4.12
+research_survey    sog_mean      1090     3.86     1.12     0.10    14.12    4.31
+
+==============================================================================
+6. MISDECLARATION CANDIDATES  (DIAGNOSTIC ONLY)
+==============================================================================
+LOA mismatch |ping_LOA - registry_length| by (label, type):
+          label vessel_type  size     mean
+ tanker_transit     fishing    32 0.293750
+ tanker_transit    research    31 0.287097
+  cargo_transit    research    46 0.284783
+       trawling      tanker    32 0.281250
+research_survey      bunker     4 0.275000
+ tanker_transit         tug    30 0.270000
+  cargo_transit         tug    31 0.267742
+research_survey      reefer     8 0.262500
+  cargo_transit     fishing    38 0.260526
+  cargo_transit      bunker    30 0.260000
+research_survey     fishing   710 0.255352
+       trawling    research  1827 0.252107
+
+==============================================================================
+7. SUMMARY NUMBERS  (for report; all DIAGNOSTIC ONLY)
+==============================================================================
+contested ships: 12458 / 25000 labelled train ships
+crosstab MI (label ~ vessel_type): 0.5660 nats
+  cargo_transit      n=4441  types={'tanker': 2598, 'cargo': 1668, 'research': 46, 'fishing': 38, 'tug': 31, 'bunker': 30, 'reefer': 30}
+  tanker_transit     n=3461  types={'cargo': 1932, 'tanker': 1382, 'fishing': 32, 'research': 31, 'reefer': 30, 'tug': 30, 'bunker': 24}
+  trawling           n=3466  types={'research': 1827, 'fishing': 1496, 'cargo': 34, 'tanker': 32, 'reefer': 29, 'tug': 28, 'bunker': 20}
+  research_survey    n=1090  types={'fishing': 710, 'research': 323, 'cargo': 19, 'tanker': 16, 'tug': 10, 'reefer': 8, 'bunker': 4}
+
+NOTE: every label-derived value above is DIAGNOSTIC ONLY and is never used as a feature, prior, threshold or pseudo-label.

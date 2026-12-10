@@ -35,6 +35,11 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | B1 task spec | `work/specs/B1_spec.md` | *(created in repo)* | copy of record |
 | B1 review spec | `work/specs/B1_REVIEW_spec.md` | *(created in repo)* | copy of record |
 | **B1 report** | `work/reports/B1_report.md` | *(created in repo)* | **authoritative** (ping quality & physics audit) |
+| B1-FIX task spec | `work/specs/B1_FIX_spec.md` | *(created in repo)* | copy of record |
+| B1-FIX review spec | `work/specs/B1_FIX_REVIEW_spec.md` | *(created in repo)* | copy of record |
+| **B1-FIX report** | `work/reports/B1_FIX_report.md` | *(created in repo)* | **authoritative** |
+| B2 task spec | `work/specs/B2_spec.md` | *(created in repo)* | copy of record |
+| **B2 report** | `work/reports/B2_report.md` | *(created in repo)* | **authoritative** (label/registry puzzle, DIAGNOSTIC ONLY) |
 
 > **Wake-file policy (A3-UNBLOCK):** `work/specs/*_wake.md` are **durable on disk but gitignored
 > and not tracked** (they change every dispatch and would otherwise dirty git forever). Only
@@ -54,11 +59,12 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | `a2_part6_sectors_licences.py` | `work/reports/a2_part6_output.txt` | **corrected** licence dialects + sector coverage |
 | `check_utc_date_boundary.py` | `work/reports/check_utc_date_boundary_output.txt` | asserts strict UTC registry rule = 84/21/24 (loose 82/21/24) |
 | `b1_ping_quality.py` | `work/reports/b1_ping_quality_output.txt` | **B1** label-free ping quality + physics audit |
+| `b2_label_type_puzzle.py` | `work/reports/b2_label_type_puzzle_output.txt` | **B2** label/registry puzzle — DIAGNOSTIC ONLY (reads train_labels.csv) |
 
 ## Raw audit outputs (`work/reports/`)
 
 `a2_part1_output.txt` … `a2_part6_output.txt`, `check_utc_date_boundary_output.txt`,
-`b1_ping_quality_output.txt` — verbatim stdout of the scripts above.
+`b1_ping_quality_output.txt`, `b2_label_type_puzzle_output.txt` — verbatim stdout of the scripts above.
 `a2_part6_output.txt` is the recomputation that validates the A2-FIX corrections.
 
 ## Audit (`work/audit/`)

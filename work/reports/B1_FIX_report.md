@@ -73,7 +73,12 @@ Added `uv run work/scripts/b1_ping_quality.py` alongside the existing `a2_part6`
 
 ## Verification
 
-- `diff -q /tmp/b1_committed.txt /tmp/b1_rerun.txt` → **identical** (script output unchanged).
+- Durable check (no `/tmp` files):
+  ```bash
+  diff -q <(uv run work/scripts/b1_ping_quality.py) work/reports/b1_ping_quality_output.txt \
+    && echo "OUTPUT BYTE-IDENTICAL (values unchanged)"
+  ```
+  → **identical** (script output unchanged).
 - All corrected numbers re-read directly from `work/reports/b1_ping_quality_output.txt`.
 - Data MD5s (unchanged vs A1 baseline):
   ```

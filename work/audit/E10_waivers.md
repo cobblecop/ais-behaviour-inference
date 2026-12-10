@@ -71,3 +71,23 @@ so A6's submission-format audit follows it.
 
 **Label access:** `train_labels.csv` has **never been opened** by A1, A2 or A2-FIX. Verified by
 grep of every script/report in `work/` — no `train_labels` read calls exist.
+
+---
+
+## W3 — Intentional `train_labels.csv` read for B2 diagnostic EDA (authorised scope)
+
+**What:** B2 (`work/scripts/b2_label_type_puzzle.py`) reads `train_labels.csv` to study the
+label ↔ registry-type puzzle over the 25,000 **training** ships.
+
+**Why it is allowed:** the B2 dispatch explicitly authorises exactly one such task, restricted
+to diagnostic EDA on training ships. Every label-derived table is marked **DIAGNOSTIC ONLY** in
+`work/reports/B2_report.md`.
+
+**Constraints imposed (binding):**
+- No label statistic on unlabelled/test ships (they are never read in B2).
+- No label-derived value is used as a feature, prior, threshold, pseudo-label, model input or
+  hand-assigned test label. No model is trained in B2.
+- `sample_submission.csv`, leaderboard and the Kaggle token are never used.
+
+**Status:** waived, acknowledged, scoped to B2 only. A3/A4/A5 must not import any B2
+label-derived aggregate.

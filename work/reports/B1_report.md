@@ -78,8 +78,8 @@ Steps dt (s), all pings:
   with A2's finding that BB has ~30 % fewer pings/ship and worse coverage. This is a
   **coverage** difference, not a behaviour difference, and reinforces the need for the
   per-sea reception-density feature.
-- **`msg_type=3` is a slow channel**: median dt 1605 s (AS) / 1759 s (BB); >1 h share is
-  8.05 % in AS and **21.49–21.67 %** in BB (unlabelled 21.67 %, test 21.49 %).
+- **`msg_type=3` is a slow channel**: median dt 1605 s (AS), 1759 s (unlabelled), 1765 s
+  (test); >1 h share is 8.05 % in AS and **21.49–21.67 %** in BB (unlabelled 21.67 %, test 21.49 %).
   It is a static-ish class-B/position report channel, so it must not be mixed into cadence
   features without a msg_type split.
 - receivers T vs S differ only modestly (T slightly longer gaps than S).
