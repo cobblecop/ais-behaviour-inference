@@ -1,6 +1,8 @@
 MANDATORY SPEC BLOCK — paste verbatim into EVERY downstream Dark Fleet worker spec.
 Authoritative plan: work/docs/DARKFLEET_PLAN_v2.md. Read it before starting.
 
+PROJECT SEED POLICY (binding): the ONE project seed is SEED=20261210. Use it for every split, model, resampling and bootstrap (numpy, sklearn, LightGBM, XGBoost, CatBoost, torch, KMeans). Never use 42 or any other seed anywhere in this project.
+
 NON-NEGOTIABLE ENFORCEMENT (violations stop the task and require a redo):
 E1. As-of temporal joins: no post-ping/post-track side-table value may be used. port_calls
     filtered to departure < track_start (prefer arrival < track_start) and never overlapping

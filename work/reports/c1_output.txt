@@ -1,0 +1,84 @@
+==============================================================================
+C1 - OOD validation fold design   (labels used ONLY to stratify train folds)
+==============================================================================
+params: n_splits=5 cap=100 episode_thr=1.0km seed=20261210
+label-free episodes (<= 1.0 km): 1,940  encountered ships=1,957
+train ships: 25,000
+
+==============================================================================
+ENCOUNTER/OWNER COMPONENTS
+==============================================================================
+  nodes (ships in any component): 25,000
+  components: 17,715   max size: 100   over cap(100): 0
+  owner links applied: 77   skipped(over cap): 182
+  component-size histogram (size:count): 1:17126, 2:455, 3:46, 4:9, 5:1, 6:1, 63:1, 74:1, 75:1, 78:1, 79:3, 80:4, 81:3, 82:3, 83:4, 84:4, 85:2, 86:3, 87:4, 88:4, 89:5, 90:2, 91:3, 92:7, 93:2, 94:6, 95:4, 96:3, 97:2, 98:3, 99:1, 100:1
+  no component exceeded the cap; no pair-level fallback needed
+
+==============================================================================
+PRIMARY OUTER CV: StratifiedGroupKFold(n_splits=5, seed=20261210)  fallback=none
+==============================================================================
+per-fold class counts:
+fold                   0    1    2    3    4
+label                                       
+at_anchor            567  567  568  567  568
+cargo_transit        888  888  888  888  889
+catch_transshipment  119  119  119  119  119
+drifting_breakdown   151  152  152  151  151
+fuel_transfer        127  127  126  127  127
+going_dark           115  116  116  116  116
+gps_spoofing          92   92   92   92   91
+identity_swap         16   16   15   15   16
+longlining           417  417  417  417  418
+mpa_fishing          109  109  108  108  108
+purse_seining        344  344  345  345  345
+rendezvous_wait      202  201  202  202  202
+rescue_assist         20   19   20   19   19
+research_survey      218  218  218  218  218
+sanctions_tanker      88   88   88   87   87
+tanker_transit       692  692  692  693  692
+trawling             693  693  693  694  693
+unlicensed_fishing   142  142  141  142  141
+
+per-fold ship totals:
+0    5000
+1    5000
+2    5000
+3    5000
+4    5000
+
+min class-per-fold = 15   classes<8 in a fold = 0
+
+encounter pairs split across folds: 0  OK
+owners spanning >1 fold: 182 / 3,336 (expected 0 after owner grouping; exceptions documented)
+ship set partition: OK
+
+wrote c1_folds_primary.csv  rows=25,000  cols=['ship_id', 'fold', 'split_type']
+
+==============================================================================
+SECONDARY OOD: leave-one-region-out (KMeans k=5 on label-free geo/env)
+==============================================================================
+cluster ship counts: c0:5366, c1:4718, c2:4496, c3:4369, c4:6051
+
+region x primary-fold ship counts (sanity, not enforced):
+fold     0     1     2     3     4
+fold                              
+0     1069  1017  1054  1088  1138
+1      953   950   957   907   951
+2      880   886   915   904   911
+3      863   914   877   870   845
+4     1235  1233  1197  1231  1155
+
+NOTE: leave-one-region-out intentionally MAY split encounter pairs across regions (pairs split = 502); it is an OOD stress test, not the grouped CV.
+wrote c1_folds_region.csv  rows=25,000
+
+==============================================================================
+SECONDARY OOD: temporal holdout (train < 2026-08-10, valid 2026-08-10..2026-08-30)
+==============================================================================
+temporal fold ship counts: 0:19527, 1:5473
+  (0 = train < 2026-08-10, 1 = valid 2026-08-10..2026-08-30, by track midpoint)
+  NOTE: temporal holdout may split pairs by time (pairs split = 7)
+wrote c1_folds_temporal.csv  rows=25,000
+
+fold-file schema check: all three files = [ship_id, fold, split_type] (no label) OK
+
+NOTE: labels were used ONLY to stratify the primary train folds (W-C1-1). No label statistic is written to any fold file, feature, model, or test path.

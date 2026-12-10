@@ -2,6 +2,9 @@
 
 Status: authoritative. Supersedes the original plan in `work/specs/REVIEW_spec.md`, which is retained only as the auditor's target. This version integrates all findings from the fresh-eyes review (task_a4ae7d122c80): 5 BLOCKERs, 13 WARNINGs, 5 NOTEs and the 3 required changes. No code has been written yet. Any future worker spec MUST paste `work/docs/MANDATORY_SPEC_BLOCK.md` verbatim.
 
+
+**PROJECT SEED POLICY (binding):** the ONE project seed is **SEED=20261210** for every split, model, resampling and bootstrap (numpy, sklearn, LightGBM, XGBoost, CatBoost, torch, KMeans). Never use 42 or any other seed anywhere in this project.
+
 ---
 
 ## 0. NON-NEGOTIABLE ENFORCEMENT CONTRACT

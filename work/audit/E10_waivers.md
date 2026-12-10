@@ -148,3 +148,23 @@ measured (precision/recall, ship-level coverage, per-class percentiles, identity
 
 **Status:** waived, acknowledged, scoped to B4 only. A3/A4/A5 must not import the
 `b4_episodes_diagnostic_*.csv` label-tagged file.
+
+---
+
+## W-C1-1 — C1 CV design: TRAIN labels used ONLY to stratify fold assignment (WAIVED)
+
+**Deviation:** `work/scripts/c1_make_folds.py` reads `train_labels.csv` to supply `y` to
+`StratifiedGroupKFold` so each CV fold approximates the global class distribution (needed for
+stable macro-F1 OOF estimates).
+
+**Scope and guarantees:**
+- Labels are used **ONLY** to stratify **train** fold assignment. No label statistic is exported
+  in any fold file, feature, model, prediction or test path.
+- Fold files (`c1_folds_primary.csv`, `c1_folds_region.csv`, `c1_folds_temporal.csv`) contain
+  **only** `ship_id, fold, split_type` — no label column (asserted in the script).
+- The primary CV groups are built from the **label-free** `b4_episodes_full.csv` only; the
+  label-tagged `b4_episodes_diagnostic_full.csv` is **never imported**.
+- No unlabelled/test labels exist and none are inferred; no submission; no external data.
+
+**Status:** waived, acknowledged, scoped to C1. Downstream E2 MUST consume these folds (not make
+random ones) and must not add any label statistic to a feature/test path.

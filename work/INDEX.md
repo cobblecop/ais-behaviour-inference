@@ -63,6 +63,8 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | B4-FIX task spec | `work/specs/B4_FIX_spec.md` | *(created in repo)* | copy of record |
 | **B4-FIX report** | `work/reports/B4_FIX_report.md` | *(created in repo)* | **authoritative** (label-safe episode table, dedup, claim fixes) |
 | W-B4-1 waiver | `work/audit/E10_waivers.md` | *(created in repo)* | central TRAIN-only diagnostic label-use waiver |
+| B4-FIX review spec | `work/specs/B4_FIX_REVIEW_spec.md` | *(created in repo)* | copy of record |
+| B4 smoke artifacts | `work/reports/b4_*_quick.txt` / `*_quick.csv` | *(csv gitignored, txt tracked)* | **smoke-test only** — tiny 8% sample, NOT authoritative; use the `_full` files |
 
 > **Wake-file policy (A3-UNBLOCK):** `work/specs/*_wake.md` are **durable on disk but gitignored
 > and not tracked** (they change every dispatch and would otherwise dirty git forever). Only

@@ -7,6 +7,11 @@ outputs/*
 # ...but the final submission is allowed to be tracked when it exists:
 !outputs/submission.csv
 
+# C1 fold assignments are label-free, tiny, and MUST persist for E2 reproducibility
+!work/reports/c1_folds_primary.csv
+!work/reports/c1_folds_region.csv
+!work/reports/c1_folds_temporal.csv
+
 # --- Python / env ---------------------------------------------------------
 __pycache__/
 *.py[cod]

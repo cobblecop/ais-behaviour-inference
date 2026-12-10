@@ -15,6 +15,17 @@
 > import it** (it begins with a `#` comment line; read it with `pd.read_csv(path, comment='#')`
 > only for a manual check). CSVs are gitignored by repo policy; they exist on disk.
 
+> **Caveats for downstream A3/A4 (B4-FIX notes).**
+> - **One representative per (ship, bucket):** to make the join duplicate-safe we keep a single
+>   representative ping per `(ship_id, 10-min bucket)`, so the reported per-pair distance is the
+>   representative-to-representative distance and can **miss the within-bucket closest approach**.
+>   Treat `min_dist_km` as an upper bound on true separation.
+> - **Regenerate-and-assert:** A3/A4 that consume `b4_episodes_full.csv` MUST first regenerate it
+>   with `uv run work/scripts/b4_pair_events.py` and **assert its header has no label columns**
+>   (`a_label`, `b_label`, `a_pair_lab`, `b_pair_lab`, `pair_class`) before importing.
+> - **`*_quick.*` are smoke artifacts** (tiny random sample); only the `*_full.*` files are
+>   authoritative.
+
 ---
 
 ## What this verifies
@@ -111,7 +122,7 @@ vessel.
 |---|---|---|---|
 | fuel_transfer | bunker 119, tanker 47, cargo 45 | bunker 76, cargo 67, tanker 51, fishing 15 | bunker/tanker ↔ cargo/tanker ✓ |
 | catch_transshipment | fishing 298, reefer 180, research 18 | reefer 265, fishing 205, bunker 17 | fishing ↔ reefer/cargo ✓ |
-| rescue_assist | fishing 37, tug 10 | tug 37, fishing 10 | tug ↔ fishing/drifter ✓ |
+| rescue_assist | fishing 37, tug 9 | tug 37, fishing 9 | tug ↔ fishing/drifter ✓ |
 | identity_swap | (no co-location episodes) | — | discontinuity, not proximity ✓ |
 
 ## 7. identity_swap — discontinuity, not proximity
