@@ -110,9 +110,9 @@ the differences are aggregation and feature-set differences:
 
 | quantity | A2 | B1 | B3 (this task) | why different |
 |---|---|---|---|---|
-| adversarial AUC | **0.932** | — | **1.0000 / 0.9996** | A2 used a 5-fold model on a *smaller* ping-level aggregate set; B3 adds **cadence/gap** features (`dt_med/p90/p99`, `gap_gt1h`, `n_dedup`) which are the strongest separators, and uses a different (seeded 5-fold) split. |
+| adversarial AUC | **0.932** | — | **1.0000 / 0.9996** | A2 used a 5-fold model on a *smaller* ping-level aggregate set; B3 adds **cadence/gap** features (`dt_med/p90/p99/max`, `gap_gt1h/6h`) plus raw `lat`/`lon` in the all-features variant — these are the strongest separators — and uses a different (seeded 5-fold) split. (`n_dedup` was already present in A2, so it is *not* a B3-only addition.) |
 | receiver S share | 62.8 → 68.2 % | — | `T_share` **0.391 → 0.332** (i.e. S = 0.609 → 0.668) | A2 reported **pooled per-ping** shares; B3 reports the **per-ship unweighted mean** of T-share. The two agree in direction (S rises into BB) and differ only by weighting. |
-| median dt | 980 / 1386 s | 710 / 828 s | `dt_med` **861 / 1030 s** | A2's figures were on a different aggregate; B1's were **pooled** over all pings; B3 is the **per-ship mean of per-ship medians** (unweighted). Same conclusion (BB cadence is coarser), different aggregation. |
+| median dt | 980 / 1386 s | 710 / 828 s | `dt_med` **861 / 1030 s** | A2's median-dt figures were derived from **per-ship track duration / ping count**, *not* a true per-ping median; B1's were **pooled** over all pings; B3 is the **per-ship mean of per-ship medians** (unweighted). Same conclusion (BB cadence is coarser), different aggregation. |
 
 So the 0.932 vs 0.9996 gap is a **feature-set effect** (adding cadence/gap), and the S-share /
 dt deltas are **aggregation-weighting effects** (pooled ping-weighted vs per-ship unweighted).
@@ -140,15 +140,15 @@ Neither is a contradiction.
   BB statistics from unlabelled+test only (label-free).
 - **Weather ratios** (`wind_cur_ratio`) are already scale-free and shift only KS 0.038 — keep as-is.
 
-### Can be kept as-is (stable across domains)
+### Can be kept as numeric as-is (stable across domains)
 - Sentinel/flag shares `heading511_share`, `rotm128_share`, `night_share`, plus
-  `track_hours`, `year_built`, `flag_code`, `has_imo` (KS ≤ 0.05).
+  `track_hours`, `year_built`, `has_imo` (KS ≤ 0.05).
 
-> **Note on `vtype_code` / `flag_code`:** these are **arbitrary global integer codes** built from
-> a single global category ordering over the full `vessels.csv` (so a code means the same thing in
-> every split). They are used only to *quantify shift* and to feed the domain discriminator; they
-> are **not** numeric features and must be treated as **categorical** (one-hot / target-encoded
-> inside CV) if ever used downstream — never as ordinals.
+### Categorical only (never numeric/ordinal)
+- **`flag_code` and `vtype_code`** — these are **arbitrary global integer codes** built from a
+  single global category ordering over the full `vessels.csv` (a code means the same thing in
+  every split, but the *number* is meaningless). Use them as **categorical** (one-hot /
+  target-encoded inside CV) only — never as ordinals and never off the numeric "keep" list.
 - **NOT stable:** `nav15_share` (KS 0.113) — relativise or mask (see §2).
 
 ### Class-mix shift is UNMEASURABLE without BB labels
@@ -182,7 +182,7 @@ Neither is a contradiction.
 | E3 pair-label discipline | n/a | no labels, no encounter graph |
 | E4 reproducibility | **extended** | new script + output committed; `uv run` |
 | E5 Kaggle privacy | honoured | no token, no upload, no external data |
-| E6 sentinel masking | **applied** | heading=511/rot=−128/nav_status=15 masked (`heading_v`/`rot_v`/`nav_v` columns) before any kinematics. Note: those masked columns exist solely for E6 compliance and are used only to compute the sentinel-*share* features; `nav15_share` is **not** stable (KS 0.113) and must be relativised/masked downstream |
+| E6 sentinel masking | **applied (prepared, not consumed)** | `heading_v`/`rot_v`/`nav_v` are prepared (sentinels 511/−128/15 nulled) for E6 compliance, but they enter **no B3 statistic**: the sentinel-*share* features count the *raw* sentinel values directly (`heading511_share`, `rotm128_share`, `nav15_share`). `nav15_share` is **not** stable (KS 0.113) and must be relativised/masked downstream |
 | E7 duplicate aggregation | **applied** | per-ship `n_raw` vs `n_dedup` reported; duplicates do not inflate counts |
 | E8 uniform/balanced weights | not exercised | no model |
 | E9 no sample_submission/LB signal | **honoured** | never opened |

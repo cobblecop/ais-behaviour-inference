@@ -1,0 +1,57 @@
+
+==============================================================================
+EPISODE COUNTS BY THRESHOLD (quick)
+==============================================================================
+  thr= 5.0km  episodes=17,838  pairs=11,131
+  thr= 1.0km  episodes= 2,006  pairs= 1,108
+  thr= 0.5km  episodes= 1,231  pairs=   425
+  thr= 0.2km  episodes=   950  pairs=   192
+
+==============================================================================
+KNOWN PAIRWISE CLASS TAGGING (DIAGNOSTIC ONLY) - primary thr = 1.0 km
+==============================================================================
+episodes tagged as a known same-class pair: 755
+pair_class
+catch_transshipment    496
+fuel_transfer          212
+rescue_assist           47
+
+==============================================================================
+DETECTOR PRECISION / RECALL vs KNOWN SAME-CLASS PAIRS (DIAGNOSTIC)
+==============================================================================
+              class  ships  possible_overlap_pairs  detected_known_pairs  all_detected_pairs  recall_among_overlapping  known_share_of_detected
+      fuel_transfer    634                    7568                    58                1108                    0.0077                 0.052347
+catch_transshipment    595                    7335                    50                1108                    0.0068                 0.045126
+      rescue_assist     97                     181                     5                1108                    0.0276                 0.004513
+      identity_swap     78                     118                     0                1108                    0.0000                 0.000000
+
+==============================================================================
+PER-CLASS METRIC PERCENTILES (p10/p50/p90) - DIAGNOSTIC
+==============================================================================
+              class  n_pairs  min_dist_km_p10  min_dist_km_p50  min_dist_km_p90  med_dist_km_p10  med_dist_km_p50  med_dist_km_p90  duration_s_p10  duration_s_p50  duration_s_p90  mean_rel_sog_p10  mean_rel_sog_p50  mean_rel_sog_p90  mean_cog_align_p10  mean_cog_align_p50  mean_cog_align_p90  frac_cog_same_p10  frac_cog_same_p50  frac_cog_same_p90  shared_slow_s_p10  shared_slow_s_p50  shared_slow_s_p90  a_draught_delta_p10  a_draught_delta_p50  a_draught_delta_p90  b_draught_delta_p10  b_draught_delta_p50  b_draught_delta_p90  n_ping_pairs_p10  n_ping_pairs_p50  n_ping_pairs_p90
+catch_transshipment       50            0.015            0.038            0.073            0.031            0.054            0.084           600.0          1800.0          5100.0              0.05              0.15             0.300              -0.816               0.014               0.856                0.0              0.167                1.0              600.0             1800.0             5100.0                  0.0                  0.0                  0.0                  0.0                  0.0                  0.0               1.0               2.0               8.0
+      fuel_transfer       58            0.014            0.035            0.066            0.031            0.049            0.076           600.0          1200.0          4800.0              0.05              0.15             0.300              -0.712               0.065               0.833                0.0              0.200                1.0              600.0             1200.0             4800.0                  0.0                  0.0                  0.0                  0.0                  0.0                  0.0               1.0               2.0               7.0
+      rescue_assist        5            0.176            0.238            0.650            0.199            0.433            0.695           600.0          1200.0          4800.0              0.00              0.10             0.185               0.998               0.999               1.000                1.0              1.000                1.0                0.0                0.0                0.0                  0.0                  0.0                  0.0                  0.0                  0.0                  0.0               1.0               2.0               9.4
+
+==============================================================================
+PARTNER VESSEL_TYPE PROFILE BY CLASS (DIAGNOSTIC)
+==============================================================================
+  fuel_transfer: episodes=212
+    a_vtype: {'bunker': 120, 'tanker': 47, 'cargo': 45}
+    b_vtype: {'bunker': 76, 'cargo': 65, 'tanker': 52, 'fishing': 15, 'research': 4}
+  catch_transshipment: episodes=496
+    a_vtype: {'fishing': 298, 'reefer': 180, 'research': 18}
+    b_vtype: {'reefer': 265, 'fishing': 205, 'bunker': 17, 'tanker': 5, 'cargo': 4}
+  rescue_assist: episodes=47
+    a_vtype: {'fishing': 37, 'tug': 10}
+    b_vtype: {'tug': 37, 'fishing': 10}
+  identity_swap: (none detected)
+
+==============================================================================
+IDENTITY_SWAP CROSS-TRACK STITCH (DIAGNOSTIC)
+==============================================================================
+(no known identity_swap encounter episodes at this threshold)
+
+NOTE: label use is DIAGNOSTIC ONLY. No label-derived threshold/prior/pair flag is a feature. Production thresholds must be refit per fold (E2); reciprocity at inference comes only from predicted probabilities (E3).
+
+total runtime 55.9s
