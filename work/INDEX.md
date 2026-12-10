@@ -97,6 +97,10 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | C1-FIX task spec | `work/specs/C1_FIX_spec.md` | copy of record |
 | C1-FIX review spec | `work/specs/C1_FIX_REVIEW_spec.md` | copy of record |
 | C1-FINAL task spec | `work/specs/C1_FINAL_spec.md` | copy of record |
+| C1-FINAL review spec | `work/specs/C1_FINAL_REVIEW_spec.md` | copy of record |
+| C1-FINAL2 task spec | `work/specs/C1_FINAL2_spec.md` | copy of record |
+| C1-FINAL2 review spec | `work/specs/C1_FINAL2_REVIEW_spec.md` | copy of record |
+| **C1-FINAL2 report** | `work/reports/C1_FINAL2_report.md` | **authoritative** final doc corrections |
 | **C1-FINAL report** | `work/reports/C1_FINAL_report.md` | **authoritative** forced-owner variant + guard footprint |
 | **C1 report** | `work/reports/C1_report.md` | **authoritative** CV design |
 | **C1-FIX report** | `work/reports/C1_FIX_report.md` | **authoritative** seed closure + owner guard + circular region |

@@ -41,4 +41,4 @@ kaggle.json
 # --- Wake messages: durable on disk inside the repo, but NOT tracked ----------
 # Dispatch wake files change every task and would otherwise dirty git forever.
 # They remain on disk (so a /tmp wipe cannot lose them); only specs/reports are tracked.
-work/specs/*_wake.md
+work/specs/*_wake*.md

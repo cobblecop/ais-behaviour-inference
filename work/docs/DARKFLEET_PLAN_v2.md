@@ -19,8 +19,10 @@ and masking owner features for the listed ships. **Footprint:** the guard covers
 ships under the primary folds. A forced-owner sensitivity variant
 (`work/reports/c1_folds_primary_forcedowner.csv`) was built: unioning all owner-mates with no
 cap collapses to a 22,125-ship giant component and makes two rare classes fall below 8/fold,
-so it is **unsafe** and published for comparison only — E2 keeps the capped primary folds and
-masks owner features via the guard.
+so it is **COMPARISON-ONLY and CURRENTLY UNSAFE** — E2 keeps the capped primary folds and masks
+owner features via the guard (the binding default). Any alternative fold variant must be
+demonstrated SAFE (all classes >=8 per fold, no pair split) before use; merely comparing it does
+not authorise modelling on it.
 
 **CV design (from C1, binding):** E2 MUST consume `work/reports/c1_folds_primary.csv`
 (StratifiedGroupKFold seed 20261210, groups = capped encounter+owner components). The
