@@ -142,6 +142,8 @@ def main() -> int:
     keep = [f for f in man.loc[man.decision == "KEEP", "feature"]]
     rel = [f for f in man.loc[man.decision == "RELATIVISE", "feature"]]
     drop = [f for f in man.loc[man.decision == "DROP", "feature"]]
+    # NOTE: `feats` is the feature NAME LIST for reporting only; the matrix is assembled as
+    # base[keep] concat relativised(rel) below, so DROP can never enter by list arithmetic.
     feats = keep + rel
 
     base = pd.read_parquet(BASE_PARQUET)
@@ -344,6 +346,13 @@ def main() -> int:
     chk(all(isinstance(x, str) for x in sub["label"]), "all labels are strings")
     chk(len(oof_df) == 25000 and oof_df["ship_id"].is_unique, "OOF covers all 25,000 train ships")
     chk(int((oof_df.groupby("fold").size() == 0).sum()) == 0, "every fold produced OOF rows")
+    # hard DROP assertion: the exact DROP set must be disjoint from the trained columns
+    trained_cols = list(Xtr_all.columns)
+    drop_hits = sorted(set(drop) & set(trained_cols))
+    chk(not drop_hits, f"hard DROP guard: 0 of {len(drop)} DROP features in the trained matrix "
+                       f"(hits: {drop_hits or 'none'})")
+    chk(len(trained_cols) == len(keep) + len(rel),
+        f"trained column count = {len(trained_cols)} == {len(keep)} KEEP + {len(rel)} RELATIVISE")
     chk(abs(P_test.sum(axis=1) - 1.0).max() < 1e-5, "test probabilities sum to 1")
     chk(abs(P_best.sum(axis=1) - 1.0).max() < 1e-5, "OOF probabilities sum to 1")
     p(f"  [INFO] submission label distribution: "

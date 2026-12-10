@@ -11,8 +11,8 @@ Status: **succeeded**.
 
 | quantity | value |
 |---|---|
-| features used | **108** = 53 KEEP (as-is) + 55 RELATIVISE (per-fold quantile only) + 2 categorical codes |
-| DROP features used | **0** (`sog_slow_share, draught_std, has_imo, owner_fleet_size, current_speed_mean, wave_mean, wind_mean`) |
+| features used | **108** = **53 KEEP** (as-is, and this 53 *includes* the 2 categorical codes `vessel_type_code`, `flag_code`) + **55 RELATIVISE** (per-fold quantile only) |
+| DROP features used | **0 of 7** — `sog_slow_share, draught_std, has_imo, owner_fleet_size, current_speed_mean, wave_mean, wind_mean` exist only as raw diagnostics in `fe1_raw_components.parquet` and are asserted out of the trained matrix at run time (hard set-intersection guard) |
 | fold scheme | 5-fold C1 primary SGKF, folds 0–4 × 5,000 ships |
 | **standard OOF macro-F1 (selected)** | **0.3379** (ensemble of 2 × LightGBM + 1 × XGBoost) |
 | OOF top-1 accuracy | 0.4773 |
@@ -30,7 +30,10 @@ correction — argmax only, as specified for this task.
   `fe1_featurize.fold_relativise()`: AS statistics fitted on that fold's **training ships only**,
   BB statistics from the **label-free** unlabelled+test pool, output mapped into `[0, 1]`.
   The final model uses the same function with all 25,000 train ships as the AS reference.
-* **DROP (7)** are absent from both feature files and are explicitly re-checked at run time.
+* **DROP (7)** are never selected: `fe1_base.parquet` does not carry them, and the script now
+  asserts the hard set intersection `set(DROP) ∩ trained_columns == ∅` plus
+  `len(trained) == 53 + 55` on every run. They survive in `fe1_raw_components.parquet` as **raw
+  diagnostics only** (they are computed so the C2 decision can be reproduced), never as inputs.
 * `vessel_type_code` and `flag_code` are passed as pandas `category` with one shared dictionary
   (integer codes, because XGBoost rejects float category indices).
 * Owner-guarded ships already carry NaN owner aggregates plus `owner_feat_available = 0`; the flag
@@ -157,12 +160,15 @@ identity_swap 23 · rescue_assist 21.
 | artifact | content |
 |---|---|
 | `work/scripts/baseline_model.py` | the whole pipeline (≤ 300 lines, no label-derived anything) |
-| `work/reports/baseline_oof_probs.parquet` | 25,000 × 22 = `ship_id, fold, y, pred` + 18 class probabilities |
-| `work/reports/baseline_test_probs.parquet` | 15,000 × 20 = `ship_id, pred` + 18 class probabilities |
-| `work/reports/baseline_metrics.csv` | per-member standard OOF + clean-subset diagnostics |
-| `work/reports/baseline_per_class.csv`, `baseline_confusion.csv`, `baseline_calibration.csv` | evaluation detail |
-| `work/reports/baseline_output.txt` | deterministic full log |
-| `outputs/submission.csv` | the submission |
+| `work/reports/baseline_oof_probs.parquet` | 25,000 × 22 = `ship_id, fold, y, pred` + 18 class probabilities — **not tracked** (regenerable from the script in ~4 min) |
+| `work/reports/baseline_test_probs.parquet` | 15,000 × 20 = `ship_id, pred` + 18 class probabilities — **not tracked** (regenerable) |
+| `work/reports/baseline_metrics.csv`, `baseline_per_class.csv`, `baseline_confusion.csv`, `baseline_calibration.csv` | **tracked** — small, human-readable evaluation detail |
+| `work/reports/baseline_output.txt` | **tracked** — deterministic full log |
+| `outputs/submission.csv` | **tracked** — the deliverable (`.gitignore` exception `!outputs/submission.csv`) |
+
+Tracking policy in one line: the **submission and the small metric CSVs are tracked**; the two
+probability parquets are gitignored because `*.parquet` is excluded repo-wide and both are
+byte-reproducible from the committed script
 
 Two consecutive runs are **byte-identical**:
 

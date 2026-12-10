@@ -1,0 +1,85 @@
+
+==============================================================================
+FE2 — LABEL-FREE Group 6 encounter graph
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: NOT read. No partner label, no label-derived feature, no submission, no model trained on behaviour labels (the AS/BB adversarial AUC is a shift diagnostic only).
+
+==============================================================================
+1. candidate pair-buckets (dedup E7, sentinel-safe E6, <= 5 km, same 10-min bucket)
+==============================================================================
+  ships: 65000 (train=25000, unlabelled=25000, test=15000)
+  candidate (pair,bucket) rows at <= 5.0 km: 127,549
+  distinct unordered pairs: 62,277
+
+==============================================================================
+2. episodes per distance threshold (>= 1 bucket = 600 s)
+==============================================================================
+   5.0 km: 88,700 episodes, 62,277 pairs, 41,747 ships
+   1.0 km: 7,212 episodes, 4,560 pairs, 8,201 ships
+   0.5 km: 3,802 episodes, 1,561 pairs, 3,037 ships
+   0.2 km: 2,564 episodes, 601 pairs, 1,198 ships
+  wrote work/reports/fe2_episodes.parquet: (102278, 28)
+
+==============================================================================
+3. per-ship encounter features (symmetric: both roles aggregated)
+==============================================================================
+  identity-swap pass: 7,212 episodes scored · stitch>0: 0 · reciprocal signature change: 0 · median |stitch_gain| = 0.000 m
+  assembled 65000 ships x 61 encounter features
+  ships with >=1 primary episode: 8,201 (12.6%)
+
+==============================================================================
+4. symmetry / reciprocity checks (A must see the same episode as B)
+==============================================================================
+ thr_km  pairs  ships  mirrored_episodes  asymmetry  mean_n_partners_per_ship  partner_count_symmetric  reciprocal_pair_sets_identical
+    5.0  62277  41747             177400        0.0                  4.249407                     True                            True
+    1.0   4560   8201              14424        0.0                  1.758810                     True                            True
+    0.5   1561   3037               7604        0.0                  2.503787                     True                            True
+    0.2    601   1198               5128        0.0                  4.280467                     True                            True
+  pair keys canonical (a < b): True
+  ships whose a-role and b-role partner sets differ: 0 (of 8,201) -> reciprocity OK
+
+==============================================================================
+5. shift audit for the new block (label-free): KS / PSI / adversarial AUC
+==============================================================================
+  adversarial AS-vs-BB AUC over the 61 new features: 0.7739 (0.5 = indistinguishable)
+              feature     ks    psi  as_nan_frac  bb_nan_frac  adv_auc_block
+     enc_time_0p2km_h 0.3845 0.8374       0.9854       0.9792         0.7739
+   enc_gap_pre_h_mean 0.3794 0.7516       0.9819       0.9659         0.7739
+     enc_partners_5km 0.3248 0.7096       0.5421       0.2425         0.7739
+     enc_episodes_5km 0.2576 0.3732       0.5421       0.2425         0.7739
+     enc_time_0p5km_h 0.2012 0.2985       0.9689       0.9435         0.7739
+   enc_episodes_0p2km 0.1699 0.1461       0.9854       0.9792         0.7739
+     enc_depth_m_mean 0.1307 0.4479       0.9217       0.8439         0.7739
+   st_partner_rel_sog 0.1156 0.2024       0.9217       0.8439         0.7739
+st_partner_duration_h 0.1081 0.0874       0.9217       0.8439         0.7739
+     enc_rel_sog_mean 0.1077 0.2131       0.9217       0.8439         0.7739
+   enc_max_duration_h 0.1067 0.0752       0.9217       0.8439         0.7739
+   enc_episodes_0p5km 0.1026 0.0566       0.9689       0.9435         0.7739
+
+==============================================================================
+6. Group 6 manifest (KEEP / RELATIVISE / DROP)
+==============================================================================
+  degenerate columns dropped: ['st_tug_tanker', 'enc_stitch_max', 'enc_stitch_n', 'enc_recip_change_n', 'enc_own_change_n', 'enc_partner_change_n', 'enc_own_sig_change_n', 'enc_partner_sig_change_n']
+  transponder variability check: dim_bow/dim_stern change for only 8 of 25,000 train ships; firmware and ais_class change for 0 -> mid-track transponder swaps are structurally absent, so the stitch/reciprocal family cannot carry signal here
+decision
+KEEP          41
+DROP          13
+RELATIVISE     7
+  wrote work/features/fe2_manifest.csv: 61 rows
+
+==============================================================================
+7. output features + validation
+==============================================================================
+  wrote work/features/fe2_encounter.parquet: (65000, 64)
+  [PASS] row count = 65000 (expected 65,000)
+  [PASS] ship_id unique
+  [PASS] aligned to every FE1 ship_id
+  [PASS] split column intact for all rows
+  [INFO] ships with no encounter at all (all-NaN block): 23,253 (35.8%)
+  [PASS] pair keys are canonical (a_ship < b_ship): no role-duplicated pairs
+  [PASS] reciprocity: the (ship,partner) frame reproduces the undirected neighbourhood of every one of 8,201 ships (0 mismatches)
+  [PASS] role expansion is exactly 2 x episodes (14,424 side rows for 7,212 episodes)
+  [PASS] every episode mirrored in both roles
+  [PASS] no label-like column
+  [INFO] production-ready columns by decision: KEEP=41, RELATIVISE=7, DROP=13

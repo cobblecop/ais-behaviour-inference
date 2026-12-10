@@ -138,6 +138,7 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | **C3 report** | `work/reports/C3_report.md` | **authoritative** — metrics, per-class table, noise estimate, leakage caveats, E1–E10, W-C3-1 |
 | C3 harness | `work/scripts/c3_noisy_eval.py` | OOF ensemble on the C1 primary folds, C2-manifest-gated features, per-fold/per-sea relativisation |
 | **BASE baseline** | `work/scripts/baseline_model.py` | KEEP + `fold_relativise()` RELATIVISE, C1 primary folds, 2×LGBM+XGB balanced (SEED 20261210) → `outputs/submission.csv` |
+| **FE2 encounter** | `work/scripts/fe2_encounter.py` | Group 6 encounter graph over train+unlabelled+test, LABEL-FREE, ≥600 s episodes at 5/1/0.5/0.2 km |
 | C3 metrics | `work/reports/c3_metrics.csv` | standard OOF macro-F1 + pre-registered clean-subset (p=0.5/0.7/0.8) per setting |
 | C3 per-class | `work/reports/c3_per_class.csv` | precision/recall/F1/support for 18 classes |
 | C3 noise estimate | `work/reports/c3_noise_estimate.csv` | confident-learning-style given-vs-predicted joint per class |
@@ -147,6 +148,29 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | C3-FIX task spec | `work/specs/C3_FIX_spec.md` | copy of record |
 | **C3-FIX report** | `work/reports/C3_FIX_report.md` | **authoritative** — single-seed fix, XGBoost categorical parity, regenerated metrics |
 | C3-FIX review spec | `work/specs/C3_FIX_REVIEW_spec.md` | copy of record |
+
+### FE2 artifacts (Group 6 encounter graph — LABEL-FREE)
+
+| artifact | path | notes |
+|---|---|---|
+| FE2 task spec | `work/specs/FE2_spec.md` | copy of record |
+| **FE2 report** | `work/reports/FE2_report.md` | **authoritative** — episode counts, symmetry, shift audit, fold safety, E1–E10 |
+| FE2 pipeline | `work/scripts/fe2_encounter.py` | deterministic (~18 min full, `--quick` for smoke), DuckDB threads=1 |
+| **encounter block** | `work/features/fe2_encounter.parquet` | **tracked** 65,000 × 64 = `ship_id, split, domain` + 61 features (NaN = no encounter, no imputation) |
+| **Group 6 manifest** | `work/features/fe2_manifest.csv` | **tracked** 61 rows: feature, family, KEEP/RELATIVISE/DROP, KS, PSI, note |
+| symmetry / shift audits | `work/reports/fe2_symmetry.csv` · `fe2_shift.csv` | **tracked** |
+| episode detail | `work/reports/fe2_episodes.parquet` | 102,278 (pair, episode) rows — diagnostic, regenerable, not tracked |
+| FE2 raw output | `work/reports/fe2_output.txt` | deterministic log |
+
+**FE2 headline:** encounter graph over both seas from the union of all three ping files (a test
+ship can meet an unlabelled ship): 127,549 candidate pair-buckets → **62,277 pairs**, episodes
+**88,700 @5 km · 7,212 @1 km · 3,802 @0.5 km · 2,564 @0.2 km** (≥ 600 s each), covering 41,747 /
+8,201 / 3,037 / 1,198 ships. 61 features → **KEEP 41 · RELATIVISE 7 · DROP 13**; the block's
+adversarial AS-vs-BB AUC is **0.7739**, and the audit removes 5 region proxies (5-km partner
+counts, pre-encounter gap) and 8 degenerate columns. Reciprocity is exact (0 mismatches on 8,201
+ships). **Finding:** `dim_bow/dim_stern` change for only 8 of 25,000 ships and `firmware`/
+`ais_class` for 0, so mid-track transponder swaps are structurally absent — the identity-swap
+stitch family is reported but excluded from production.
 
 ### BASE — validated tabular baseline + submission (Section 4)
 

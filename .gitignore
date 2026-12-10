@@ -23,6 +23,12 @@ outputs/*
 # FE1 production artifacts (label-free). The raw-components cache stays ignored: it is regenerable.
 !work/features/fe1_feature_manifest.csv
 !work/features/fe1_base.parquet
+# FE2 Group 6 encounter block (label-free, 1.3 MB) + its manifest
+!work/features/fe2_encounter.parquet
+!work/features/fe2_manifest.csv
+# FE2 audit tables (tiny, label-free)
+!work/reports/fe2_symmetry.csv
+!work/reports/fe2_shift.csv
 
 # --- Python / env ---------------------------------------------------------
 __pycache__/
