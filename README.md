@@ -64,6 +64,7 @@ Run an analysis script (all are read-only over the raw data):
 
 ```bash
 uv run work/scripts/a2_part6_sectors_licences.py
+uv run work/scripts/check_utc_date_boundary.py
 # or, with the sibling venv:
 "/home/noel/Hack4hack/Hack4Hack - ML Challenge/.venv/bin/python" \
     work/scripts/a2_part6_sectors_licences.py

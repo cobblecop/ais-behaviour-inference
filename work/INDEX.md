@@ -29,6 +29,12 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | PROPAGATE-FIX task spec | `work/specs/PROPAGATE_FIX_spec.md` | *(created in repo)* | copy of record |
 | PROPAGATE-FIX review spec | `work/specs/PROPAGATE_FIX_REVIEW_spec.md` | *(created in repo)* | copy of record |
 | **PROPAGATE-FIX report** | `work/reports/PROPAGATE_FIX_report.md` | *(created in repo)* | **authoritative** |
+| A3-UNBLOCK task spec | `work/specs/A3_UNBLOCK_spec.md` | *(created in repo)* | copy of record |
+| A3-UNBLOCK review spec | `work/specs/A3_UNBLOCK_REVIEW_spec.md` | *(created in repo)* | copy of record |
+| **A3-UNBLOCK report** | `work/reports/A3_UNBLOCK_report.md` | *(created in repo)* | **authoritative** |
+| B1 task spec | `work/specs/B1_spec.md` | *(created in repo)* | copy of record |
+| B1 review spec | `work/specs/B1_REVIEW_spec.md` | *(created in repo)* | copy of record |
+| **B1 report** | `work/reports/B1_report.md` | *(created in repo)* | **authoritative** (ping quality & physics audit) |
 
 > **Wake-file policy (A3-UNBLOCK):** `work/specs/*_wake.md` are **durable on disk but gitignored
 > and not tracked** (they change every dispatch and would otherwise dirty git forever). Only
@@ -46,10 +52,13 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | `a2_part5_shift.py` | `work/reports/a2_part5_output.txt` | AS vs BB per-ping feature shift |
 | `a2_part5b_adv.py` | `work/reports/a2_part5b_output.txt` | **DIAGNOSTIC-ONLY** adversarial LightGBM (see E10 waiver) |
 | `a2_part6_sectors_licences.py` | `work/reports/a2_part6_output.txt` | **corrected** licence dialects + sector coverage |
+| `check_utc_date_boundary.py` | `work/reports/check_utc_date_boundary_output.txt` | asserts strict UTC registry rule = 84/21/24 (loose 82/21/24) |
+| `b1_ping_quality.py` | `work/reports/b1_ping_quality_output.txt` | **B1** label-free ping quality + physics audit |
 
 ## Raw audit outputs (`work/reports/`)
 
-`a2_part1_output.txt` … `a2_part6_output.txt` — verbatim stdout of the scripts above.
+`a2_part1_output.txt` … `a2_part6_output.txt`, `check_utc_date_boundary_output.txt`,
+`b1_ping_quality_output.txt` — verbatim stdout of the scripts above.
 `a2_part6_output.txt` is the recomputation that validates the A2-FIX corrections.
 
 ## Audit (`work/audit/`)

@@ -84,7 +84,7 @@ Loose 82/21/24 records annotated "superseded by strict 84/21/24" in
 - `.gitignore` gains `work/specs/*_wake.md` with a comment: wake files stay **durable on disk
   inside the repo** (so a `/tmp` wipe cannot lose them) but are **not tracked**.
 - Untracked the 9 previously-committed wake files (`git rm --cached`, files kept on disk; all
-  11 wake files including A3-UNBLOCK/`*_REVIEW_wake` remain present).
+  12 wake files including A3-UNBLOCK/`*_REVIEW_wake` remain present at that time).
 - `work/INDEX.md`: removed the 9 wake-file rows from the tracked-artifact table and added a
   **wake-file policy** note.
 - `work/reports/PROPAGATE_FIX_report.md` §4 claim softened: it now states wake files are

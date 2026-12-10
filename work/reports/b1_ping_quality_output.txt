@@ -1,0 +1,286 @@
+
+##############################################################################
+# SPLIT: train   (train_pings.parquet)
+##############################################################################
+
+==============================================================================
+## 1. MISSINGNESS & PLACEHOLDERS — train
+==============================================================================
+rows = 4,538,039   columns = 25
+null counts per column: NONE (all zero)
+
+sentinels (E6 mask targets):
+  heading=511         226,980  (  5.00%)
+  rot=-128            658,645  ( 14.51%)
+  nav_status=15        27,318  (  0.60%)
+
+categorical value sets + share (placeholder scan):
+  receiver     [2 distinct] 'S':62.84%, 'T':37.16%
+  ais_class    [2 distinct] 'A':73.32%, 'B':26.68%
+  msg_type     [3 distinct] 1:70.54%, 18:26.68%, 3:2.78%
+  firmware     [4 distinct] 'v2.1':28.24%, 'v3.4':26.50%, 'v3.0':26.48%, 'v4.0':18.78%
+  destination  [7 distinct] 'P02':17.03%, 'P03':17.00%, 'P01':16.78%, 'P06':16.60%, 'P05':16.57%, 'P04':15.99%, 'R01':0.04%
+  placeholder scan (blank/UNKNOWN/ORDERS/NA/'-'):
+    destination blank/null=0  placeholder-like=0
+
+==============================================================================
+## 3. DUPLICATE STRUCTURE — train
+==============================================================================
+rows = 4,538,039
+exact duplicate full-row groups      : 44,931
+(ship_id,ts) duplicate groups        : 44,931
+  rows INVOLVED in duplicate groups   : 89,862  (1.980% of all rows)
+  EXCESS (redundant) rows to drop     : 44,931  (0.990% of all rows)  <- this is A2's 0.99% denominator
+(ship_id,ts) duplicates with DIFFERING payload: 0 groups -> EXACT duplicates
+RECONCILE A2: A2's '0.99%' = EXCESS-rows share (0.990%); B1's 'rows involved' shares differ by the factor 2 (multiplicity-2 groups) = 1.980%.
+rows involved in (ship_id,ts) dupes, by receiver: S=56,444, T=33,418
+
+[loaded 4,538,039 ping rows for step-based sections]
+
+==============================================================================
+## 2. GPS JITTER / POSITIONAL NOISE — train
+==============================================================================
+near-stationary consecutive pairs (sog<0.5, 1s<=dt<=600s): 54,418
+  step_km ALL              n=   54,418  median=0.0848 km  MAD=0.0470  p95=0.2590  p99=1.4911
+  step_km receiver=T       n=    6,020  median=0.0442 km  MAD=0.0188  p95=0.7588  p99=1.7554
+  step_km receiver=S       n=   48,398  median=0.0931 km  MAD=0.0497  p95=0.2562  p99=1.1573
+  step_km ais_class=A      n=   34,167  median=0.0984 km  MAD=0.0504  p95=0.2545  p99=0.6615
+  step_km ais_class=B      n=   20,251  median=0.0634 km  MAD=0.0348  p95=0.2756  p99=1.6300
+  step_km msg_type=1       n=   33,647  median=0.0993 km  MAD=0.0503  p95=0.2554  p99=0.6671
+  step_km msg_type=3       n=      520  median=0.0399 km  MAD=0.0206  p95=0.2014  p99=0.2953
+  step_km msg_type=18      n=   20,251  median=0.0634 km  MAD=0.0348  p95=0.2756  p99=1.6300
+
+moving pings (30s<=dt<=3600s): 4,438,380
+  |implied_kn - sog| > 5 kn : 0.33%   (median |diff|=0.379 kn)
+  implausible jumps (>30 kn implied): 4,992  (0.112% of steps)
+
+==============================================================================
+## 4. TIMESTAMP INTERVALS PER RECEIVER — train
+==============================================================================
+steps measured: 4,513,039
+  ALL              n=4,513,039  median=710s p90=1470s p99=3095s max=167076s  |  >1h=0.66% >3h=0.14% >6h=0.07% >12h=0.03% >24h=0.00%
+  receiver=T       n=1,674,640  median=725s p90=1574s p99=3540s max=167076s  |  >1h=0.96% >3h=0.16% >6h=0.07% >12h=0.03% >24h=0.00%
+  receiver=S       n=2,838,399  median=702s p90=1413s p99=2799s max=129963s  |  >1h=0.48% >3h=0.14% >6h=0.06% >12h=0.03% >24h=0.00%
+  msg_type=1       n=3,184,132  median=700s p90=1410s p99=2775s max=167076s  |  >1h=0.47% >3h=0.14% >6h=0.06% >12h=0.02% >24h=0.00%
+  msg_type=3       n=  124,495  median=1605s p90=3341s p99=6981s max=82563s  |  >1h=8.05% >3h=0.38% >6h=0.16% >12h=0.05% >24h=0.00%
+  msg_type=18      n=1,204,412  median=699s p90=1386s p99=2652s max=145800s  |  >1h=0.40% >3h=0.13% >6h=0.06% >12h=0.03% >24h=0.00%
+  ais_class=A      n=3,308,627  median=714s p90=1503s p99=3243s max=167076s  |  >1h=0.75% >3h=0.15% >6h=0.07% >12h=0.03% >24h=0.00%
+  ais_class=B      n=1,204,412  median=699s p90=1386s p99=2652s max=145800s  |  >1h=0.40% >3h=0.13% >6h=0.06% >12h=0.03% >24h=0.00%
+
+==============================================================================
+## 5. RSSI PHYSICS — train
+==============================================================================
+terrestrial T pings=1,686,139  satellite S pings=2,851,900
+  rssi T: mean=  -66.08  p5=  -82.9 median=  -63.8 p95=  -54.8
+  rssi S: mean= -104.00  p5= -108.9 median= -104.0 p95=  -99.1
+  corr(rssi_T, dist_shore_km) = -0.840   (expect negative)
+  T pings with dist_shore>200km AND rssi>-70 dBm (offshore-strong): 0.044%  <- spoofing-style inconsistency diagnostic
+  median rssi_T by dist_shore band:
+    [   0,   25) km  n=1,148,256  median_rssi=  -61.0
+    [  25,   50) km  n=  297,301  median_rssi=  -73.2
+    [  50,  100) km  n=  239,101  median_rssi=  -80.9
+    [ 100,  200) km  n=      414  median_rssi=  -63.0
+    [ 200,10000) km  n=    1,067  median_rssi=  -64.2
+
+==============================================================================
+## 6. SPEED / COURSE SANITY — train
+==============================================================================
+sog: min=0.000 max=15.900  <0 count=0  >30kn count=0  negative-eps(<-1e-9)=0
+cog: min=0.00 max=360.00  outside[0,360)=1621
+heading-vs-cog (heading valid, sog>1): n=3,654,632  median|diff|=2.1°  p90=5.6°  frac>45°=2.88%
+rot sentinel(-128) share among step pairs: 14.52%
+  rot-available pairs n=3,772,736  median observed |Δcog|=3.50°  median rot-implied=0.00°  frac rot==0 but |Δcog|>5° = 14.46%
+cog-vs-current_dir: n=4,538,039  median|diff|=92.2°  frac aligned(<30°)=15.76%
+sog-vs-current_speed: n=4,538,039  corr=-0.029  frac sog<current_speed=10.23%
+
+##############################################################################
+# SPLIT: unlabelled   (unlabelled_pings.parquet)
+##############################################################################
+
+==============================================================================
+## 1. MISSINGNESS & PLACEHOLDERS — unlabelled
+==============================================================================
+rows = 3,171,783   columns = 25
+null counts per column: NONE (all zero)
+
+sentinels (E6 mask targets):
+  heading=511         157,480  (  4.97%)
+  rot=-128            459,933  ( 14.50%)
+  nav_status=15        19,195  (  0.61%)
+
+categorical value sets + share (placeholder scan):
+  receiver     [2 distinct] 'S':68.21%, 'T':31.79%
+  ais_class    [2 distinct] 'A':69.73%, 'B':30.27%
+  msg_type     [3 distinct] 1:67.22%, 18:30.27%, 3:2.52%
+  firmware     [4 distinct] 'v2.1':25.09%, 'v3.0':24.99%, 'v4.0':24.99%, 'v3.4':24.92%
+  destination  [7 distinct] 'P15':17.00%, 'P14':16.83%, 'P13':16.69%, 'P16':16.49%, 'P12':16.49%, 'P11':16.41%, 'R02':0.08%
+  placeholder scan (blank/UNKNOWN/ORDERS/NA/'-'):
+    destination blank/null=0  placeholder-like=0
+
+==============================================================================
+## 3. DUPLICATE STRUCTURE — unlabelled
+==============================================================================
+rows = 3,171,783
+exact duplicate full-row groups      : 31,404
+(ship_id,ts) duplicate groups        : 31,404
+  rows INVOLVED in duplicate groups   : 62,808  (1.980% of all rows)
+  EXCESS (redundant) rows to drop     : 31,404  (0.990% of all rows)  <- this is A2's 0.99% denominator
+(ship_id,ts) duplicates with DIFFERING payload: 0 groups -> EXACT duplicates
+RECONCILE A2: A2's '0.99%' = EXCESS-rows share (0.990%); B1's 'rows involved' shares differ by the factor 2 (multiplicity-2 groups) = 1.980%.
+rows involved in (ship_id,ts) dupes, by receiver: S=42,636, T=20,172
+
+[loaded 3,171,783 ping rows for step-based sections]
+
+==============================================================================
+## 2. GPS JITTER / POSITIONAL NOISE — unlabelled
+==============================================================================
+near-stationary consecutive pairs (sog<0.5, 1s<=dt<=600s): 46,204
+  step_km ALL              n=   46,204  median=0.0523 km  MAD=0.0289  p95=0.2112  p99=1.1471
+  step_km receiver=T       n=    8,398  median=0.0294 km  MAD=0.0130  p95=0.0952  p99=1.1673
+  step_km receiver=S       n=   37,806  median=0.0612 km  MAD=0.0330  p95=0.2193  p99=1.1444
+  step_km ais_class=A      n=   31,381  median=0.0535 km  MAD=0.0304  p95=0.2069  p99=0.4001
+  step_km ais_class=B      n=   14,823  median=0.0501 km  MAD=0.0259  p95=0.2299  p99=1.5693
+  step_km msg_type=1       n=   26,158  median=0.0636 km  MAD=0.0345  p95=0.2166  p99=0.6172
+  step_km msg_type=3       n=    5,223  median=0.0257 km  MAD=0.0104  p95=0.0732  p99=0.1399
+  step_km msg_type=18      n=   14,823  median=0.0501 km  MAD=0.0259  p95=0.2299  p99=1.5693
+
+moving pings (30s<=dt<=3600s): 2,961,134
+  |implied_kn - sog| > 5 kn : 0.76%   (median |diff|=0.351 kn)
+  implausible jumps (>30 kn implied): 5,259  (0.169% of steps)
+
+==============================================================================
+## 4. TIMESTAMP INTERVALS PER RECEIVER — unlabelled
+==============================================================================
+steps measured: 3,146,783
+  ALL              n=3,146,783  median=828s p90=2559s p99=7120s max=187056s  |  >1h=4.90% >3h=0.41% >6h=0.12% >12h=0.04% >24h=0.00%
+  receiver=T       n=1,000,046  median=853s p90=2715s p99=7891s max=115200s  |  >1h=5.71% >3h=0.51% >6h=0.14% >12h=0.05% >24h=0.00%
+  receiver=S       n=2,146,737  median=817s p90=2489s p99=6745s max=187056s  |  >1h=4.52% >3h=0.36% >6h=0.11% >12h=0.04% >24h=0.00%
+  msg_type=1       n=2,115,592  median=817s p90=2485s p99=6726s max=187056s  |  >1h=4.51% >3h=0.35% >6h=0.11% >12h=0.04% >24h=0.00%
+  msg_type=3       n=   78,501  median=1759s p90=5718s p99=15907s max=100647s  |  >1h=21.67% >3h=2.55% >6h=0.49% >12h=0.12% >24h=0.00%
+  msg_type=18      n=  952,690  median=813s p90=2465s p99=6628s max=115200s  |  >1h=4.38% >3h=0.35% >6h=0.12% >12h=0.05% >24h=0.00%
+  ais_class=A      n=2,194,093  median=835s p90=2602s p99=7335s max=187056s  |  >1h=5.12% >3h=0.43% >6h=0.12% >12h=0.04% >24h=0.00%
+  ais_class=B      n=  952,690  median=813s p90=2465s p99=6628s max=115200s  |  >1h=4.38% >3h=0.35% >6h=0.12% >12h=0.05% >24h=0.00%
+
+==============================================================================
+## 5. RSSI PHYSICS — unlabelled
+==============================================================================
+terrestrial T pings=1,008,365  satellite S pings=2,163,418
+  rssi T: mean=  -66.81  p5=  -83.5 median=  -64.5 p95=  -55.0
+  rssi S: mean= -104.00  p5= -108.9 median= -104.0 p95=  -99.1
+  corr(rssi_T, dist_shore_km) = -0.805   (expect negative)
+  T pings with dist_shore>200km AND rssi>-70 dBm (offshore-strong): 0.098%  <- spoofing-style inconsistency diagnostic
+  median rssi_T by dist_shore band:
+    [   0,   25) km  n=  647,652  median_rssi=  -61.1
+    [  25,   50) km  n=  193,506  median_rssi=  -73.2
+    [  50,  100) km  n=  165,369  median_rssi=  -80.9
+    [ 100,  200) km  n=      596  median_rssi=  -62.8
+    [ 200,10000) km  n=    1,242  median_rssi=  -62.9
+
+==============================================================================
+## 6. SPEED / COURSE SANITY — unlabelled
+==============================================================================
+sog: min=0.000 max=13.400  <0 count=0  >30kn count=0  negative-eps(<-1e-9)=0
+cog: min=0.00 max=360.00  outside[0,360)=1096
+heading-vs-cog (heading valid, sog>1): n=2,564,445  median|diff|=2.1°  p90=5.6°  frac>45°=3.23%
+rot sentinel(-128) share among step pairs: 14.50%
+  rot-available pairs n=2,510,532  median observed |Δcog|=3.90°  median rot-implied=0.00°  frac rot==0 but |Δcog|>5° = 17.21%
+cog-vs-current_dir: n=3,171,783  median|diff|=86.4°  frac aligned(<30°)=16.24%
+sog-vs-current_speed: n=3,171,783  corr=-0.009  frac sog<current_speed=9.12%
+
+##############################################################################
+# SPLIT: test   (test_pings.parquet)
+##############################################################################
+
+==============================================================================
+## 1. MISSINGNESS & PLACEHOLDERS — test
+==============================================================================
+rows = 1,898,423   columns = 25
+null counts per column: NONE (all zero)
+
+sentinels (E6 mask targets):
+  heading=511          94,730  (  4.99%)
+  rot=-128            275,403  ( 14.51%)
+  nav_status=15        11,281  (  0.59%)
+
+categorical value sets + share (placeholder scan):
+  receiver     [2 distinct] 'S':68.16%, 'T':31.84%
+  ais_class    [2 distinct] 'A':69.69%, 'B':30.31%
+  msg_type     [3 distinct] 1:67.14%, 18:30.31%, 3:2.55%
+  firmware     [4 distinct] 'v3.0':25.62%, 'v3.4':25.15%, 'v2.1':24.77%, 'v4.0':24.47%
+  destination  [7 distinct] 'P12':17.01%, 'P14':16.90%, 'P15':16.85%, 'P11':16.81%, 'P16':16.58%, 'P13':15.74%, 'R02':0.11%
+  placeholder scan (blank/UNKNOWN/ORDERS/NA/'-'):
+    destination blank/null=0  placeholder-like=0
+
+==============================================================================
+## 3. DUPLICATE STRUCTURE — test
+==============================================================================
+rows = 1,898,423
+exact duplicate full-row groups      : 18,796
+(ship_id,ts) duplicate groups        : 18,796
+  rows INVOLVED in duplicate groups   : 37,592  (1.980% of all rows)
+  EXCESS (redundant) rows to drop     : 18,796  (0.990% of all rows)  <- this is A2's 0.99% denominator
+(ship_id,ts) duplicates with DIFFERING payload: 0 groups -> EXACT duplicates
+RECONCILE A2: A2's '0.99%' = EXCESS-rows share (0.990%); B1's 'rows involved' shares differ by the factor 2 (multiplicity-2 groups) = 1.980%.
+rows involved in (ship_id,ts) dupes, by receiver: S=25,996, T=11,596
+
+[loaded 1,898,423 ping rows for step-based sections]
+
+==============================================================================
+## 2. GPS JITTER / POSITIONAL NOISE — test
+==============================================================================
+near-stationary consecutive pairs (sog<0.5, 1s<=dt<=600s): 27,293
+  step_km ALL              n=   27,293  median=0.0523 km  MAD=0.0285  p95=0.2125  p99=1.1596
+  step_km receiver=T       n=    4,697  median=0.0305 km  MAD=0.0130  p95=0.0972  p99=1.2019
+  step_km receiver=S       n=   22,596  median=0.0599 km  MAD=0.0324  p95=0.2206  p99=1.1540
+  step_km ais_class=A      n=   18,764  median=0.0527 km  MAD=0.0293  p95=0.2074  p99=0.5974
+  step_km ais_class=B      n=    8,529  median=0.0514 km  MAD=0.0266  p95=0.2369  p99=1.5367
+  step_km msg_type=1       n=   15,661  median=0.0623 km  MAD=0.0340  p95=0.2177  p99=0.6677
+  step_km msg_type=3       n=    3,103  median=0.0270 km  MAD=0.0109  p95=0.0752  p99=0.1250
+  step_km msg_type=18      n=    8,529  median=0.0514 km  MAD=0.0266  p95=0.2369  p99=1.5367
+
+moving pings (30s<=dt<=3600s): 1,771,746
+  |implied_kn - sog| > 5 kn : 0.75%   (median |diff|=0.350 kn)
+  implausible jumps (>30 kn implied): 2,943  (0.158% of steps)
+
+==============================================================================
+## 4. TIMESTAMP INTERVALS PER RECEIVER — test
+==============================================================================
+steps measured: 1,883,423
+  ALL              n=1,883,423  median=830s p90=2566s p99=7122s max=181469s  |  >1h=4.93% >3h=0.41% >6h=0.12% >12h=0.04% >24h=0.00%
+  receiver=T       n=  599,595  median=856s p90=2720s p99=7866s max=168137s  |  >1h=5.70% >3h=0.51% >6h=0.13% >12h=0.04% >24h=0.00%
+  receiver=S       n=1,283,828  median=818s p90=2496s p99=6770s max=181469s  |  >1h=4.56% >3h=0.36% >6h=0.11% >12h=0.04% >24h=0.00%
+  msg_type=1       n=1,264,837  median=817s p90=2488s p99=6712s max=181469s  |  >1h=4.51% >3h=0.35% >6h=0.11% >12h=0.04% >24h=0.00%
+  msg_type=3       n=   47,567  median=1765s p90=5670s p99=15610s max=96640s  |  >1h=21.49% >3h=2.55% >6h=0.43% >12h=0.09% >24h=0.00%
+  msg_type=18      n=  571,019  median=817s p90=2480s p99=6676s max=172658s  |  >1h=4.47% >3h=0.36% >6h=0.12% >12h=0.04% >24h=0.00%
+  ais_class=A      n=1,312,404  median=836s p90=2604s p99=7308s max=181469s  |  >1h=5.12% >3h=0.43% >6h=0.12% >12h=0.04% >24h=0.00%
+  ais_class=B      n=  571,019  median=817s p90=2480s p99=6676s max=172658s  |  >1h=4.47% >3h=0.36% >6h=0.12% >12h=0.04% >24h=0.00%
+
+==============================================================================
+## 5. RSSI PHYSICS — test
+==============================================================================
+terrestrial T pings=604,461  satellite S pings=1,293,962
+  rssi T: mean=  -66.77  p5=  -83.4 median=  -64.5 p95=  -54.9
+  rssi S: mean= -104.00  p5= -108.9 median= -104.0 p95=  -99.1
+  corr(rssi_T, dist_shore_km) = -0.815   (expect negative)
+  T pings with dist_shore>200km AND rssi>-70 dBm (offshore-strong): 0.085%  <- spoofing-style inconsistency diagnostic
+  median rssi_T by dist_shore band:
+    [   0,   25) km  n=  390,286  median_rssi=  -61.1
+    [  25,   50) km  n=  115,809  median_rssi=  -73.2
+    [  50,  100) km  n=   97,380  median_rssi=  -81.0
+    [ 100,  200) km  n=      290  median_rssi=  -65.2
+    [ 200,10000) km  n=      696  median_rssi=  -63.7
+
+==============================================================================
+## 6. SPEED / COURSE SANITY — test
+==============================================================================
+sog: min=0.000 max=13.300  <0 count=0  >30kn count=0  negative-eps(<-1e-9)=0
+cog: min=0.00 max=360.00  outside[0,360)=633
+heading-vs-cog (heading valid, sog>1): n=1,533,407  median|diff|=2.1°  p90=5.7°  frac>45°=3.35%
+rot sentinel(-128) share among step pairs: 14.51%
+  rot-available pairs n=1,501,989  median observed |Δcog|=3.90°  median rot-implied=0.00°  frac rot==0 but |Δcog|>5° = 17.31%
+cog-vs-current_dir: n=1,898,423  median|diff|=87.3°  frac aligned(<30°)=15.89%
+sog-vs-current_speed: n=1,898,423  corr=-0.014  frac sog<current_speed=9.22%
+
+==============================================================================
+B1 audit complete. Diagnostic only — no features, no labels, no model.
+==============================================================================
