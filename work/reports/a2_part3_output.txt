@@ -1,0 +1,20 @@
+## 3. PING QUALITY
+
+
+### train  rows=4,538,039
+nulls: NONE
+sentinels: heading=511 226,980 (5.00%)  rot=-128 658,645 (14.51%)  nav_status=15 27,318 (0.60%)  all3 1,433
+exact (ship_id,ts) duplicate rows = 44,931 (0.99%)
+ranges: sog[-0.00,15.90] lat[-7.06,37.76] lon[62.07,83.48] rssi[-118.9,-40.3]
+
+### unlabelled  rows=3,171,783
+nulls: NONE
+sentinels: heading=511 157,480 (4.97%)  rot=-128 459,933 (14.50%)  nav_status=15 19,195 (0.61%)  all3 909
+exact (ship_id,ts) duplicate rows = 31,404 (0.99%)
+ranges: sog[-0.00,13.40] lat[-5.08,34.62] lon[71.28,92.19] rssi[-118.0,-42.3]
+
+### test  rows=1,898,423
+nulls: NONE
+sentinels: heading=511 94,730 (4.99%)  rot=-128 275,403 (14.51%)  nav_status=15 11,281 (0.59%)  all3 557
+exact (ship_id,ts) duplicate rows = 18,796 (0.99%)
+ranges: sog[-0.00,13.30] lat[-4.74,33.89] lon[71.45,91.68] rssi[-118.3,-41.2]

@@ -1,0 +1,119 @@
+## 1. STATIC TABLE AUDIT
+
+
+### vessels.csv
+rows=65000  cols=8
+columns: ship_id:str, vessel_type:str, flag:str, length_m:float64, gross_tonnage:int64, year_built:int64, owner_id:str, has_imo:int64
+nulls: none
+  unique[ship_id] = 65000
+  unique[vessel_type] = 7
+  unique[flag] = 20
+  unique[length_m] = 3169
+  unique[gross_tonnage] = 20355
+  unique[year_built] = 30
+  unique[owner_id] = 8463
+  unique[has_imo] = 2
+
+### registry_history.csv
+rows=23684  cols=5
+columns: ship_id:str, date:str, field:str, old_value:str, new_value:str
+nulls: {'old_value': 5624, 'new_value': 5624}
+  unique[ship_id] = 16996
+  unique[date] = 1044
+  unique[field] = 2
+  unique[old_value] = 20
+  unique[new_value] = 20
+
+### port_calls.csv
+rows=97461  cols=4
+columns: ship_id:str, port_id:str, arrival:str, departure:str
+nulls: none
+  unique[ship_id] = 48704
+  unique[port_id] = 14
+  unique[arrival] = 97461
+  unique[departure] = 97461
+
+### licences.csv
+rows=52959  cols=5
+columns: ship_id:str, sector_id:str, gear:str, valid_from:str, valid_to:str
+nulls: none
+  unique[ship_id] = 27664
+  unique[sector_id] = 108
+  unique[gear] = 3
+  unique[valid_from] = 448
+  unique[valid_to] = 388
+
+### ports.csv
+rows=14  cols=5
+columns: port_id:str, region:str, lat:float64, lon:float64, kind:str
+nulls: none
+  unique[port_id] = 14
+  unique[region] = 2
+  unique[lat] = 14
+  unique[lon] = 14
+  unique[kind] = 3
+
+### protected_zones.csv
+rows=240  cols=5
+columns: zone_id:str, region:str, vertex:int64, lat:float64, lon:float64
+nulls: none
+  unique[zone_id] = 10
+  unique[region] = 2
+  unique[vertex] = 24
+  unique[lat] = 130
+  unique[lon] = 130
+
+### sectors.csv
+rows=112  cols=6
+columns: sector_id:str, region:str, lat_min:int64, lat_max:int64, lon_min:float64, lon_max:float64
+nulls: none
+  unique[sector_id] = 112
+  unique[region] = 2
+  unique[lat_min] = 8
+  unique[lat_max] = 8
+  unique[lon_min] = 14
+  unique[lon_max] = 14
+
+### sample_submission.csv
+rows=15000  cols=2
+columns: id:str, label:str
+nulls: none
+  unique[id] = 15000
+  unique[label] = 1
+
+## Ship-set sizes and disjointness
+
+train ship_ids      = 25000
+unlabelled ship_ids = 25000
+test ship_ids       = 15000
+train ∩ unlabelled  = 0
+train ∩ test        = 0
+unlabelled ∩ test   = 0
+union               = 65000
+
+## vessels.csv coverage
+
+train       ships= 25000  in vessels= 25000  MISSING=0
+unlabelled  ships= 25000  in vessels= 25000  MISSING=0
+test        ships= 15000  in vessels= 15000  MISSING=0
+ALL         ships= 65000  in vessels= 65000  MISSING=0
+vessels.csv ships not in any ping split = 0
+
+## Side-table ship coverage (of all 65,000 ships)
+
+registry_history.csv     distinct ships= 16996  overlap_all_splits= 16996  outside=0
+port_calls.csv           distinct ships= 48704  overlap_all_splits= 48704  outside=0
+licences.csv             distinct ships= 27664  overlap_all_splits= 27664  outside=0
+
+## Referential integrity
+
+port_calls.port_id distinct=14 all in ports.csv? True
+licences.sector_id distinct=108 all in sectors.csv? False
+licences.gear values: ['longline', 'purse_seine', 'trawl']
+ports region values: ['AS', 'BB']
+ports kind values: ['commercial', 'fishing', 'offshore_anchorage']
+registry_history.field values: ['flag', 'name']
+vessels.vessel_type values: ['bunker', 'cargo', 'fishing', 'reefer', 'research', 'tanker', 'tug']
+sectors regions: ['AS', 'BB']
+protected_zones regions/ids: ['AS', 'BB'] / ['ZAS1', 'ZAS2', 'ZAS3', 'ZAS4', 'ZAS5', 'ZBB1', 'ZBB2', 'ZBB3', 'ZBB4', 'ZBB5']
+sample_submission labels distinct: 1 -> ['cargo_transit']

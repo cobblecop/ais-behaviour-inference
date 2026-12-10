@@ -1,0 +1,73 @@
+# E10 — Waivers and audit log
+
+Every deviation from E1–E10 must be recorded here with a reason. A silent deviation is a
+blocker (plan §9).
+
+---
+
+## W1 — Label-free diagnostic adversarial LightGBM (A2, `work/scripts/a2_part5b_adv.py`)
+
+**What:** a 5-fold `LGBMClassifier` was fitted with a *synthetic* target (AS ship = 0,
+BB ship = 1) to measure the Arabian-Sea ↔ Bay-of-Bengal feature shift. Result: AUC **0.9322**.
+
+**Why it is allowed:** the competition label (`train_labels.csv`) was **never opened**. The
+target is a *constructed* domain flag, not a class label. No label-derived statistic is
+produced. The metric (AUC) inherently requires a fitted model, so no model-free substitute
+would answer "how separable are the two seas?".
+
+**Constraints imposed (binding on A3/A4/A5):**
+- The 12 per-ship aggregates this script computes —
+  `n_raw, n_dedup, rssi_mean, rssi_med, wind_mean, wave_mean, cur_mean, dshore_mean,
+  depth_mean, sog_mean, sog_max, night_frac` — are **DIAGNOSTIC-ONLY**.
+- **A3 and A4 MUST NOT import these aggregates as production features.** Production
+  sea-relative versions are fit per-fold inside A5's nested protocol (E2/W3), never imported
+  from this diagnostic.
+- The finding itself (strong shift; dominant features `sog_mean`, `depth_mean`, `sog_max`,
+  `dshore_mean`, `cur_mean`, `wind_mean`) is used only to *justify* relativisation and
+  cross-sea validation, not to select laundered features.
+
+**Status:** waived, acknowledged. No label touched.
+
+---
+
+## W2 — `sample_submission.csv` format inspection (A2)
+
+**What:** `sample_submission.csv` was read once to confirm its shape (15,000 rows, columns
+`id,label`, one distinct placeholder label `cargo_transit`).
+
+**Why it is allowed:** this is a **format** check, not a signal. E9 forbids using the labels as
+signal; a single repeated placeholder carries no information.
+
+**Constraint imposed:** **any future format check must use
+`pd.read_csv(..., usecols=['id'])`** so the `label` column is never even loaded. Recorded here
+so A6's submission-format audit follows it.
+
+**Status:** waived, acknowledged. No signal used.
+
+---
+
+## Non-waivers (deliberate non-actions, per spec)
+
+- A2 did **not** `git commit` (the A2 spec said not to). Not a deviation.
+- A2 built **no** production features, model, or submission. Not a deviation.
+- A2-FIX writes only docs/scripts/reports/config/README. Not a deviation.
+
+---
+
+## E1–E10 audit log
+
+| gate | A1 | A2 | A2-FIX | notes |
+|---|---|---|---|---|
+| E1 as-of | n/a | AUDITED (counts only) | plan N2 corrected | 16.9% train port_calls ≥ track start; 82/21/24 registry post-start |
+| E2 nested cross-fitting | n/a | not exercised | not exercised | diagnostic adv. model is not the protocol |
+| E3 pair-label discipline | n/a | n/a (no labels) | n/a | — |
+| E4 reproducibility | env verified | .gitignore + `-l` removed | repo structure + uv.lock + 1 commit | — |
+| E5 Kaggle privacy | n/a | .gitignore excludes kaggle.json | README documents private notebook | token never handled |
+| E6 sentinel masking | n/a | QUANTIFIED (5.00/14.51/0.60%) | carried into plan | — |
+| E7 duplicate aggregation | n/a | QUANTIFIED (0.99%, exact pairs) | carried into plan | — |
+| E8 uniform/balanced weights | n/a | supported by prior shift | carried into plan | no model run |
+| E9 no sample_submission/LB signal | n/a | HONOURED (see W2) | usecols=['id'] rule set | — |
+| E10 audit log | this file | this file | this file | — |
+
+**Label access:** `train_labels.csv` has **never been opened** by A1, A2 or A2-FIX. Verified by
+grep of every script/report in `work/` — no `train_labels` read calls exist.

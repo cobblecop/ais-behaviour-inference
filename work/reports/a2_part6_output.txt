@@ -1,0 +1,28 @@
+==============================================================================
+A2 part 6 — corrected findings (feature-side only, no labels read)
+==============================================================================
+repo root: /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+
+### Finding 1 — licences.csv sector_id dialects
+
+licence rows total                       : 52,959
+present verbatim in sectors.csv          : 48,314
+absent (unresolvable)                    : 4,645  (8.77%)
+  breakdown: AS-dash 400 | BB-dash 481 | AS out-of-grid 1,611 | BB out-of-grid 2,153
+  the 'dash' dialect affects BOTH seas: AS-{n}-{m} 400, BB-{n}-{m} 481
+  OK: matches the A2-FIX review's independent recomputation exactly.
+
+  gears present in licences.csv: ['longline', 'purse_seine', 'trawl']   <- note: label class is 'purse_seining'; explicit map needed in A3
+
+### Finding 2 — sector grid coverage (in-grid = lat AND lon inside a sector box)
+
+split              pings      in-grid     in%    out%
+train          4,538,039    3,667,081  80.81%  19.19%
+unlabelled     3,171,783    2,656,480  83.75%  16.25%
+test           1,898,423    1,591,006  83.81%  16.19%
+  train       in-grid 80.81%  (review expects ~80.81%)  OK
+  unlabelled  in-grid 83.75%  (review expects ~83.75%)  OK
+  test        in-grid 83.81%  (review expects ~83.81%)  OK
+
+Interpretation: ~16-19% of pings sit outside every sector box, so any per-sector
+aggregate MUST route them to an explicit OUT_OF_GRID bucket rather than dropping them.

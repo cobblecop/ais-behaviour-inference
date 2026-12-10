@@ -1,0 +1,28 @@
+## 5b. PER-SHIP AGGREGATION + ADVERSARIAL VALIDATION (features only)
+
+per-ship rows: AS=25000 BB=40000
+
+feature      |   AS mean |   BB mean |    AS med |    BB med |   std_AS |   std_BB
+n_raw        |   181.522 |   126.755 |   166.000 |   117.000 |   92.067 |   63.839
+n_dedup      |   179.724 |   125.500 |   165.000 |   116.000 |   91.143 |   63.193
+rssi_mean    |   -89.210 |   -91.646 |   -95.446 |  -100.194 |   14.632 |   13.947
+rssi_med     |   -87.031 |   -90.148 |  -102.100 |  -103.150 |   18.620 |   17.609
+wind_mean    |     9.482 |     8.990 |     9.473 |     8.615 |    4.449 |    5.147
+wave_mean    |     1.321 |     1.269 |     1.204 |     1.046 |    0.814 |    0.957
+cur_mean     |     0.716 |     0.652 |     0.691 |     0.620 |    0.367 |    0.375
+dshore_mean  |   106.269 |   118.103 |    78.975 |    97.733 |  105.090 |  104.774
+depth_mean   |  1433.437 |  1959.042 |   526.980 |  1152.353 | 1590.191 | 2015.783
+sog_mean     |     6.529 |     5.212 |     4.792 |     3.495 |    4.669 |    3.831
+sog_max      |     7.551 |     6.334 |     5.300 |     4.400 |    4.608 |    3.841
+night_frac   |     0.500 |     0.500 |     0.500 |     0.500 |    0.083 |    0.094
+
+### Adversarial validation AUC (AS vs BB), 5-fold, per-ship features only
+AUC = 0.9322   (0.5 = indistinguishable, >0.7 = strong shift)
+
+feature importance (top 6):
+  sog_mean         8218  (18.3%)
+  depth_mean       7636  (17.0%)
+  sog_max          5428  (12.1%)
+  dshore_mean      5124  (11.4%)
+  cur_mean         4642  (10.3%)
+  wind_mean        3307  (7.3%)

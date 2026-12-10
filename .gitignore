@@ -1,0 +1,33 @@
+# --- Raw competition data: never commit (large + private, E4/E5) ---
+*.parquet
+*.csv
+
+# --- outputs/: model artifacts + interim submissions gitignored -----------
+outputs/*
+# ...but the final submission is allowed to be tracked when it exists:
+!outputs/submission.csv
+
+# --- Python / env ---------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+uv.lock.is-ok
+
+# --- Notebook / editor noise ---------------------------------------------
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# --- Kaggle credentials: NEVER committed (E5) ----------------------------
+kaggle.json
+.kaggle/
+**/kaggle.json
+
+# keep empty structural dirs tracked
+!outputs/.gitkeep

@@ -1,0 +1,38 @@
+## 4. E1 AS-OF VIOLATION AUDIT
+
+
+### train
+ships with pings: 25,000
+port_calls joined to this split's ships: 37,555
+  departure >= track_start        : 6,361 (16.9%)  <- MUST be filtered by E1
+  arrival   >= track_start        : 6,014 (16.0%)
+  call overlaps the track window  : 731 (1.9%)
+  clean (departure < track_start) : 31,194 (83.1%)
+licences joined to this split's ships: 19,860
+  valid_from after track_start    : 369 (1.9%)  <- E1 must use as-of-at-ping, not track start
+  already expired before track    : 1,178 (5.9%)
+registry_history joined: 9,143   date >= track_start: 82 (0.9%)  <- E1 filter required
+
+### unlabelled
+ships with pings: 25,000
+port_calls joined to this split's ships: 37,304
+  departure >= track_start        : 3,963 (10.6%)  <- MUST be filtered by E1
+  arrival   >= track_start        : 3,611 (9.7%)
+  call overlaps the track window  : 676 (1.8%)
+  clean (departure < track_start) : 33,341 (89.4%)
+licences joined to this split's ships: 20,747
+  valid_from after track_start    : 93 (0.4%)  <- E1 must use as-of-at-ping, not track start
+  already expired before track    : 728 (3.5%)
+registry_history joined: 8,987   date >= track_start: 21 (0.2%)  <- E1 filter required
+
+### test
+ships with pings: 15,000
+port_calls joined to this split's ships: 22,602
+  departure >= track_start        : 2,472 (10.9%)  <- MUST be filtered by E1
+  arrival   >= track_start        : 2,251 (10.0%)
+  call overlaps the track window  : 422 (1.9%)
+  clean (departure < track_start) : 20,130 (89.1%)
+licences joined to this split's ships: 12,352
+  valid_from after track_start    : 42 (0.3%)  <- E1 must use as-of-at-ping, not track start
+  already expired before track    : 386 (3.1%)
+registry_history joined: 5,554   date >= track_start: 24 (0.4%)  <- E1 filter required

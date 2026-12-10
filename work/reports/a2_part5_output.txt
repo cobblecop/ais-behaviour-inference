@@ -1,0 +1,60 @@
+## 5. DOMAIN SHIFT (features only)
+
+### per-ping feature means/quantiles
+
+rssi           | split   | n        | mean    | median  | p10     | p90
+rssi           | AS(train)  | 4,538,039 | -89.912 | -101.500 | -107.000 | -59.800
+
+wind_speed     | split   | n        | mean    | median  | p10     | p90
+wind_speed     | AS(train)  | 4,538,039 |   9.429 |   9.400 |   0.900 |  17.100
+
+wave_height    | split   | n        | mean    | median  | p10     | p90
+wave_height    | AS(train)  | 4,538,039 |   1.313 |   1.100 |   0.100 |   2.800
+
+current_speed  | split   | n        | mean    | median  | p10     | p90
+current_speed  | AS(train)  | 4,538,039 |   0.719 |   0.690 |   0.120 |   1.340
+
+dist_shore_km  | split   | n        | mean    | median  | p10     | p90
+dist_shore_km  | AS(train)  | 4,538,039 | 114.320 |  82.300 |   0.000 | 273.900
+
+depth_m        | split   | n        | mean    | median  | p10     | p90
+depth_m        | AS(train)  | 4,538,039 | 1534.981 | 280.000 |  14.000 | 4434.000
+
+sog            | split   | n        | mean    | median  | p10     | p90
+sog            | AS(train)  | 4,538,039 |   6.809 |   4.900 |   0.700 |  12.900
+rssi           | BB(unl+test) | 5,070,206 | -92.165 | -102.100 | -107.200 | -61.000
+wind_speed     | BB(unl+test) | 5,070,206 |   8.946 |   8.300 |   0.500 |  17.800
+wave_height    | BB(unl+test) | 5,070,206 |   1.259 |   0.900 |   0.100 |   3.000
+current_speed  | BB(unl+test) | 5,070,206 |   0.653 |   0.620 |   0.120 |   1.300
+dist_shore_km  | BB(unl+test) | 5,070,206 | 124.539 | 102.700 |   0.000 | 271.700
+depth_m        | BB(unl+test) | 5,070,206 | 2050.682 | 1083.000 |  16.000 | 5439.000
+sog            | BB(unl+test) | 5,070,206 |   5.403 |   3.600 |   0.700 |  10.700
+
+### receiver T/S share and ping rate (deduplicated by ship_id,ts)
+  AS(train)  raw=4,538,039 dedup=4,493,108 dupe_frac=0.990%  receivers=[('S', 2851900), ('T', 1686139)]
+  BB(unl+test) raw=5,070,206 dedup=5,020,006 dupe_frac=0.990%  receivers=[('S', 3457380), ('T', 1612826)]
+
+### per-ship track statistics
+  AS(train)  pings/ship mean=181.5 median=166 p90=306  mean_gap_s=895 median_gap_s=980
+  BB(unl+test) pings/ship mean=126.8 median=117 p90=212  mean_gap_s=1277 median_gap_s=1386
+
+### vessel_type / flag priors (from vessels.csv, per split ship set)
+vessel_type |      train | unlabelled |       test
+bunker     |      1.56% |      1.69% |      1.64%
+cargo      |     24.05% |     21.91% |     21.41%
+fishing    |     37.92% |     43.46% |     43.29%
+reefer     |      3.44% |      3.38% |      3.32%
+research   |      9.47% |      9.66% |     10.25%
+tanker     |     22.75% |     18.80% |     19.10%
+tug        |      0.80% |      1.11% |      0.99%
+
+top flags as share of split:
+flag   |      train | unlabelled |       test
+MY     |      6.92% |      7.13% |      6.80%
+GR     |      6.76% |      6.98% |      7.12%
+CN     |      6.94% |      6.74% |      6.79%
+SG     |      7.05% |      6.60% |      6.77%
+IN     |      6.66% |      6.92% |      6.87%
+MT     |      6.58% |      6.82% |      6.95%
+HK     |      6.68% |      6.86% |      6.70%
+LK     |      6.74% |      6.87% |      6.41%

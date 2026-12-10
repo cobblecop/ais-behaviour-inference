@@ -1,0 +1,48 @@
+[project]
+name = "darkfleet-ml-challenge-2"
+version = "0.1.0"
+description = "Dark Fleet / AIS ML Challenge 2 — leakage-safe dark-vessel classification"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+
+# Versions verified in A1/A2 against the shared venv (see work/reports/A1_env_report.md).
+dependencies = [
+    "pandas==3.1.2",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "pyarrow==26.0.1",
+    "polars==2.2.0",
+    "duckdb==2.0.1",
+    "shapely==2.2.0",
+    "optuna==5.1.0",
+    "lightgbm==4.7.0",
+    "xgboost==3.4.1",
+    "catboost==1.2.10",
+    "scikit-learn==1.9.1",
+    "torch==2.15.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+# torch is CPU-only on this machine. Point torch at the PyTorch CPU wheel index so a plain
+# `uv sync` does not download ~2 GB of nvidia-* CUDA 13 wheels (see E4 waiver in
+# work/reports/A2_FIX_report.md).
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.uv]
+# Keep resolution deterministic against the verified pins above.
+resolution = "highest"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
