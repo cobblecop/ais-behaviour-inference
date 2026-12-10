@@ -17,7 +17,7 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | A1 env report | `work/reports/A1_env_report.md` | `/tmp/opencode/A1_env_report.md` | copy of record (holds the md5 baseline) |
 | Original review spec | `work/specs/REVIEW_spec.md` | `/tmp/opencode/REVIEW_spec.md` | retained as auditor target |
 | Original review wake | `work/specs/REVIEW_wake.md` | `/tmp/opencode/REVIEW_wake.md` | copy of record |
-| **Authoritative plan** | `work/docs/DARKFLEET_PLAN_v2.md` | `/tmp/opencode/DARKFLEET_PLAN_v2.md` | **authoritative** (corrected in A2-FIX §2.4) |
+| **Authoritative plan** | `work/docs/DARKFLEET_PLAN_v2.md` | `/tmp/opencode/DARKFLEET_PLAN_v2.md` | **authoritative** — A2-FIX + DOC-FIX + PROPAGATE-FIX |
 | Mandatory spec block | `work/docs/MANDATORY_SPEC_BLOCK.md` | `/tmp/opencode/MANDATORY_SPEC_BLOCK.md` | copy of record (paste verbatim into every spec) |
 | A2 task spec | `work/specs/A2_spec.md` | `/tmp/opencode/A2_spec.md` | copy of record |
 | A2 wake | `work/specs/A2_wake.md` | `/tmp/opencode/A2_wake.md` | copy of record |
@@ -28,6 +28,16 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | A2-FIX wake | `work/specs/A2_FIX_wake.md` | *(created in repo)* | copy of record |
 | A2-FIX review spec | `work/specs/A2_FIX_REVIEW_spec.md` | *(created in repo)* | copy of record |
 | **A2-FIX report** | `work/reports/A2_FIX_report.md` | *(created in repo)* | **authoritative** |
+| DOC-FIX task spec | `work/specs/DOC_FIX_spec.md` | *(created in repo)* | copy of record |
+| DOC-FIX wake | `work/specs/DOC_FIX_wake.md` | *(created in repo)* | copy of record |
+| DOC-FIX review spec | `work/specs/DOC_FIX_REVIEW_spec.md` | *(created in repo)* | copy of record |
+| DOC-FIX review wake | `work/specs/DOC_FIX_REVIEW_wake.md` | *(created in repo)* | copy of record |
+| **DOC-FIX report** | `work/reports/DOC_FIX_report.md` | *(created in repo)* | **authoritative** |
+| PROPAGATE-FIX task spec | `work/specs/PROPAGATE_FIX_spec.md` | *(created in repo)* | copy of record |
+| PROPAGATE-FIX wake | `work/specs/PROPAGATE_FIX_wake.md` | *(created in repo)* | copy of record |
+| PROPAGATE-FIX review spec | `work/specs/PROPAGATE_FIX_REVIEW_spec.md` | *(created in repo)* | copy of record |
+| PROPAGATE-FIX review wake | `work/specs/PROPAGATE_FIX_REVIEW_wake.md` | *(created in repo)* | copy of record |
+| **PROPAGATE-FIX report** | `work/reports/PROPAGATE_FIX_report.md` | *(created in repo)* | **authoritative** |
 
 ## Reproducible scripts (`work/scripts/`)
 
@@ -68,7 +78,7 @@ migration is auditable; **do not use them**. The in-repo `work/` copy always win
 
 ```
 work/specs/    task specs + wake messages
-work/reports/  A1/A2/A2-FIX reports + raw script output
+work/reports/  A1/A2/A2-FIX/DOC-FIX/PROPAGATE-FIX reports + raw script output
 work/scripts/  reproducible analysis scripts
 work/logs/     command logs
 work/docs/     authoritative plan + mandatory block

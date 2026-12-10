@@ -58,7 +58,7 @@ so A6's submission-format audit follows it.
 
 | gate | A1 | A2 | A2-FIX | notes |
 |---|---|---|---|---|
-| E1 as-of | n/a | AUDITED (counts only) | plan N2 corrected | 16.9% train port_calls ≥ track start; 82/21/24 registry post-start |
+| E1 as-of | n/a | AUDITED (counts only) | plan N2 corrected; STRICT rule propagated to all 5 surfaces | 16.9% train port_calls ≥ track start; registry strict `date < date(track_start)` UTC excludes **84/21/24** (2/0/0 same-day + 82/21/24 later-day; loose = 82/21/24) |
 | E2 nested cross-fitting | n/a | not exercised | not exercised | diagnostic adv. model is not the protocol |
 | E3 pair-label discipline | n/a | n/a (no labels) | n/a | — |
 | E4 reproducibility | env verified | .gitignore + `-l` removed | repo structure + uv.lock + 1 commit | — |

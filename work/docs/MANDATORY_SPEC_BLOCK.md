@@ -5,7 +5,10 @@ NON-NEGOTIABLE ENFORCEMENT (violations stop the task and require a redo):
 E1. As-of temporal joins: no post-ping/post-track side-table value may be used. port_calls
     filtered to departure < track_start (prefer arrival < track_start) and never overlapping
     the track; licences require valid_from <= ping_date <= valid_to plus sector+gear match at
-    each ping; registry_history date < track_start; destination as-of each ping, never backfilled.
+    each ping; registry_history date < date(track_start) in UTC (strict; 84/21/24 excluded),
+    i.e. CAST(date AS DATE) < CAST(to_timestamp(track_start_ts) AT TIME ZONE 'UTC' AS DATE)
+    (pandas: pd.to_datetime(ts, unit='s', utc=True).tz_convert('UTC').normalize());
+    destination as-of each ping, never backfilled.
 E2. Nested cross-fitting: outer StratifiedGroupKFold (groups = encounter pairs/components,
     capped size, stratified by label); inner K-1 folds fit EVERY label-derived artifact
     (cleaner, noise matrix, weights, OOF meta-features, AS z-scores, thresholds/multipliers,

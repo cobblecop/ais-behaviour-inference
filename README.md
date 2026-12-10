@@ -80,8 +80,10 @@ catboost 1.2.10, scikit-learn 1.9.1, torch 2.15.0+cpu (no local GPU).
 - **E1 As-of joins.** No post-ping / post-track side-table value may be used. `port_calls`
   filtered to `departure < track_start` (never overlapping the track); `licences` require
   `valid_from ≤ ping_date ≤ valid_to` **plus** sector+gear match **at each ping**;
-  `registry_history` requires `date < track_start`; `destination` as-of each ping, never
-  backfilled.
+  `registry_history` requires **`date < date(track_start)` in UTC (strict)** —
+  `CAST(date AS DATE) < CAST(to_timestamp(track_start_ts) AT TIME ZONE 'UTC' AS DATE)`, which
+  excludes **84/21/24** rows in train/unlabelled/test (loose `date < track_start` would exclude
+  only 82/21/24); `destination` as-of each ping, never backfilled.
 - **E2 Nested cross-fitting.** Outer StratifiedGroupKFold; inner K−1 folds fit *every*
   label-derived artifact (cleaner, noise matrix, weights, OOF meta-features, z-scores,
   thresholds/multipliers, priors). A row's own fold never predicts that row.
