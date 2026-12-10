@@ -94,6 +94,8 @@ catch_transshipment  595     0.3034  0.2387 0.2672
   [PASS] all labels are strings
   [PASS] OOF covers all 25,000 train ships
   [PASS] every fold produced OOF rows
+  [PASS] hard DROP guard: 0 of 7 DROP features in the trained matrix (hits: none)
+  [PASS] trained column count = 108 == 53 KEEP + 55 RELATIVISE
   [PASS] test probabilities sum to 1
   [PASS] OOF probabilities sum to 1
   [INFO] submission label distribution: {'trawling': 2527, 'tanker_transit': 2030, 'cargo_transit': 2012, 'at_anchor': 1854, 'purse_seining': 1343, 'longlining': 1311, 'drifting_breakdown': 772, 'research_survey': 697, 'going_dark': 586, 'catch_transshipment': 423, 'unlicensed_fishing': 341, 'rendezvous_wait': 317, 'sanctions_tanker': 233, 'mpa_fishing': 214, 'fuel_transfer': 175, 'gps_spoofing': 121, 'identity_swap': 23, 'rescue_assist': 21}
