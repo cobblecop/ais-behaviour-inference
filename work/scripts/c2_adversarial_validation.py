@@ -514,7 +514,16 @@ SPECIAL_DROP = {
         "heavy point mass: per-sea rank still separates (residual AUC 0.79); use the "
         "deduplicated slow-time fraction from the behaviour pipeline instead"
     ),
+    "has_imo": (
+        "BINARY point mass: 72.9% AS vs 68.6% BB (single-feature per-sea-rank AUC 0.7715). A "
+        "binary field has no monotone relativisation and quantile bucketing is degenerate, so it "
+        "cannot be made sea-invariant; exclude it from the model input set"
+    ),
 }
+
+# Vessel-size proxies: legitimate features, but the two seas carry different size mixes, so the
+# raw value must be replaced by a per-sea quantile (B3 size-relativisation guidance).
+SIZE_REL = {"draught_mean"}
 
 # Candidates that are already scale-free / sea-relative by construction (see reasons below).
 ALREADY_RELATIVE = {
@@ -611,6 +620,12 @@ def build_sets(m: pd.DataFrame, ks: pd.Series, res: pd.Series):
             reasons[name] = (
                 f"sea-specific point mass: per-sea rank still separates (residual AUC={r:.3f});"
                 " coarsen into per-fold per-sea quantile buckets, never use the raw value"
+            )
+        elif name in SIZE_REL:
+            decisions[name] = "RELATIVISE"
+            reasons[name] = (
+                f"vessel-size proxy; the seas carry different size mixes (KS={k:.3f}), so use the "
+                "per-sea quantile fitted per fold (B3 size-relativisation guidance)"
             )
         elif name in DIST_ABS:
             decisions[name] = "RELATIVISE"
@@ -839,8 +854,34 @@ def main() -> int:
     p("  best 2-feature depth-3 trees on the rank-relativised set (joint structure probe):")
     for auc2, a, b in pairs[:8]:
         p(f"    {auc2:.4f}  {a} + {b}")
-    p("  -> single-feature AUCs are all ~0.50 after ranking, yet pairs reach "
-      f"{pairs[0][0]:.3f}: the AS/BB difference lives in the JOINT distribution.")
+
+    # linear baseline on the same rank-relativised matrix (numeric columns only)
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import cross_val_predict
+
+    num_cols = [c for c in cols if c not in CATEGORICAL]
+    import warnings
+
+    lin = LogisticRegression(max_iter=2000, random_state=SEED)
+    with warnings.catch_warnings():
+        # the ranked matrix is near-separable, so lbfgs hits max_iter; the result is still
+        # deterministic and is only used as a linear baseline
+        warnings.simplefilter("ignore")
+        lin_pred = cross_val_predict(lin, Xs[num_cols], ys, cv=3, method="predict_proba")[:, 1]
+    lin_auc = float(roc_auc_score(ys, lin_pred))
+
+    single = pd.Series({c: float(roc_auc_score(ys, Xs[c].astype(float)))
+                        for c in num_cols})
+    p("  single-feature AUC on the rank-relativised PRUNED set, continuous candidates only: "
+      f"min={single.min():.3f} max={single.max():.3f} median={single.median():.3f}")
+    p("  point-mass / binary candidates (all candidates, decision shown) keep their "
+      "separability after ranking — no monotone relativisation can equalise them:")
+    for f in res.sort_values(key=lambda c: (c - 0.5).abs(), ascending=False).head(6).index:
+        p(f"    {f:28s} rank-AUC={float(res[f]):.4f}  decision={decisions[f]}")
+    p(f"  linear model (logistic regression, 3-fold) on the same ranked matrix: AUC={lin_auc:.4f}")
+    p(f"  -> best single feature {single.max() - 0.5:.3f} above chance, but pairs reach "
+      f"{pairs[0][0]:.3f}, a tree model {aucG.mean():.4f}: the AS/BB difference is JOINT "
+      "(multivariate), not marginal.")
 
     banner("7. manifest work/reports/c2_feature_manifest.csv")
     rows = []

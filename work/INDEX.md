@@ -123,11 +123,17 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | C2 script | `work/scripts/c2_adversarial_validation.py` | seeded (20261210), deterministic, two runs byte-identical |
 | C2 raw output | `work/reports/c2_adversarial_output.txt` | KS table, rank-residual table, AUC ladder, gain/permutation importances, pairwise diagnosis |
 | C2 candidate matrix | `work/reports/c2_candidate_matrix.parquet` | 65,000 × 55 **DIAGNOSTIC-ONLY** per-ship candidate matrix (gitignored, regenerated deterministically; NOT a production feature file) |
+| C2-FIX task spec | `work/specs/C2_FIX_spec.md` | copy of record (manifest/report reconciliation) |
+| C2-FIX review spec | `work/specs/C2_FIX_REVIEW_spec.md` | copy of record |
+| **C2-FIX report** | `work/reports/C2_FIX_report.md` | **authoritative** — what was reconciled, regenerated numbers, determinism |
 
-**C2 headline:** full candidate set AUC **1.0000**; geography-blind/pruned **0.9999** (reconciles
-B3's 0.9996 ± 0.0001, feature-set effect); pruned+relativised **residual AUC 1.0000** (per-sea z
-and per-sea rank both fail); KEEP-only **0.8004**; BB-internal sanity **0.5027**. The AS↔BB gap is
-**multivariate** and cannot be closed by feature pruning — see `C2_report.md` §4.
+
+**C2 headline (post-C2-FIX values):** full candidate set AUC **1.0000**; geography-blind/pruned
+**0.9999** (reconciles B3's 0.9996 ± 0.0001, feature-set effect); pruned+relativised **residual AUC
+1.0000** (per-sea z and per-sea rank both fail); KEEP-only **0.8007 ± 0.0030**; BB-internal sanity
+**0.5039 ± 0.0068**; best 2-feature tree **0.9910**, linear model **0.5325**. The AS↔BB gap is
+**multivariate** and cannot be closed by feature pruning — see `C2_report.md` §4. Manifest decisions
+after C2-FIX: **DROP 15 / RELATIVISE 25 / KEEP 11** (`has_imo` DROP, `draught_mean` RELATIVISE).
 
 ## Raw audit outputs (`work/reports/`)
 

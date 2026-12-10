@@ -110,8 +110,8 @@ year_built                       static 0.0088    0.4872
 nearest_port_id                     raw 0.9983    0.4905
 owner_fleet_size                 static 0.0072    0.5094
 
-  decisions: KEEP=12 RELATIVISE=25 DROP=14
-  DROP      : cur_mean, draught_std, last_port_id_asof, lat_mean, lon_mean, mpa_zone_id, nearest_port_id, owner_fleet_size, sector_code, sog_slow_share, track_day, track_month, wave_mean, wind_mean
+  decisions: KEEP=11 RELATIVISE=25 DROP=15
+  DROP      : cur_mean, draught_std, has_imo, last_port_id_asof, lat_mean, lon_mean, mpa_zone_id, nearest_port_id, owner_fleet_size, sector_code, sog_slow_share, track_day, track_month, wave_mean, wind_mean
 
 ==============================================================================
 3. adversarial discrimination AS=0 vs BB=1
@@ -121,7 +121,7 @@ owner_fleet_size                 static 0.0072    0.5094
   [A-grp] full candidate set, GroupKFold(5) by owner_id (sensitivity)
       folds=1.0000 1.0000 1.0000 1.0000 1.0000  mean=1.0000 sd=0.0000
   [B] pruned set (DROP removed, values still absolute)
-      folds=0.9999 1.0000 0.9999 0.9999 0.9999  mean=0.9999 sd=0.0000
+      folds=0.9999 0.9999 0.9999 0.9999 0.9999  mean=0.9999 sd=0.0000
   [C] pruned + relativised set (RELATIVISE -> per-sea z-score)
       folds=1.0000 1.0000 1.0000 1.0000 1.0000  mean=1.0000 sd=0.0000
   [C-grp] pruned + relativised, GroupKFold(5) by owner_id (sensitivity)
@@ -134,9 +134,9 @@ owner_fleet_size                 static 0.0072    0.5094
   [H] minimal independent set, rank-relativised (gap, size, depth, shore, speed)
       folds=0.9833 0.9829 0.9834 0.9833 0.9841  mean=0.9834 sd=0.0004
   [F] KEEP-only set (every RELATIVISE candidate dropped outright)
-      folds=0.8009 0.8002 0.7988 0.8045 0.7974  mean=0.8004 sd=0.0026
+      folds=0.8025 0.8000 0.7987 0.8049 0.7976  mean=0.8007 sd=0.0030
   [D] sanity: unlabelled vs test (both BB), pruned+relativised set
-      folds=0.5008 0.4963 0.5032 0.5063 0.5067  mean=0.5027 sd=0.0043
+      folds=0.4997 0.5058 0.4948 0.5065 0.5125  mean=0.5039 sd=0.0068
 
 ==============================================================================
 4. importances (gain, mean over folds of run A; permutation on held-out fold)
@@ -145,102 +145,110 @@ owner_fleet_size                 static 0.0072    0.5094
 track_month          622204.92142       0.87589 0.00000    0.00000     0.00000
 nearest_port_id       79654.51306       0.11213 0.00000    0.00000     0.00000
 lon_mean               8366.82547       0.01178 0.00000    0.00000     0.00000
-gap_gt1h_share          114.74021       0.00016 0.00000    0.00000 21916.68946
-dshore_mean               4.67795       0.00001 0.00000    0.00000    12.39414
-sog_std                   3.90702       0.00001 0.00000    0.00000  3957.05833
-dist_mpa_boundary_km      2.49535       0.00000 0.00000    0.00000 23378.98265
-dt_p90                    2.07540       0.00000 0.00000    0.00000     3.92797
-sog_mean                  1.86085       0.00000 0.00000    0.00000  1070.36963
-depth_std                 1.75975       0.00000 0.00000    0.00000  3541.20056
-n_dedup                   0.98751       0.00000 0.00000    0.00000     2.86166
-dt_med                    0.97839       0.00000 0.00000    0.00000     0.65229
-dshore_std                0.84495       0.00000 0.00000    0.00000     4.00405
-dist_nearest_port_km      0.71031       0.00000 0.00000    0.00000     4.14903
-ping_rate_per_h           0.63422       0.00000 0.00000    0.00000     2.12057
-length_m                  0.57730       0.00000 0.00000    0.00000   105.85353
-depth_mean                0.50808       0.00000 0.00000    0.00000   635.42779
-loa_mean                  0.43776       0.00000 0.00000    0.00000     6.51623
-track_hours               0.41619       0.00000 0.01780    0.00106     8.00338
+gap_gt1h_share          114.74021       0.00016 0.00000    0.00000 68013.50726
+dshore_mean               4.67795       0.00001 0.00000    0.00000   445.82634
+sog_std                   3.90702       0.00001 0.00000    0.00000 28999.87234
+dist_mpa_boundary_km      2.49535       0.00000 0.00000    0.00000 24963.92222
+dt_p90                    2.07540       0.00000 0.00000    0.00000   148.51832
+sog_mean                  1.86085       0.00000 0.00000    0.00000  6098.92252
+depth_std                 1.75975       0.00000 0.00000    0.00000 18967.61962
+n_dedup                   0.98751       0.00000 0.00000    0.00000    71.64812
+dt_med                    0.97839       0.00000 0.00000    0.00000    33.32492
+dshore_std                0.84495       0.00000 0.00000    0.00000    60.83561
+dist_nearest_port_km      0.71031       0.00000 0.00000    0.00000    29.04402
+ping_rate_per_h           0.63422       0.00000 0.00000    0.00000    81.23465
+length_m                  0.57730       0.00000 0.00000    0.00000  3131.81128
+depth_mean                0.50808       0.00000 0.00000    0.00000   856.31903
+loa_mean                  0.43776       0.00000 0.00000    0.00000  3540.97299
+track_hours               0.41619       0.00000 0.01602    0.00128    83.71892
 wave_mean                 0.16416       0.00000 0.00000    0.00000     0.00000
-night_share               0.16413       0.00000 0.01971    0.00642     0.13609
+night_share               0.16413       0.00000 0.02000    0.00586    28.86065
 lat_mean                  0.15930       0.00000 0.00000    0.00000     0.00000
-draught_mean              0.12699       0.00000 0.01211    0.00065    92.59363
+draught_mean              0.12699       0.00000 0.00000    0.00000   866.56532
 wind_mean                 0.12158       0.00000 0.00000    0.00000     0.00000
-cur_anomaly_z             0.11208       0.00000 0.10379    0.00466     3.51264
+cur_anomaly_z             0.11208       0.00000 0.10760    0.00449    31.78559
 
 ==============================================================================
 5. residual separability after pruning + relativisation
 ==============================================================================
   run C (per-sea z) top gain drivers still separating the seas:
-frac_in_mpa                 469780.04282
-has_imo                     175053.61928
-dist_mpa_boundary_km         23378.98265
-gap_gt1h_share               21916.68946
-dshore_min                    8502.61108
-sog_std                       3957.05833
-depth_std                     3541.20056
-n_port_calls_asof             1578.83597
-sog_mean                      1070.36963
-gross_tonnage                  733.06938
-depth_mean                     635.42779
-length_m                       105.85353
-draught_mean                    92.59363
-sog_max                         82.93744
-dist_nearest_anchorage_km       35.06761
+frac_in_mpa            522391.11743
+gap_gt1h_share          68013.50726
+sog_std                 28999.87234
+dist_mpa_boundary_km    24963.92222
+depth_std               18967.61962
+dshore_min              11478.79825
+n_port_calls_asof       10176.52403
+gross_tonnage            8054.53447
+sog_mean                 6098.92252
+loa_mean                 3540.97299
+length_m                 3131.81128
+sog_max                  1314.60695
+draught_mean              866.56532
+depth_mean                856.31903
+dshore_mean               445.82634
 
   run E (per-sea rank, exact marginal equalisation) top gain drivers:
-frac_in_mpa                  479683.05714
-has_imo                      190840.38287
-dshore_min                    16541.44195
-n_port_calls_asof             14734.41964
-gap_gt1h_share                 7441.00936
-days_since_prior_port_call      481.54421
-depth_mean                      237.20376
-sog_std                         151.82545
-dt_p90                          135.35272
-depth_std                        62.09940
-sog_mean                         57.12503
-draught_mean                     36.61359
-dist_nearest_anchorage_km        26.31489
-dist_nearest_port_km             21.85637
-dist_nearest_commercial_km       16.33397
+frac_in_mpa                  570531.33359
+n_port_calls_asof             80679.12760
+gap_gt1h_share                27537.06229
+dshore_min                    23397.96385
+days_since_prior_port_call     2732.51380
+sog_max                        1142.81495
+dt_p90                         1013.43384
+sog_std                         589.63498
+cur_anomaly_z                   513.36776
+wave_anomaly_z                  448.55823
+depth_mean                      356.47595
+dup_share                       224.50473
+depth_grad                      198.63901
+depth_std                       193.63508
+sog_mean                        189.96760
 
   run F (KEEP-only, no relativised candidates) top gain drivers:
-cur_anomaly_z                66000.00915
-wave_anomaly_z               59508.87846
-wind_anomaly_z               30100.46872
-cur_along_cog                22356.04023
-dup_share                    18689.22979
-track_hours                  11327.48576
-days_since_prior_port_call   10631.28208
-night_share                   8735.73376
-draught_mean                  7619.45170
-flag_code                     5374.71198
-year_built                    2852.75284
-vessel_type_code              1008.77875
+cur_anomaly_z                66584.35636
+wave_anomaly_z               61141.77746
+wind_anomaly_z               30862.00772
+cur_along_cog                22826.76677
+dup_share                    18833.81520
+track_hours                  11347.29927
+days_since_prior_port_call   10777.53135
+night_share                   9035.03992
+flag_code                     5626.75494
+vessel_type_code              3410.00096
+year_built                    2852.98742
 
 ==============================================================================
 6. diagnosis: is the residual shift marginal or multivariate?
 ==============================================================================
   best 2-feature depth-3 trees on the rank-relativised set (joint structure probe):
-    1.0000  year_built + has_imo
-    1.0000  wind_anomaly_z + has_imo
-    1.0000  wave_anomaly_z + has_imo
-    1.0000  track_hours + has_imo
-    1.0000  sog_std + has_imo
-    1.0000  sog_mean + has_imo
-    1.0000  sog_max + has_imo
-    1.0000  ping_rate_per_h + has_imo
-  -> single-feature AUCs are all ~0.50 after ranking, yet pairs reach 1.000: the AS/BB difference lives in the JOINT distribution.
+    0.9910  frac_in_mpa + depth_mean
+    0.9909  frac_in_mpa + depth_grad
+    0.9908  frac_in_mpa + n_port_calls_asof
+    0.9908  frac_in_mpa + dshore_min
+    0.9907  frac_in_mpa + dshore_mean
+    0.9906  frac_in_mpa + sog_std
+    0.9902  frac_in_mpa + gap_gt1h_share
+    0.9900  frac_in_mpa + depth_std
+  single-feature AUC on the rank-relativised PRUNED set, continuous candidates only: min=0.161 max=0.527 median=0.498
+  point-mass / binary candidates (all candidates, decision shown) keep their separability after ranking — no monotone relativisation can equalise them:
+    draught_std                  rank-AUC=0.0127  decision=DROP
+    mpa_zone_id                  rank-AUC=0.1561  decision=DROP
+    frac_in_mpa                  rank-AUC=0.1561  decision=RELATIVISE
+    sog_slow_share               rank-AUC=0.7879  decision=DROP
+    has_imo                      rank-AUC=0.7715  decision=DROP
+    n_port_calls_asof            rank-AUC=0.3939  decision=RELATIVISE
+  linear model (logistic regression, 3-fold) on the same ranked matrix: AUC=0.5325
+  -> best single feature 0.027 above chance, but pairs reach 0.991, a tree model 1.0000: the AS/BB difference is JOINT (multivariate), not marginal.
 
 ==============================================================================
 7. manifest work/reports/c2_feature_manifest.csv
 ==============================================================================
 
   transfer-safe KEEP (use raw value):
-    wind_anomaly_z, wave_anomaly_z, cur_anomaly_z, cur_along_cog, night_share, track_hours, dup_share, days_since_prior_port_call, year_built, draught_mean, vessel_type_code, flag_code
+    wind_anomaly_z, wave_anomaly_z, cur_anomaly_z, cur_along_cog, night_share, track_hours, dup_share, days_since_prior_port_call, year_built, vessel_type_code, flag_code
   transfer-safe RELATIVISE (per-fold per-sea quantile only):
-    dist_nearest_port_km, dist_nearest_anchorage_km, dist_nearest_commercial_km, dist_mpa_boundary_km, frac_in_mpa, depth_mean, depth_std, depth_grad, dshore_mean, dshore_min, dshore_std, ping_rate_per_h, n_dedup, n_raw, gap_gt1h_share, dt_med, dt_p90, sog_mean, sog_std, sog_max, n_port_calls_asof, length_m, gross_tonnage, has_imo, loa_mean
+    dist_nearest_port_km, dist_nearest_anchorage_km, dist_nearest_commercial_km, dist_mpa_boundary_km, frac_in_mpa, depth_mean, depth_std, depth_grad, dshore_mean, dshore_min, dshore_std, ping_rate_per_h, n_dedup, n_raw, gap_gt1h_share, dt_med, dt_p90, sog_mean, sog_std, sog_max, n_port_calls_asof, length_m, gross_tonnage, draught_mean, loa_mean
   wrote work/reports/c2_feature_manifest.csv (51 rows)
                    feature      family   decision  adversarial_gain_importance  ks_as_vs_bb
                track_month         raw       DROP                  622204.9214       1.0000
@@ -252,6 +260,7 @@ vessel_type_code              1008.77875
                   cur_mean         raw       DROP                       0.0865       0.0841
                  track_day         raw       DROP                       0.0379       0.0231
           owner_fleet_size      static       DROP                       0.0356       0.0072
+                   has_imo      static       DROP                       0.0004       0.0422
                draught_std      static       DROP                       0.0000       0.0048
          last_port_id_asof         raw       DROP                       0.0000       0.7075
                mpa_zone_id         raw       DROP                       0.0000       0.0267
@@ -272,6 +281,7 @@ vessel_type_code              1008.77875
                   length_m      static RELATIVISE                       0.5773       0.1889
                 depth_mean relativised RELATIVISE                       0.5081       0.1185
                   loa_mean      static RELATIVISE                       0.4378       0.1852
+              draught_mean      static RELATIVISE                       0.1270       0.0663
  dist_nearest_anchorage_km relativised RELATIVISE                       0.1084       0.1057
 dist_nearest_commercial_km relativised RELATIVISE                       0.0994       0.0520
                    sog_max relativised RELATIVISE                       0.0782       0.2291
@@ -279,12 +289,10 @@ dist_nearest_commercial_km relativised RELATIVISE                       0.0994  
                      n_raw relativised RELATIVISE                       0.0528       0.2645
                frac_in_mpa relativised RELATIVISE                       0.0149       0.0320
              gross_tonnage      static RELATIVISE                       0.0006       0.1732
-                   has_imo      static RELATIVISE                       0.0004       0.0422
          n_port_calls_asof relativised RELATIVISE                       0.0002       0.0394
                 dshore_min relativised RELATIVISE                       0.0000       0.1051
                track_hours relativised       KEEP                       0.4162       0.0106
                night_share relativised       KEEP                       0.1641       0.0423
-              draught_mean      static       KEEP                       0.1270       0.0663
              cur_anomaly_z relativised       KEEP                       0.1121       0.0805
             wind_anomaly_z relativised       KEEP                       0.0402       0.0456
             wave_anomaly_z relativised       KEEP                       0.0373       0.0933
@@ -301,18 +309,18 @@ days_since_prior_port_call relativised       KEEP                       0.0001  
 variant                                         mean AUC      sd     min     max
 A  full candidate set                             1.0000  0.0000  1.0000  1.0000
 A' full, owner-GroupKFold                         1.0000  0.0000  1.0000  1.0000
-B  pruned (absolute values)                       0.9999  0.0000  0.9999  1.0000
+B  pruned (absolute values)                       0.9999  0.0000  0.9999  0.9999
 C  pruned + per-sea z                             1.0000  0.0000  1.0000  1.0000
 C' pruned + per-sea z, owner-GroupKFold           1.0000  0.0000  1.0000  1.0000
 E  pruned + per-sea rank, owner-GroupKFold        1.0000  0.0000  1.0000  1.0000
-F  KEEP-only (all RELATIVISE dropped)             0.8004  0.0026  0.7974  0.8045
+F  KEEP-only (all RELATIVISE dropped)             0.8007  0.0030  0.7976  0.8049
 G  final manifest set (KEEP + RELATIVISE=rank)    1.0000  0.0000  1.0000  1.0000
 G' final manifest set, owner-GroupKFold           1.0000  0.0000  1.0000  1.0000
 H  minimal independent set (5 feats, rank)        0.9834  0.0004  0.9829  0.9841
-D  sanity: unlabelled vs test (BB only)           0.5027  0.0043  0.4963  0.5067
+D  sanity: unlabelled vs test (BB only)           0.5039  0.0068  0.4948  0.5125
 
   residual AUC (C, per-sea z)    = 1.0000 +- 0.0000  (drop from A: 0.0000)
   residual AUC (E, per-sea rank) = 1.0000 +- 0.0000  (drop from A: 0.0000)
-  residual AUC (F, KEEP-only)    = 0.8004 +- 0.0026  (drop from A: 0.1996)
+  residual AUC (F, KEEP-only)    = 0.8007 +- 0.0030  (drop from A: 0.1993)
   RESIDUAL AUC (G, manifest set) = 1.0000 +- 0.0000  (drop from A: 0.0000)
   residual AUC (H, 5 feats only) = 0.9834 +- 0.0004  (drop from A: 0.0166)

@@ -177,7 +177,8 @@ random ones) and must not add any label statistic to a feature/test path.
 (AS = 0 / BB = 1) over 51 per-ship candidate features on all 65,000 ships, re-runs it on the
 pruned and on the per-sea-relativised sets, and emits `work/reports/c2_feature_manifest.csv`
 (DROP / RELATIVISE / KEEP). Results: full 1.0000, pruned 0.9999, pruned+relativised 1.0000,
-KEEP-only 0.8004, BB-internal sanity 0.5027 (see `work/reports/C2_report.md`).
+KEEP-only 0.8007 +- 0.0030, BB-internal sanity 0.5039 +- 0.0068 (post-C2-FIX values; see
+`work/reports/C2_report.md` and `work/reports/C2_FIX_report.md`).
 
 **Why no waiver is required:** `train_labels.csv` was **never opened** and no label statistic,
 prior, threshold, pseudo-label or model input was produced. The target is a constructed domain
