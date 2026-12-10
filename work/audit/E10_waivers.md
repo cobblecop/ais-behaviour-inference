@@ -193,3 +193,33 @@ flag, exactly as in E10 W1. The same constraints as W1 apply and are extended:
 - `sample_submission.csv`, the leaderboard and the Kaggle token were not used.
 
 **Status:** recorded (not a deviation). No label touched.
+
+---
+
+## W-C3-1 — C3 noisy-label harness: TRAIN labels as target + evaluation reference (AUTHORISED)
+
+**What:** `work/scripts/c3_noisy_eval.py` reads `train_labels.csv` and uses it in exactly two ways:
+(i) as the **supervised target** for the OOF ensemble, and (ii) as the **evaluation reference**
+for the macro-F1 / per-class / clean-subset / noise diagnostics.
+
+**Why it is allowed:** the C3 dispatch explicitly authorises supervised training and evaluation on
+**TRAIN ships only**. Without labels there is no noisy-label evaluation task at all.
+
+**Scope and guarantees (binding on every later worker):**
+- Labels are **TRAIN-only**. Unlabelled/test ships are never labelled, never pseudo-labelled and
+  never hand-labelled; no test-side label statistic exists or is inferred.
+- **No label-derived feature, prior, threshold or model input.** The feature set is gated by the
+  committed C2 manifest (KEEP as-is, RELATIVISE as a per-fold/per-sea quantile, DROP never).
+- Class-balanced sample weights are computed **inside each training fold** from that fold's
+  training labels only (E2): no global prior, no empirical-prior weighting (E8).
+- The **clean subset** (agreement >= 2/3 and prob(given) >= 0.7, with 0.5/0.8 sensitivity) is
+  **diagnostic/optimistic only**. It is computed on OOF predictions and is **never** used for model
+  selection, tuning, thresholding or training. Selection between settings uses standard OOF
+  macro-F1 only.
+- `work/reports/c3_likely_mislabels.csv` and `c3_oof_probs.parquet` are **DIAGNOSTIC-ONLY**. They
+  must never be imported as features/priors/thresholds and must never be turned into a relabelled
+  training set.
+- `sample_submission.csv`, leaderboard, external data and the Kaggle token are never used; no
+  submission is produced.
+
+**Status:** waived, acknowledged, scoped to C3 only.

@@ -1,0 +1,96 @@
+
+==============================================================================
+C3 — noisy-label evaluation harness (SEED=20261210)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: train_labels.csv is the supervised TARGET + evaluation reference, TRAIN ships only
+        (E10 W-C3-1). Never a feature, prior or threshold; clean subset never used to select.
+
+==============================================================================
+1. feature set (C2 manifest gate: KEEP + per-fold/per-sea RELATIVISE only)
+==============================================================================
+  KEEP=11 RELATIVISE=25 -> 36 features (categorical: flag_code, vessel_type_code)
+  DROP never used: track_month, nearest_port_id, lon_mean, wave_mean, lat_mean, wind_mean, cur_mean, track_day, owner_fleet_size, has_imo, draught_std, last_port_id_asof, mpa_zone_id, sector_code, sog_slow_share
+  building the C2 candidate matrix (label-free) ...
+  train ships=25000 classes=18
+  fold sizes: 0=5000, 1=5000, 2=5000, 3=5000, 4=5000
+  label counts: {'cargo_transit': 4441, 'trawling': 3466, 'tanker_transit': 3461, 'at_anchor': 2837, 'longlining': 2086, 'purse_seining': 1723, 'research_survey': 1090, 'rendezvous_wait': 1009, 'drifting_breakdown': 757, 'unlicensed_fishing': 708, 'fuel_transfer': 634, 'catch_transshipment': 595, 'going_dark': 579, 'mpa_fishing': 542, 'gps_spoofing': 459, 'sanctions_tanker': 438, 'rescue_assist': 97, 'identity_swap': 78}
+
+==============================================================================
+2. OOF ensemble on the C1 primary folds (no random splits, no in-sample preds)
+==============================================================================
+  [S1_balanced] fitting 3 models x 5 folds (balanced weights=True) ...
+      standard OOF macro-F1 = 0.3176
+  [S2_uniform] fitting 3 models x 5 folds (balanced weights=False) ...
+      standard OOF macro-F1 = 0.2980
+
+==============================================================================
+3. metrics (standard OOF vs pre-registered clean subset)
+==============================================================================
+  selected on STANDARD OOF macro-F1 only: S1_balanced
+    setting  oof_macro_f1     n  clean_f1_p50  clean_n_p50  clean_frac_p50  clean_f1_p70  clean_n_p70  clean_frac_p70  clean_f1_p80  clean_n_p80  clean_frac_p80
+S1_balanced        0.3176 25000        0.9444         6443          0.2577        0.8333         2536          0.1014        0.7222         1395          0.0558
+ S2_uniform        0.2980 25000        0.9444        10003          0.4001        0.8333         4186          0.1674        0.6667         2755          0.1102
+
+              label  support  precision  recall     f1
+          at_anchor     2837     0.5640  0.5791 0.5715
+      cargo_transit     4441     0.5598  0.5922 0.5756
+catch_transshipment      595     0.2362  0.2454 0.2407
+ drifting_breakdown      757     0.3219  0.3461 0.3335
+      fuel_transfer      634     0.3356  0.3076 0.3210
+         going_dark      579     0.1779  0.2228 0.1979
+       gps_spoofing      459     0.2678  0.2135 0.2376
+      identity_swap       78     1.0000  0.0128 0.0253
+         longlining     2086     0.2781  0.2267 0.2498
+        mpa_fishing      542     0.1534  0.1956 0.1719
+      purse_seining     1723     0.6337  0.8323 0.7195
+    rendezvous_wait     1009     0.3210  0.3003 0.3103
+      rescue_assist       97     0.3529  0.0619 0.1053
+    research_survey     1090     0.1315  0.1092 0.1193
+   sanctions_tanker      438     0.3959  0.2215 0.2840
+     tanker_transit     3461     0.4497  0.4713 0.4602
+           trawling     3466     0.7385  0.5736 0.6457
+ unlicensed_fishing      708     0.1176  0.1992 0.1479
+
+==============================================================================
+4. confident-learning-style noise estimate (OOF, selected setting)
+==============================================================================
+              given  n_given  n_offdiag  est_error_rate      top_confusion  top_confusion_n
+          at_anchor     2837       1194          0.4209    rendezvous_wait              596
+      cargo_transit     4441       1811          0.4078     tanker_transit             1587
+catch_transshipment      595        449          0.7546         longlining              103
+ drifting_breakdown      757        495          0.6539          at_anchor              377
+      fuel_transfer      634        439          0.6924          at_anchor              308
+         going_dark      579        450          0.7772 unlicensed_fishing              113
+       gps_spoofing      459        361          0.7865     tanker_transit              229
+      identity_swap       78         77          0.9872     tanker_transit               27
+         longlining     2086       1613          0.7733      purse_seining              652
+        mpa_fishing      542        436          0.8044 unlicensed_fishing              106
+      purse_seining     1723        289          0.1677         longlining              247
+    rendezvous_wait     1009        706          0.6997          at_anchor              522
+      rescue_assist       97         91          0.9381 drifting_breakdown               51
+    research_survey     1090        971          0.8908           trawling              388
+   sanctions_tanker      438        341          0.7785      cargo_transit              239
+     tanker_transit     3461       1830          0.5287      cargo_transit             1608
+           trawling     3466       1478          0.4264         longlining              332
+ unlicensed_fishing      708        567          0.8008         longlining              148
+
+  pooled off-diagonal share (naive, model-error dominated) = 0.5439 (13598/25000 ships)
+  NOTE: this off-diagonal share is an UPPER bound on label noise — it is dominated by model error at this macro-F1, so it must not be read as a mislabel rate.
+  unanimous + p>=0.90 band: n=825 (0.033 of ships), conflict share = 0.0909 (lower-bound-ish noise proxy, still model-error contaminated)
+
+==============================================================================
+5. DIAGNOSTIC-ONLY likely-mislabel list
+==============================================================================
+  13598 ships with given != predicted OOF; wrote work/reports/c3_likely_mislabels.csv
+  high-confidence conflicts (>=0.7): 656; unanimous-model conflicts: 5014
+  [!] This file is DIAGNOSTIC. It is NOT a relabelled training set and must never be imported as a feature, prior or threshold (E2/E9/W-C3-1).
+  wrote work/reports/c3_oof_probs.parquet (gitignored; label-derived diagnostic cache)
+
+==============================================================================
+6. summary
+==============================================================================
+  standard OOF macro-F1          : 0.3176  (S1_balanced)
+  clean-subset macro-F1 (p>=0.7) : 0.8333  (diagnostic/optimistic, NOT used for selection)
+  naive OOF error estimate       : 0.5439 (upper bound, model-error dominated)
+  unanimous+p>=0.90 conflict rate: 0.0909 (n=825)

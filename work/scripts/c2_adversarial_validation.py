@@ -527,9 +527,12 @@ SIZE_REL = {"draught_mean"}
 
 # Candidates that are already scale-free / sea-relative by construction (see reasons below).
 ALREADY_RELATIVE = {
-    "wind_anomaly_z", "wave_anomaly_z", "cur_anomaly_z", "frac_in_mpa",
+    "wind_anomaly_z", "wave_anomaly_z", "cur_anomaly_z",
     "night_share", "dup_share", "cur_along_cog",
 }
+# NOTE (C3 cleanup): `frac_in_mpa` is deliberately NOT listed here. It is a point mass and is
+# classified RELATIVISE by the point-mass rule, which runs before this branch; listing it here was
+# dead code that invited the reading that it is an already-scale-free feature.
 
 # Absolute distances in km are physically comparable but NOT sea-invariant: the two seas have
 # different coastlines, port and MPA geometry, so the same value sits at a different quantile

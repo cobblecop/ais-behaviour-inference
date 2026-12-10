@@ -15,6 +15,11 @@ outputs/*
 !work/reports/c1_folds_primary_forcedowner.csv
 # C2 feature manifest is a tiny label-free machine-readable deliverable (E2/A3 input)
 !work/reports/c2_feature_manifest.csv
+# C3 noisy-label harness outputs are small, label-derived-on-TRAIN only, and DIAGNOSTIC (W-C3-1)
+!work/reports/c3_metrics.csv
+!work/reports/c3_per_class.csv
+!work/reports/c3_noise_estimate.csv
+!work/reports/c3_likely_mislabels.csv
 
 # --- Python / env ---------------------------------------------------------
 __pycache__/
