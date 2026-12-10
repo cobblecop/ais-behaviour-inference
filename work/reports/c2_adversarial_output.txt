@@ -230,7 +230,8 @@ year_built                    2852.98742
     0.9906  frac_in_mpa + sog_std
     0.9902  frac_in_mpa + gap_gt1h_share
     0.9900  frac_in_mpa + depth_std
-  single-feature AUC on the rank-relativised PRUNED set, continuous candidates only: min=0.161 max=0.527 median=0.498
+  excluded from the continuous range (point mass / binary): frac_in_mpa, n_port_calls_asof
+  single-feature AUC on the rank-relativised PRUNED set, GENUINE CONTINUOUS candidates only (n=32): min=0.456 (dshore_min) median=0.500 max=0.527 (cur_along_cog)
   point-mass / binary candidates (all candidates, decision shown) keep their separability after ranking — no monotone relativisation can equalise them:
     draught_std                  rank-AUC=0.0127  decision=DROP
     mpa_zone_id                  rank-AUC=0.1561  decision=DROP
@@ -239,7 +240,7 @@ year_built                    2852.98742
     has_imo                      rank-AUC=0.7715  decision=DROP
     n_port_calls_asof            rank-AUC=0.3939  decision=RELATIVISE
   linear model (logistic regression, 3-fold) on the same ranked matrix: AUC=0.5325
-  -> best single feature 0.027 above chance, but pairs reach 0.991, a tree model 1.0000: the AS/BB difference is JOINT (multivariate), not marginal.
+  -> the best GENUINELY CONTINUOUS feature is 0.027 above chance (cur_along_cog), but pairs reach 0.991 and a tree model 1.0000: the AS/BB difference is JOINT (multivariate), not marginal.
 
 ==============================================================================
 7. manifest work/reports/c2_feature_manifest.csv

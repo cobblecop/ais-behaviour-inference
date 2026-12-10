@@ -528,7 +528,7 @@ SIZE_REL = {"draught_mean"}
 # Candidates that are already scale-free / sea-relative by construction (see reasons below).
 ALREADY_RELATIVE = {
     "wind_anomaly_z", "wave_anomaly_z", "cur_anomaly_z", "frac_in_mpa",
-    "night_share", "dup_share", "has_imo", "cur_along_cog",
+    "night_share", "dup_share", "cur_along_cog",
 }
 
 # Absolute distances in km are physically comparable but NOT sea-invariant: the two seas have
@@ -870,18 +870,27 @@ def main() -> int:
         lin_pred = cross_val_predict(lin, Xs[num_cols], ys, cv=3, method="predict_proba")[:, 1]
     lin_auc = float(roc_auc_score(ys, lin_pred))
 
-    single = pd.Series({c: float(roc_auc_score(ys, Xs[c].astype(float)))
-                        for c in num_cols})
-    p("  single-feature AUC on the rank-relativised PRUNED set, continuous candidates only: "
-      f"min={single.min():.3f} max={single.max():.3f} median={single.median():.3f}")
+    # A candidate counts as GENUINELY CONTINUOUS only if it is (i) not categorical, (ii) not a
+    # point mass after per-sea ranking (|rank-AUC - 0.5| <= 0.05) and (iii) not a low-cardinality
+    # field (<= 10 distinct values, i.e. binary/count flags). Everything else is reported
+    # separately as point-mass/binary — mixing the two was the C2-FIX defect.
+    point_mass = set(res[((res - 0.5).abs() > 0.05)].index)
+    low_card = {c for c in num_cols if Xs[c].nunique() <= 10}
+    cont_cols = [c for c in num_cols if c not in point_mass and c not in low_card]
+    single = pd.Series({c: float(roc_auc_score(ys, Xs[c].astype(float))) for c in cont_cols})
+    p(f"  excluded from the continuous range (point mass / binary): "
+      + ", ".join(sorted((point_mass | low_card) & set(num_cols))))
+    p(f"  single-feature AUC on the rank-relativised PRUNED set, GENUINE CONTINUOUS "
+      f"candidates only (n={len(cont_cols)}): min={single.min():.3f} ({single.idxmin()}) "
+      f"median={single.median():.3f} max={single.max():.3f} ({single.idxmax()})")
     p("  point-mass / binary candidates (all candidates, decision shown) keep their "
       "separability after ranking — no monotone relativisation can equalise them:")
     for f in res.sort_values(key=lambda c: (c - 0.5).abs(), ascending=False).head(6).index:
         p(f"    {f:28s} rank-AUC={float(res[f]):.4f}  decision={decisions[f]}")
     p(f"  linear model (logistic regression, 3-fold) on the same ranked matrix: AUC={lin_auc:.4f}")
-    p(f"  -> best single feature {single.max() - 0.5:.3f} above chance, but pairs reach "
-      f"{pairs[0][0]:.3f}, a tree model {aucG.mean():.4f}: the AS/BB difference is JOINT "
-      "(multivariate), not marginal.")
+    p(f"  -> the best GENUINELY CONTINUOUS feature is {single.max() - 0.5:.3f} above chance "
+      f"({single.idxmax()}), but pairs reach {pairs[0][0]:.3f} and a tree model "
+      f"{aucG.mean():.4f}: the AS/BB difference is JOINT (multivariate), not marginal.")
 
     banner("7. manifest work/reports/c2_feature_manifest.csv")
     rows = []

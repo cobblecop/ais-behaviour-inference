@@ -54,15 +54,18 @@ Inputs reviewed: `work/specs/C2_FIX_spec.md` (findings W1/W2/W3/W4/N1), the comm
 
 ### 2.2 Manifest (`work/reports/c2_feature_manifest.csv`) — regenerated
 
-| decision | before | after |
-|---|---:|---:|
-| DROP | 14 | **15** (`has_imo` added) |
-| RELATIVISE | 25 | **25** (`draught_mean` in, `has_imo` was not in it) |
-| KEEP | 12 | **11** (`has_imo`, `draught_mean` out) |
-| total | 51 | **51** |
+| decision | before (C2) | after (C2-FIX) | what actually moved |
+|---|---:|---:|---|
+| DROP | 14 | **15** | `has_imo` **moved in** (from RELATIVISE) |
+| RELATIVISE | 25 | **25** | `has_imo` **moved out**, `draught_mean` **moved in** (from KEEP) — one out, one in, net 0 |
+| KEEP | 12 | **11** | `draught_mean` **moved out** (to RELATIVISE); `has_imo` was **not** a KEEP row before this fix |
+| total | 51 | **51** | — |
 
-Counts are computed from the manifest file itself, not carried over. Downstream set sizes changed
-accordingly: pruned/pruned+relativised = **36** features (was 37), KEEP-only = **11** (was 12).
+`has_imo` was a RELATIVISE row before C2-FIX (the "coarsen into per-sea quantile buckets"
+instruction that a binary field cannot honour); it was never in KEEP. The only KEEP→RELATIVISE
+move was `draught_mean`. Counts are computed from the manifest file itself, not carried over.
+Downstream set sizes changed accordingly: pruned/pruned+relativised = **36** features (was 37),
+KEEP-only = **11** (was 12).
 
 ### 2.3 Report (`work/reports/C2_report.md`)
 
@@ -82,6 +85,11 @@ accordingly: pruned/pruned+relativised = **36** features (was 37), KEEP-only = *
   only +0.027 above chance, linear model **0.5325**), while *point-mass/binary* rows stay separable
   and are handled by buckets or DROP; then the joint-structure evidence (best pair 0.9910,
   5 features 0.9834, 36 features 1.0000).
+  *C2-FIX2 correction:* the accompanying "continuous only" range originally quoted
+  `min 0.161`, but 0.161 was `frac_in_mpa` — a point mass that this very release moves out of the
+  continuous class. The range is now computed over genuine continuous candidates only
+  (**min 0.456 `dshore_min`**, median **0.500**, max **0.527** `cur_along_cog`, n = 32); see
+  `C2_FIX2_report.md`.
 * §4(c): 0.8007 ± 0.0030 over the 11 KEEP features.
 * §6: DROP/RELATIVISE/KEEP lists and counts match the manifest exactly (15/25/11 = 51), with the
   two moved entries called out.
@@ -112,7 +120,8 @@ Probe section (verbatim highlights):
     0.9910  frac_in_mpa + depth_mean
     ...
   single-feature AUC on the rank-relativised PRUNED set, continuous candidates only:
-    min=0.161 max=0.527 median=0.498
+    min=0.161 max=0.527 median=0.498      # C2-FIX2: this line was wrong - 0.161 was
+                                          # `frac_in_mpa`, a point mass, not continuous
   point-mass / binary candidates (all candidates, decision shown):
     draught_std   rank-AUC=0.0127  decision=DROP
     mpa_zone_id   rank-AUC=0.1561  decision=DROP
@@ -187,6 +196,15 @@ match). **Waivers:** none needed.
 - `work/reports/C2_report.md` — §1/§2/§3/§4/§6/§8/§9 reconciled to the saved output.
 - `work/reports/C2_FIX_report.md` — this report.
 - `work/INDEX.md` — C2-FIX spec/report rows added.
+
+### 6.1 Regeneration provenance (required disclosure)
+
+`work/reports/c2_feature_manifest.csv` and `work/reports/c2_adversarial_output.txt` were
+**regenerated in C2-FIX** (this commit) and **again in C2-FIX2** (the next commit, which changed
+only the "continuous candidates only" range and the `ALREADY_RELATIVE` set — the manifest decisions
+and all AUC figures are unchanged in C2-FIX2, so the manifest MD5 is identical there). The
+`c2_candidate_matrix.parquet` cache was rebuilt in both runs and is bit-identical
+(`884f5467e8cf6bb33529f714812cf0a0`), confirming the feature build itself did not change.
 
 ## 7. What is left
 

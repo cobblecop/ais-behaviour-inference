@@ -126,12 +126,16 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | C2-FIX task spec | `work/specs/C2_FIX_spec.md` | copy of record (manifest/report reconciliation) |
 | C2-FIX review spec | `work/specs/C2_FIX_REVIEW_spec.md` | copy of record |
 | **C2-FIX report** | `work/reports/C2_FIX_report.md` | **authoritative** — what was reconciled, regenerated numbers, determinism |
+| C2-FIX2 task spec | `work/specs/C2_FIX2_spec.md` | copy of record (continuous-vs-point-mass labelling + provenance) |
+| C2-FIX2 review spec | `work/specs/C2_FIX2_REVIEW_spec.md` | copy of record |
+| **C2-FIX2 report** | `work/reports/C2_FIX2_report.md` | **authoritative** — genuine-continuous range (min 0.456 `dshore_min`, median 0.500, max 0.527 `cur_along_cog`, n=32), provenance table, regeneration disclosure |
 
 
-**C2 headline (post-C2-FIX values):** full candidate set AUC **1.0000**; geography-blind/pruned
+**C2 headline (post-C2-FIX2 values):** full candidate set AUC **1.0000**; geography-blind/pruned
 **0.9999** (reconciles B3's 0.9996 ± 0.0001, feature-set effect); pruned+relativised **residual AUC
 1.0000** (per-sea z and per-sea rank both fail); KEEP-only **0.8007 ± 0.0030**; BB-internal sanity
-**0.5039 ± 0.0068**; best 2-feature tree **0.9910**, linear model **0.5325**. The AS↔BB gap is
+**0.5039 ± 0.0068**; best 2-feature tree **0.9910**, linear model **0.5325**; genuinely continuous
+single features span **0.456–0.527** (n=32, median 0.500). The AS↔BB gap is
 **multivariate** and cannot be closed by feature pruning — see `C2_report.md` §4. Manifest decisions
 after C2-FIX: **DROP 15 / RELATIVISE 25 / KEEP 11** (`has_imo` DROP, `draught_mean` RELATIVISE).
 
