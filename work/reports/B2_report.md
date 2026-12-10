@@ -14,7 +14,9 @@ Status: **succeeded**.
 > **Every label-based table below is DIAGNOSTIC ONLY.**
 
 Script: `work/scripts/b2_label_type_puzzle.py` → raw output `work/reports/b2_label_type_puzzle_output.txt`.
-All E1 as-of rules enforced (see §7).
+E1 status: `port_calls` and `registry_history` joins use the full E1 as-of rule (see §8). The
+`licences` join here is a **mid-track diagnostic approximation** (track-midpoint in-window
+check), **not** the full per-ping E1 rule — see §8 and the B3 requirement.
 
 ---
 
@@ -22,7 +24,7 @@ All E1 as-of rules enforced (see §7).
 
 | question | answer |
 |---|---|
-| Does physical size/draught/LOA track the **label** or the **registry type**? | **The registry type.** Within each label the size metrics split cleanly by `vessel_type` (Cohen's d up to **+2.69** on LOA), while the label itself does not separate them. |
+| Does physical size/draught/LOA track the **label** or the **registry type**? | **Primarily the registry type.** Within a given label, size/speed separate `vessel_type` strongly (\|Cohen d\| up to **2.69** on LOA, **1.47** on sog) while the shape/behaviour metrics do not (\|d\| < 0.15). Label and type are still **moderately associated** (MI 0.566 nats) — not independent — but the association is far from bijective. |
 | Is the research↔fishing split inside `trawling`/`research_survey` licence-driven? | **Yes for the registry-type axis, no for the label axis.** Licence presence tracks `vessel_type` almost perfectly (fishing-registered 97.8–98.6 % licensed vs research-registered 0.3–2.2 %); it does **not** separate `trawling` from `research_survey` (both ≈98 % licensed when fishing-registered). |
 | Is the cargo↔tanker split inside transit labels hull-size driven? | **Yes.** Draught/LOA/tonnage separate tanker- from cargo-registered ships by d ≈ +0.5–0.58, plus a large speed gap (d ≈ +1.35–1.47). |
 | How much do label and registry type actually share? | Label~vessel_type **mutual information = 0.566 nats** over the four contested classes — a lot of information, but far from a bijection. |
@@ -64,11 +66,14 @@ Key cells (means):
 | research_survey | fishing | 710 | 4.46 | 30.6 | 158 | 3.45 | 0.996 |
 | research_survey | research | 323 | 5.27 | 65.1 | 915 | 4.58 | 1.000 |
 
-The size columns track `vessel_type`, **not** the label: a tanker-registered `cargo_transit` ship
+The size columns track `vessel_type` much more strongly than the label: a tanker-registered `cargo_transit` ship
 looks like a tanker-registered `tanker_transit` ship (11.0 m draught, 240 m LOA), and a
 cargo-registered one looks like a cargo ship regardless of whether its label is cargo or tanker.
 
 ## 3. Separation ratios (Cohen's d) — which field does the evidence track? (DIAGNOSTIC ONLY)
+
+*Note: `sep_ratio` reports **|Cohen d|** (an absolute magnitude), so a "+" sign below denotes
+magnitude, not the direction of the effect.*
 
 | metric | cargo_transit (tanker vs cargo) | tanker_transit (cargo vs tanker) | trawling (research vs fishing) | research_survey (fishing vs research) |
 |---|---:|---:|---:|---:|
@@ -143,21 +148,22 @@ Transit labels are unimodal on LOA (skew ≈ −0.15) but still bimodal on draug
 ## 6. Misdeclaration candidates (DIAGNOSTIC ONLY)
 
 `|ping_LOA − registry_length|` is **0.25–0.29 m across ALL (label, type) cells** — i.e. the ping
-dimensions are byte-copies of the registry length. **Consequence: there is no independent
+dimensions are **near-copies (<=0.30 m)** of the registry length. **Consequence: there is no independent
 size signal to detect misdeclaration; the agreement is circular.** Misdeclaration can therefore
 *not* be inferred from LOA agreement — any such feature would be tautological.
 
 ## 7. Conclusion & recommended downstream treatment
 
 1. **The label is the prediction target and must not be rewritten from registry data.** The two
-   fields measure different things: the label is a *role/behaviour* class, the registry type is
-   a *size/speed* descriptor. Label~type MI = 0.566 nats; the confusions are near-symmetric,
+   fields mostly measure different things: the label is a *role/behaviour* class, the registry
+   type is a *size/speed* descriptor. They are **moderately associated (MI 0.566 nats)** rather
+   than independent, but the association is not bijective and the confusions are near-symmetric,
    so registry type cannot reconstruct the label.
 2. **Registry `vessel_type` is a valid but weak/partial feature** for size-class and speed
    priors (d up to ~2.7 on LOA, ~1.5 on speed). It is "corrupted by design" as the plan states.
    Keep it as a **categorical** feature plus derived size/speed interactions; do **not** treat
    it as ground truth.
-3. **`dim_bow`/`dim_stern` and registry `length_m` are the same number** (~0.25 m apart). Do not
+3. **`dim_bow`/`dim_stern` and registry `length_m` are near-copies (<=0.30 m apart).** Do not
    compute a "declared vs observed size mismatch" feature — it is tautological. Keep one size
    column, not three.
 4. **`licences.csv` is effectively a manufacturing source of `vessel_type=fishing`**, not a
@@ -168,7 +174,11 @@ size signal to detect misdeclaration; the agreement is circular.** Misdeclaratio
    of these diagnostic tables. Model them as features only, under E2 nested cross-fitting, and
    let the model learn the (weak) association. The label distribution of the 18 classes must
    come from training only.
-6. **The hardest pairs** are `trawling` vs `research_survey` (identical licence rate; shape
+6. **B3 requirement (E1):** B2's licence result is a **mid-track diagnostic approximation**
+   only. B3 must re-derive licence features with the **full per-ping E1 rule** —
+   `valid_from <= ping_date <= valid_to` **plus sector AND gear matching at each ping** — before
+   any licence/gear feature is used in modelling.
+7. **The hardest pairs** are `trawling` vs `research_survey` (identical licence rate; shape
    metrics d < 0.1) and `cargo_transit` vs `tanker_transit` (same size/speed materials). Expect
    low per-class F1 on these; per-class thresholds (E8) and the binary-detector approach in the
    plan are the right tools.
@@ -177,7 +187,7 @@ size signal to detect misdeclaration; the agreement is circular.** Misdeclaratio
 
 | gate | touched? | how |
 |---|---|---|
-| **E1 as-of** | **YES (enforced)** | licences joined with `valid_from <= mid-track date <= valid_to`; port_calls with `departure < track_start`; registry_history with strict UTC `date < date(track_start)`; sector via ship centroid |
+| **E1 as-of** | **PARTIAL / approximated** | **`port_calls`**: full E1 (`departure < track_start`). **`registry_history`**: full E1 strict UTC (`date < date(track_start)`). **`licences`**: only a **mid-track diagnostic approximation** (`valid_from <= track-midpoint date <= valid_to`) — **NOT** the per-ping `valid_from <= ping_date <= valid_to` rule and **no** sector/gear matching. **No `sectors.csv` join is performed.** **B3 MUST implement the full per-ping E1 licence rule with sector AND gear matching.** |
 | E2 nested cross-fitting | not exercised | no model |
 | E3 pair-label discipline | n/a | no encounter pairs built |
 | E4 reproducibility | **extended** | new script + output committed; run via `uv run` |

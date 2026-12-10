@@ -9,12 +9,13 @@ Label use is restricted to DIAGNOSTIC EDA ON TRAINING SHIPS (25,000 ships, AS).
 - It trains NO model.
 - Every label-based table is DIAGNOSTIC ONLY and is marked as such in the output/report.
 
-It joins, with E1 as-of discipline:
-  - vessels.csv            (static registry, safe join)
-  - licences.csv           (as-of: valid_from <= ping_date <= valid_to at the ship's track)
-  - port_calls.csv         (as-of: departure < track_start, no overlap)
-  - registry_history.csv   (STRICT UTC: date < date(track_start))
-  - sectors.csv            (region membership of the ship's centroid)
+It joins:
+  - vessels.csv            (static registry, safe unconditional join)
+  - licences.csv           (MID-TRACK DIAGNOSTIC APPROXIMATION: valid_from <= track-midpoint
+                            date <= valid_to; NOT the full per-ping E1 rule. B3 must use
+                            per-ping valid_from <= ping_date <= valid_to with sector AND gear.)
+  - port_calls.csv         (E1 as-of: departure < track_start, no overlap)
+  - registry_history.csv   (E1 STRICT UTC: date < date(track_start))
 
 Run (repo root, pinned env):
   uv run work/scripts/b2_label_type_puzzle.py
@@ -96,7 +97,6 @@ def per_ship_track_shape(con):
         a = np.sin((la2-la1)/2)**2 + np.cos(la1)*np.cos(la2)*np.sin((lo2-lo1)/2)**2
         step = 2*R_EARTH_KM*np.arcsin(np.sqrt(np.clip(a, 0, 1)))
         gross = step.sum()
-        net = np.hypot(0, 0)  # placeholder
         # net displacement from first to last
         la1n, lo1n, la2n, lo2n = map(np.radians, [lat[0], lon[0], lat[-1], lon[-1]])
         aa = np.sin((la2n-la1n)/2)**2 + np.cos(la1n)*np.cos(la2n)*np.sin((lo2n-lo1n)/2)**2
@@ -191,7 +191,11 @@ def mutual_info(a, b):
 
 
 def sep_ratio(x, y):
-    """Between-group separation: |mean difference| / pooled std (Cohen's d style)."""
+    """Between-group separation: |mean difference| / pooled std (Cohen's d style).
+
+    Returns an ABSOLUTE value (|d|), so any reported "+" sign denotes magnitude, not
+    direction of the effect.
+    """
     x = pd.Series(x).dropna(); y = pd.Series(y).dropna()
     if len(x) < 3 or len(y) < 3:
         return np.nan
@@ -319,9 +323,9 @@ def main():
     # ------------- 6. misdeclaration candidates -------------
     banner("6. MISDECLARATION CANDIDATES  (DIAGNOSTIC ONLY)")
     # LOA mismatch: ping-derived LOA vs registry length
-    contested["loa_mismatch_km"] = (contested["loa_ping_m"] - contested["length_m"]).abs()
+    contested["loa_mismatch_m"] = (contested["loa_ping_m"] - contested["length_m"]).abs()
     p("LOA mismatch |ping_LOA - registry_length| by (label, type):")
-    g = contested.groupby(["label", "vessel_type"])["loa_mismatch_km"].agg(["size", "mean"]).reset_index()
+    g = contested.groupby(["label", "vessel_type"])["loa_mismatch_m"].agg(["size", "mean"]).reset_index()
     p(g.sort_values("mean", ascending=False).head(12).to_string(index=False))
 
     # ------------- 7. summary metrics for report -------------
@@ -335,8 +339,6 @@ def main():
         _d = {k: int(_vc[k]) for k in sorted(_vc.index, key=lambda k: (-_vc[k], k))}
         p(f"  {lc:18s} n={len(s):4d}  types={_d}")
 
-    # save the diagnostic frame (label-free columns only, for reproducibility checks)
-    cols_no_label = [c for c in contested.columns if c != "label"]
     p("\nNOTE: every label-derived value above is DIAGNOSTIC ONLY and is never used as a "
       "feature, prior, threshold or pseudo-label.")
 
