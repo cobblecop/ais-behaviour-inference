@@ -11,48 +11,54 @@ labels: NOT read. No label-derived feature, prior or threshold (E10 / label-free
   [train] per-ping aggregates ...
   [train] deduplicated point table ...
   [train] spatial + gap-context features ...
+    sector ids: 3628201/4493108 pings on-grid (80.8%)
   [train] side tables (E1) ...
     E1 port_calls: kept 31194/37555 ship-call links (departure < track_start)
     E1 registry_history: kept 9059/9143 changes (strict UTC date < track_start)
     E2 owner guard: masked 15605 of 25000 ships (62.4%) — owner features NaN + owner_feat_available=0
+    licences: 52959 rows, 1664 normalised to no on-grid sector, 51295 usable; pings OUT_OF_GRID = 864907 (19.2%)
   [unlabelled] per-ping aggregates ...
   [unlabelled] deduplicated point table ...
   [unlabelled] spatial + gap-context features ...
+    sector ids: 2628608/3140379 pings on-grid (83.7%)
   [unlabelled] side tables (E1) ...
     E1 port_calls: kept 33341/37304 ship-call links (departure < track_start)
     E1 registry_history: kept 8966/8987 changes (strict UTC date < track_start)
     E2 owner guard: masked 0 of 25000 ships (0.0%) — owner features NaN + owner_feat_available=0
+    licences: 52959 rows, 1664 normalised to no on-grid sector, 51295 usable; pings OUT_OF_GRID = 511771 (16.3%)
   [test] per-ping aggregates ...
   [test] deduplicated point table ...
   [test] spatial + gap-context features ...
+    sector ids: 1573690/1879627 pings on-grid (83.7%)
   [test] side tables (E1) ...
     E1 port_calls: kept 20130/22602 ship-call links (departure < track_start)
     E1 registry_history: kept 5530/5554 changes (strict UTC date < track_start)
     E2 owner guard: masked 0 of 15000 ships (0.0%) — owner features NaN + owner_feat_available=0
-  assembled 65000 ships x 131 columns
+    licences: 52959 rows, 1664 normalised to no on-grid sector, 51295 usable; pings OUT_OF_GRID = 305937 (16.3%)
+  assembled 65000 ships x 133 columns
 
 ==============================================================================
 2. C2 manifest gate + label-free decisions for new features
 ==============================================================================
   C2 manifest loaded: 58 decisions (DROP 16, RELATIVISE 31, KEEP 11)
-  decisions: KEEP=52 RELATIVISE=54 DROP=7
+  decisions: KEEP=53 RELATIVISE=55 DROP=7
 
 ==============================================================================
 3. outputs
 ==============================================================================
-  work/features/fe1_base.parquet: 65000 x 55 (8.4 MB) — production, model-ready
-  work/features/fe1_raw_components.parquet: 65000 x 117 (28.3 MB) — components + diagnostics, NOT model inputs
-  work/features/fe1_feature_manifest.csv: 113 feature rows
+  work/features/fe1_base.parquet: 65000 x 56 (8.2 MB) — production, model-ready
+  work/features/fe1_raw_components.parquet: 65000 x 119 (28.6 MB) — components + diagnostics, NOT model inputs
+  work/features/fe1_feature_manifest.csv: 115 feature rows
 
 group  decision  
-1      KEEP          18
-       RELATIVISE    19
+1      KEEP          17
+       RELATIVISE    20
 2      DROP           1
        KEEP           4
        RELATIVISE    11
 3      KEEP           8
        RELATIVISE     6
-4      KEEP          10
+4      KEEP          12
        RELATIVISE     6
 5      DROP           3
        KEEP           9
@@ -69,18 +75,31 @@ group  decision
   [PASS] split sizes {'test': 15000, 'train': 25000, 'unlabelled': 25000}
   [PASS] no DROP column in the production matrix (found: [])
   [PASS] no raw RELATIVISE column in the production matrix (found: [])
-  [PASS] all 54 RELATIVISE columns available as raw components
+  [PASS] all 55 RELATIVISE columns available as raw components
   [PASS] owner guard (raw components): all 4 owner columns are NaN for the 15605 guarded ships
   [PASS] owner guard (raw components): owner values intact for unguarded ships
   [PASS] owner guard: owner_feat_available == 0 for every guarded ship
   [PASS] owner guard: owner_feat_available == 1 for every unguarded ship
   [PASS] no +/-inf in the production matrix (0 found)
-  [INFO] production columns containing NaN (6 of 53): rssi_shore_corr, day_slow_share, night_slow_share, days_since_prior_port_call, last_port_same_sea, owner_shell_flag
+  [INFO] production columns containing NaN (14 of 54): rssi_shore_corr, day_slow_share, night_slow_share, days_since_prior_port_call, last_port_same_sea, licence_cover_share, licence_expired_share, licence_has_any, licence_n_gears, licence_n_rows, licence_n_sectors, licence_other_sector_share, licence_out_of_grid_share, owner_shell_flag
+  [PASS] licensed ships = 27626 (expected ~27.6k)
+  [PASS] licence_cover_share non-constant for licensed ships (n_unique=2882, sd=0.402)
+  [PASS] licence_cover_share is not all zero for licensed ships (82.1% have positive coverage)
+  [PASS] licence_expired_share not degenerate (7.5% of licensed ships have expired-sector pings)
+  [PASS] licence_other_sector_share not degenerate (24.3% have other-sector pings; was 100% under the old integer/string mismatch)
+  [INFO] licence counts per split (licensed / covered>0 / expired>0 / other-sector>0 / out-of-grid>0):
+    test       ships=15000 licensed= 6710 covered= 5587 expired=  337 other= 1647 oog= 4672 mean_cover=0.347
+    train      ships=25000 licensed= 9746 covered= 7810 expired= 1097 other= 2450 oog= 9293 mean_cover=0.286
+    unlabelled ships=25000 licensed=11170 covered= 9292 expired=  645 other= 2651 oog= 7878 mean_cover=0.347
+  [PASS] canonical sector grid has 112 unique ids (got 112)
+  [PASS] normalise_sector_id is idempotent on canonical ids
+  [PASS] every licence sector_id parses to a canonical id (0 unparsed)
+  [PASS] licence rows outside the 56x2 sector grid = 1664 (reported, not silently matched)
   [PASS] AST scan: no train_labels.csv read/open call in this script
 
 ==============================================================================
 5. determinism
 ==============================================================================
-  7fa3b41bdb29d1f49edd2c218772db43  work/features/fe1_base.parquet
-  2be2d7ca11a31316a1b94b9ca01b1917  work/features/fe1_raw_components.parquet
-  c3ed842494254aeec28845030fca8547  work/features/fe1_feature_manifest.csv
+  57d6a3f8dbb3918ab4b8c75ed3ca7e6b  work/features/fe1_base.parquet
+  dfdba294a097fc8fd2538d4a4398d85c  work/features/fe1_raw_components.parquet
+  fee1bb010beac67e4bba41fd04266386  work/features/fe1_feature_manifest.csv

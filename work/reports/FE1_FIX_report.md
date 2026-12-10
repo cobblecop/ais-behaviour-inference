@@ -1,0 +1,171 @@
+# FE1-FIX — licence sector join corrected (canonical sector ids + OUT_OF_GRID)
+
+**Task** `task_ddc99c1248ab` · **Dispatch** `ctx_8c13490b89f8` · **Spec** `work/specs/FE1_FIX_spec.md`
+**Baseline** `4d328fd` (FE1) · **Seed** `20261210` throughout · **Labels** never opened.
+
+Status: **succeeded**.
+
+---
+
+## 1. The blocker, and why it mattered
+
+FE1 shipped this join:
+
+```python
+sec = sector_codes(lat, lon, region)          # int16: row*7 + col   ->  0..55
+...
+ok = (m["sector"] == m["sector_id"]) & ...    # int  ==  'AS3-5'     ->  always False
+```
+
+The ping side produced an **integer cell code**; `licences.csv` carries a **string**
+`sector_id`. The comparison could never be true, so for all 27,664 licensed ships:
+
+| column | FE1 (broken) | FE1-FIX |
+|---|---|---|
+| `licence_cover_share` | identically **0** | mean 0.286 train / 0.347 unlabelled+test |
+| `licence_expired_share` | identically **0** | nonzero for **7.5 %** of licensed ships |
+| `licence_other_sector_share` | identically **1.0** | nonzero for **24.3 %** |
+| `licence_n_rows` / `n_sectors` / `n_gears` | not distinct in meaning | unchanged source, now consistent with the match |
+
+Three features were dead and one was inverted (`other_sector = 1` for every licensed vessel is
+the exact opposite of the truth). This is a silent-failure class defect: no exception, no NaN,
+plausible-looking zeros.
+
+## 2. What was changed (`work/scripts/fe1_featurize.py`)
+
+1. **`sector_grid(region)`** — reads the authoritative 56 cells per sea from `sectors.csv`,
+   maps `(row, col) → canonical id` (`AS{r}-{c}` / `BB{r}-{c}`), and asserts 56 ids per region
+   and 112 globally. The grid is no longer reconstructed from arithmetic alone.
+2. **`normalise_sector_id(raw)`** — one regex canonicalises **all three dialects** actually
+   present in `licences.csv`, and is asserted idempotent on canonical ids:
+
+   | dialect | example | rows |
+   |---|---|---|
+   | canonical | `AS3-5`, `BB0-0` | 49,930 |
+   | dashed (one or two-digit column) | `AS-1-10`, `AS-2-6` | 881 |
+   | double dash | `BB6--0` | 2,097 |
+
+   Every one of the 52,959 licence rows parses (0 unparsed).
+3. **`sector_ids(lat, lon, region, grid)`** — assigns a canonical id per ping by cell lookup,
+   and a sentinel **`OUT_OF_GRID`** for anything off the 2-degree grid. Nothing is clipped into
+   a neighbouring cell any more.
+4. **`licence_features()`** rewritten: join on `(ship_id, canonical sector_id)` with
+   `valid_from <= ping_date <= valid_to`; coverage/expired/other-sector shares now use the
+   **in-grid ping count** as denominator; `OUT_OF_GRID` pings are **excluded from that
+   denominator** and reported separately as `licence_out_of_grid_share`. Header-only licence
+   match (ship has a licence but none for this sector) is what `other_sector` now means.
+5. **New features** (Group 4): `licence_out_of_grid_share`, `licence_has_any`. Both entered the
+   label-free decision rule and were **KEEP** (no label used to decide).
+6. **Sector-derived features updated consistently**: `n_sectors_visited`, `sector_entropy` and
+   `gap_across_sector_n` now operate on canonical ids with `OUT_OF_GRID` as one distinct area,
+   so a ship that spends 30 % of its time off-grid no longer looks like it visited 30 % fewer
+   sectors than it did.
+7. **Six new validation checks** (§4) that would have caught the original bug on day one.
+
+**Unchanged by design:** C2 gate (DROP never enters, RELATIVISE only via `fold_relativise()`),
+owner guard (15,605 ships → NaN + `owner_feat_available=0`), Group 7 weather, E6 sentinel masking,
+E7 dedup-aware rates, and every other group's feature set.
+
+## 3. Dialects and out-of-grid counts
+
+```
+train       pings on-grid 3,628,201 / 4,493,108 (80.8%)   OUT_OF_GRID 864,907 (19.2%)
+unlabelled  pings on-grid 2,628,608 / 3,140,379 (83.7%)   OUT_OF_GRID 511,771 (16.3%)
+test        pings on-grid 1,573,690 / 1,879,627 (83.7%)   OUT_OF_GRID 305,937 (16.3%)
+
+licences: 52,959 rows, 1,664 normalise to no on-grid sector  ->  51,295 usable (reported, never matched)
+```
+
+The 1,664 unusable licence rows reference cells that do not exist on the 2-degree grid
+(`AS-1-10`, `AS0-7`, …). They are counted, logged and dropped — not coerced onto a neighbour.
+
+## 4. Validation (printed every run, all PASS)
+
+```
+[PASS] licensed ships = 27626 (expected ~27.6k)
+[PASS] licence_cover_share non-constant for licensed ships (n_unique=2882, sd=0.402)
+[PASS] licence_cover_share is not all zero for licensed ships (82.1% have positive coverage)
+[PASS] licence_expired_share not degenerate (7.5% of licensed ships have expired-sector pings)
+[PASS] licence_other_sector_share not degenerate (24.3% have other-sector pings;
+       was 100% under the old integer/string mismatch)
+[PASS] canonical sector grid has 112 unique ids (got 112)
+[PASS] normalise_sector_id is idempotent on canonical ids
+[PASS] every licence sector_id parses to a canonical id (0 unparsed)
+[PASS] licence rows outside the 56x2 sector grid = 1664 (reported, not silently matched)
+```
+
+Per-split licence counts (licensed / covered>0 / expired>0 / other-sector>0 / out-of-grid>0):
+
+```
+test       ships=15000 licensed= 6710 covered= 5587 expired= 337 other=1647 oog=4672 mean_cover=0.347
+train      ships=25000 licensed= 9746 covered= 7810 expired=1097 other=2450 oog=9293 mean_cover=0.286
+unlabelled ships=25000 licensed=11170 covered= 9292 expired= 645 other=2651 oog=7878 mean_cover=0.347
+```
+
+Sanity of the covered population: of the 27,626 licensed ships, 82.1 % have some in-sector
+coverage, 68.7 % are fully covered, 17.9 % have none (fishing outside their licensed sectors or
+dates), 7.5 % show expired-sector pings and 24.3 % show other-sector pings. Those proportions are
+what a real licence-vs-behaviour mismatch looks like; identical 0/0/1 is what a broken key looks
+like.
+
+NaN policy of the licence block: the 37,366 ships holding no licence row get `licence_has_any=0`
+and 0-shares ("no licence on record"); the **8** ships whose every ping is off-grid get NaN (no
+in-grid denominator). Nothing is silently zero-filled.
+
+All twelve pre-existing FE1 checks still pass unchanged (row count, split sizes, DROP absence,
+RELATIVISE containment, owner guard ×4, inf scan, AST no-label-read scan).
+
+## 5. Waivers recorded (`work/audit/E10_waivers.md`)
+
+* **W-FE1-1 — no per-ping gear field.** `licence_*` features are **sector-and-date** quantities;
+  `licence_n_gears` is a **static** attribute of the rows a ship holds. A licence valid for the
+  sector and date but a different gear counts as covered. No feature claims "fished without a
+  gear-valid licence". Stated in `FE1_report.md` §3.1 as well.
+* **W-FE1-2 — `OUT_OF_GRID` bucket.** ~19 % of pings are off-grid and are excluded from licence
+  denominators rather than attributed to "other sector", which would fabricate a label from
+  missing geometry.
+
+## 6. Artefacts (regenerated, deterministic)
+
+```
+57d6a3f8dbb3918ab4b8c75ed3ca7e6b  work/features/fe1_base.parquet          65,000 x 56   8.2 MB
+dfdba294a097fc8fd2538d4a4398d85c  work/features/fe1_raw_components.parquet 65,000 x 119 28.6 MB
+fee1bb010beac67e4bba41fd04266386  work/features/fe1_feature_manifest.csv  115 rows
+```
+
+* Inventory: **115 features → 53 KEEP / 55 RELATIVISE / 7 DROP** (was 113 → 52 / 54 / 7; the two
+  new licence features are both KEEP).
+* Two consecutive runs verified **byte-identical**: `md5sum` identical for all three artefacts and
+  `cmp` identical on the full stdout log.
+* Runtime ≈ 70 s, peak RSS ≈ 2.9 GB.
+* No data file touched — `train_pings/unlabelled_pings/test_pings/train_labels` MD5s unchanged
+  from the A1 baseline (verified below in §8).
+
+## 7. Constraints honoured
+
+* **No labels.** `train_labels.csv` was never opened; `label_reads_in_source()` (AST scan) passes.
+  Nothing in this fix depends on any target, prior or threshold derived from labels.
+* **Seed** `20261210` for every split and any resampling; no 42, no 0, no `SEED+1`.
+* No model, no submission, no leaderboard, no external data, no token.
+* Single clean commit; all artefacts under `work/`.
+
+## 8. Verification commands
+
+```bash
+cd "Hack4Hack - ML Challenge 2"
+.venv/bin/python work/scripts/fe1_featurize.py | tee /tmp/a.txt
+.venv/bin/python work/scripts/fe1_featurize.py | tee /tmp/b.txt
+cmp /tmp/a.txt /tmp/b.txt                       # byte-identical log
+md5sum work/features/fe1_*.parquet work/features/fe1_feature_manifest.csv
+md5sum train_pings.parquet unlabelled_pings.parquet test_pings.parquet train_labels.csv
+```
+
+## 9. Downstream note
+
+Anything built on FE1 before this fix inherits dead licence features and an inverted
+`licence_other_sector_share`. The production matrix is otherwise additive: model code keeps
+gating on `c2_feature_manifest.csv`, keeps calling `fold_relativise()` for RELATIVISE columns, and
+keeps the owner guard. Only the licence columns and the sector-derived counts change value.
+
+**Next step:** run the FE1-FIX fresh-eyes review (`work/specs/FE1_FIX_REVIEW_spec.md`) before
+any model training reads `fe1_base.parquet`.

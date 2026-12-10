@@ -223,3 +223,42 @@ for the macro-F1 / per-class / clean-subset / noise diagnostics.
   submission is produced.
 
 **Status:** waived, acknowledged, scoped to C3 only.
+
+---
+
+## W-FE1-1 — FE1 licence features are sector/date-only; no per-ping gear field exists
+
+**What:** `work/scripts/fe1_featurize.py` matches `licences.csv` to pings on
+`(ship_id, canonical sector_id, ping date)` with `valid_from <= date <= valid_to`. It does **not**
+evaluate gear at ping level, because the AIS ping stream carries **no active-gear field** — only
+`sector_id` and `gear` exist in the licence table.
+
+**Consequence, stated so it cannot be mistaken for full E1 compliance:**
+- `licence_cover_share`, `licence_expired_share`, `licence_other_sector_share` are
+  **sector-and-date** quantities. A licence that is valid for the sector and date but for a
+  *different gear* counts as covered.
+- `licence_n_gears` is a **static attribute of the licence rows** a ship holds, not a per-ping
+  gear observation.
+- No feature claims "fished without a valid gear licence".
+
+**Why no waiver was needed for anything else:** E1's as-of requirements are fully met for the
+joins the data can answer — `port_calls` (`departure < track_start`), `registry_history`
+(strict UTC `date < date(track_start)`), `destination` (per ping, never backfilled).
+
+**Status:** recorded waiver, acknowledged. Any downstream model that reports a
+"gear-unlicensed fishing" signal must state that it is a sector/date proxy.
+
+---
+
+## W-FE1-2 — `OUT_OF_GRID` sector bucket
+
+**What:** ~19 % of train pings (16.3 % unlabelled/test) fall outside the 2-degree sector grid in
+`sectors.csv` (routes and offshore transit). Those pings carry the sentinel sector id
+`OUT_OF_GRID` and are **excluded** from the licence denominators (they are counted separately in
+`licence_out_of_grid_share`), never attributed to "other sector".
+
+**Why:** attributing an ungridded ping to "fished without a licence for this sector" would
+fabricate a label from an absence of geometry. They remain included in
+`n_sectors_visited` / `sector_entropy` / `gap_across_sector_n` as a distinct area, consistently.
+
+**Status:** recorded; no deviation from E1 (nothing post-hoc is used).

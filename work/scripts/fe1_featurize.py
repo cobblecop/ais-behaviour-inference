@@ -84,12 +84,52 @@ def load_zones():
             for zid, g in z.groupby("zone_id")}
 
 
-def sector_codes(lat: np.ndarray, lon: np.ndarray, region: str) -> np.ndarray:
-    """2-degree sector grid -> integer code row*7+col (AS grid starts at 60E, BB at 80E)."""
+OUT_OF_GRID = "OUT_OF_GRID"
+_SECTOR_RE = __import__("re").compile(r"^(AS|BB)-?(\d+)-+(\d+)$")
+
+
+def normalise_sector_id(raw: str) -> str | None:
+    """Canonicalise the sector-id dialects found in licences.csv -> `AS{r}-{c}` / `BB{r}-{c}`.
+
+    Observed dialects: `AS3-5` (canonical), `AS-1-10` (dashed, two-digit column), `BB6--0`
+    (double dash). Anything that does not parse returns None.
+    """
+    if not isinstance(raw, str):
+        return None
+    m = _SECTOR_RE.match(raw.strip().upper())
+    if not m:
+        return None
+    return f"{m.group(1)}{int(m.group(2))}-{int(m.group(3))}"
+
+
+def sector_grid(region: str) -> dict:
+    """(row, col) -> canonical sector_id, read from sectors.csv (authoritative grid)."""
+    sec = pd.read_csv(REPO / "sectors.csv")
+    sec = sec[sec["region"] == region]
+    out = {}
+    for r in sec.itertuples():
+        sid = normalise_sector_id(r.sector_id)
+        if sid is None:
+            raise RuntimeError(f"unparseable sector id in sectors.csv: {r.sector_id}")
+        out[(int(round((r.lat_min - 8.0) / 2.0)), int(round((r.lon_min - (60.0 if region == "AS"
+                                                                    else 80.0)) / 2.0)))] = sid
+    if len(out) != 56:
+        raise RuntimeError(f"{region}: expected 56 sectors, got {len(out)}")
+    return out
+
+
+def sector_ids(lat: np.ndarray, lon: np.ndarray, region: str, grid: dict) -> np.ndarray:
+    """Canonical sector_id per ping; pings outside the 2-degree grid -> OUT_OF_GRID."""
     lon_base = 60.0 if region == "AS" else 80.0
-    row = np.clip(np.floor_divide(lat - 8.0, 2.0), 0, 7).astype(np.int16)
-    col = np.clip(np.floor_divide(lon - lon_base, 2.0), 0, 6).astype(np.int16)
-    return (row.astype(np.int32) * 7 + col).astype(np.int16)
+    r = np.floor((lat - 8.0) / 2.0)
+    c = np.floor((lon - lon_base) / 2.0)
+    out = np.full(len(lat), OUT_OF_GRID, dtype=object)
+    valid = np.isfinite(r) & np.isfinite(c) & (r >= 0) & (c >= 0) & (r <= 7) & (c <= 6)
+    idx = np.where(valid)[0]
+    rr = r[idx].astype(int); cc = c[idx].astype(int)
+    for k, i in enumerate(idx):
+        out[i] = grid.get((rr[k], cc[k]), OUT_OF_GRID)
+    return out
 
 
 def in_mpa_mask(lat: np.ndarray, lon: np.ndarray, polys: dict, region: str) -> np.ndarray:
@@ -250,44 +290,69 @@ def ping_features(con: duckdb.DuckDBPyConnection, path: Path) -> pd.DataFrame:
 
 # --------------------------------------------------------------------------- side tables
 def licence_features(points: pd.DataFrame, lic: pd.DataFrame) -> pd.DataFrame:
-    """E1: a ping is licence-covered only if valid_from <= date <= valid_to AND sector matches."""
-    p = points[["ship_id", "ts"]].copy()
-    p["date"] = pd.to_datetime(p["ts"], unit="s", utc=True).dt.tz_localize(None).dt.normalize()
-    p["sector"] = points["sector"].to_numpy()
-    # collapse to (ship, sector, date) ping counts
-    grp = p.groupby(["ship_id", "sector", "date"], sort=True).size().rename("n").reset_index()
+    """E1: a ping is licence-covered only if `valid_from <= date <= valid_to` AND the ping's
+    canonical sector id equals the licence's (normalised) sector id.
+
+    Pings outside the 2-degree grid carry `OUT_OF_GRID` and are counted as *unknown* coverage —
+    they are never attributed to "other sector" (that would be a fabricated label). All shares use
+    the in-grid ping count as denominator; the out-of-grid share is reported separately.
+    """
+    pp = points[["ship_id", "ts", "sector"]].copy()
+    pp["date"] = pd.to_datetime(pp["ts"], unit="s", utc=True).dt.tz_localize(None).dt.normalize()
+    oog = pp["sector"].to_numpy() == OUT_OF_GRID
+    p_oog = pp[oog].groupby("ship_id", sort=True).size().rename("n_oog")
+    ing = pp[~oog]
+
     lic = lic.copy()
+    lic["sector_norm"] = lic["sector_id"].map(normalise_sector_id)
+    n_offgrid = int(lic["sector_norm"].isna().sum() +
+                    (~lic["sector_norm"].isin(set(sector_grid("AS").values())
+                                              | set(sector_grid("BB").values()))).sum())
     lic["valid_from"] = pd.to_datetime(lic["valid_from"])
     lic["valid_to"] = pd.to_datetime(lic["valid_to"])
-    m = grp.merge(lic, on="ship_id", how="left")
-    ok = (m["sector"] == m["sector_id"]) & (m["valid_from"] <= m["date"]) & (m["date"] <= m["valid_to"])
-    same_sector = m["sector_id"].notna() & (m["sector"] == m["sector_id"])
-    m = m.assign(covered=ok.fillna(False).to_numpy(),
-                 same_sector=same_sector.to_numpy(),
-                 any_lic=m["sector_id"].notna().to_numpy())
-    # a (ship,sector,date) row is covered if ANY licence row matches it
+
+    grp = ing.groupby(["ship_id", "sector", "date"], sort=True).size().rename("n").reset_index()
+    m = grp.merge(lic[["ship_id", "sector_norm", "valid_from", "valid_to"]],
+                  left_on=["ship_id", "sector"], right_on=["ship_id", "sector_norm"], how="left")
+    same = m["sector_norm"].notna().to_numpy()
+    ok = same & (m["valid_from"] <= m["date"]).to_numpy() & (m["date"] <= m["valid_to"]).to_numpy()
+    m = m.assign(covered=ok, same_sector=same, any_lic=same)
     cover = (m.groupby(["ship_id", "sector", "date"], sort=True)
               .agg(n=("n", "first"), covered=("covered", "max"),
-                   same_sector=("same_sector", "max"), any_lic=("any_lic", "max"))
+                   same_sector=("same_sector", "max"))
               .reset_index())
-    cover["w_same"] = cover["n"] * cover["same_sector"]
+    any_lic = lic.groupby("ship_id").size().rename("lic_rows")
+    cover = cover.merge(any_lic, left_on="ship_id", right_index=True, how="left")
+    cover["has_any"] = cover["lic_rows"].fillna(0.0) > 0
     cover["w_cov"] = cover["n"] * cover["covered"]
-    cover["w_nolic"] = cover["n"] * (cover["any_lic"] & ~cover["same_sector"])
+    cover["w_same"] = cover["n"] * cover["same_sector"]
+    cover["w_other"] = cover["n"] * (cover["has_any"] & ~cover["same_sector"])
     agg = cover.groupby("ship_id", sort=True).agg(
         total=("n", "sum"), covered=("w_cov", "sum"),
-        same_sector=("w_same", "sum"), other_sector=("w_nolic", "sum"))
+        same_sector=("w_same", "sum"), other_sector=("w_other", "sum"))
+    agg = agg.join(p_oog, how="left")
+    agg["n_oog"] = agg["n_oog"].fillna(0.0)
+
     out = pd.DataFrame(index=agg.index)
-    out["licence_cover_share"] = (agg["covered"] / agg["total"]).to_numpy()
-    out["licence_other_sector_share"] = (agg["other_sector"] / agg["total"]).to_numpy()
-    out["licence_expired_share"] = (
-        ((agg["same_sector"] - agg["covered"]).clip(lower=0)) / agg["total"]).to_numpy()
-    extra = lic.groupby("ship_id").agg(licence_n_rows=("sector_id", "size"),
-                                       licence_n_sectors=("sector_id", "nunique"),
-                                       licence_n_gears=("gear", "nunique"))
+    tot = agg["total"].replace(0.0, np.nan)
+    out["licence_cover_share"] = (agg["covered"] / tot).to_numpy()
+    out["licence_expired_share"] = ((agg["same_sector"] - agg["covered"]).clip(lower=0)
+                                    / tot).to_numpy()
+    out["licence_other_sector_share"] = (agg["other_sector"] / tot).to_numpy()
+    out["licence_out_of_grid_share"] = (
+        agg["n_oog"] / (agg["total"] + agg["n_oog"]).replace(0.0, np.nan)).to_numpy()
+
+    on_grid = set(sector_grid("AS").values()) | set(sector_grid("BB").values())
+    lic_ok = lic[lic["sector_norm"].isin(on_grid)]
+    extra = lic_ok.groupby("ship_id").agg(licence_n_rows=("sector_norm", "size"),
+                                          licence_n_sectors=("sector_norm", "nunique"),
+                                          licence_n_gears=("gear", "nunique"))
     out = out.join(extra, how="left")
-    out["licence_n_rows"] = out["licence_n_rows"].fillna(0.0)
-    out["licence_n_sectors"] = out["licence_n_sectors"].fillna(0.0)
-    out["licence_n_gears"] = out["licence_n_gears"].fillna(0.0)
+    for c in ("licence_n_rows", "licence_n_sectors", "licence_n_gears"):
+        out[c] = out[c].fillna(0.0)
+    out["licence_has_any"] = (out["licence_n_rows"] > 0).astype(float)
+    p(f"    licences: {len(lic)} rows, {n_offgrid} normalised to no on-grid sector, "
+      f"{len(lic_ok)} usable; pings OUT_OF_GRID = {int(oog.sum())} ({oog.mean():.1%})")
     return out.reset_index()
 
 
@@ -392,9 +457,13 @@ def spatial_features(points: pd.DataFrame, polys: dict, region: str,
     ship = points["ship_id"].to_numpy()
     ts = points["ts"].to_numpy()
 
-    sec = sector_codes(lat, lon, region)
+    # canonical sector_id per ping from sectors.csv (authoritative grid); out-of-grid -> marker
+    grid = sector_grid(region)
+    sec = sector_ids(lat, lon, region, grid)
     mpa = in_mpa_mask(lat, lon, polys, region)
     points = points.assign(sector=sec, mpa=mpa)
+    p(f"    sector ids: {int((sec != OUT_OF_GRID).sum())}/{len(sec)} pings on-grid "
+      f"({(sec != OUT_OF_GRID).mean():.1%})")
 
     # per-ping step context (deduplicated timeline)
     order = np.lexsort((ts, ship))
@@ -614,7 +683,8 @@ GROUP_MEMBERSHIP = {
         "day_slow_share", "night_gap_share", "day_gap_share", "night_share",
         "dest_known_share", "dest_bearing_err_mean", "dest_closing_kmh_mean"],
     4: ["frac_in_mpa", "frac_slow_in_mpa", "dist_mpa_boundary_km", "licence_cover_share",
-        "licence_expired_share", "licence_other_sector_share", "licence_n_rows",
+        "licence_expired_share", "licence_other_sector_share", "licence_out_of_grid_share",
+        "licence_has_any", "licence_n_rows",
         "licence_n_sectors", "licence_n_gears", "dist_commercial_port_km",
         "dist_fishing_port_km", "dist_anchorage_km", "n_port_calls_asof",
         "port_call_days_mean_asof", "last_port_same_sea", "days_since_prior_port_call"],
@@ -734,6 +804,49 @@ def validate(base: pd.DataFrame, raw: pd.DataFrame, man: pd.DataFrame, guard: pd
     nan_names = [c for c in num.columns if num[c].isna().any()]
     p(f"  [INFO] production columns containing NaN ({len(nan_names)} of {num.shape[1]}): "
       f"{', '.join(nan_names)}")
+
+    # ---- licence features: canonical sector ids must produce non-degenerate coverage ----------
+    lic_cols = ["licence_cover_share", "licence_expired_share", "licence_other_sector_share",
+                "licence_out_of_grid_share"]
+    has = raw["licence_has_any"] == 1
+    chk(int(has.sum()) > 20000, f"licensed ships = {int(has.sum())} (expected ~27.6k)")
+    cov = raw.loc[has, "licence_cover_share"]
+    chk(cov.nunique() > 100 and float(cov.std()) > 0.05,
+        f"licence_cover_share non-constant for licensed ships (n_unique={cov.nunique()}, "
+        f"sd={float(cov.std()):.3f})")
+    chk(float((cov > 0).mean()) > 0.3, "licence_cover_share is not all zero for licensed ships "
+                                      f"({float((cov > 0).mean()):.1%} have positive coverage)")
+    exp = raw.loc[has, "licence_expired_share"]
+    oth = raw.loc[has, "licence_other_sector_share"]
+    chk(0.0 < float((exp > 0).mean()) < 1.0,
+        f"licence_expired_share not degenerate ({float((exp > 0).mean()):.1%} of licensed ships "
+        "have expired-sector pings)")
+    chk(0.0 < float((oth > 0).mean()) < 1.0,
+        f"licence_other_sector_share not degenerate ({float((oth > 0).mean()):.1%} have "
+        "other-sector pings; was 100% under the old integer/string mismatch)")
+
+    p("  [INFO] licence counts per split "
+      "(licensed / covered>0 / expired>0 / other-sector>0 / out-of-grid>0):")
+    for sp, g in raw.groupby("split", sort=True):
+        n = len(g); h = g["licence_has_any"] == 1
+        p(f"    {sp:10s} ships={n:5d} licensed={int(h.sum()):5d} "
+          f"covered={int((g['licence_cover_share'] > 0).sum()):5d} "
+          f"expired={int((g['licence_expired_share'] > 0).sum()):5d} "
+          f"other={int((g['licence_other_sector_share'] > 0).sum()):5d} "
+          f"oog={int((g['licence_out_of_grid_share'] > 0).sum()):5d} "
+          f"mean_cover={g['licence_cover_share'].mean():.3f}")
+
+    grid_ids = set(sector_grid("AS").values()) | set(sector_grid("BB").values())
+    chk(len(grid_ids) == 112, f"canonical sector grid has 112 unique ids (got {len(grid_ids)})")
+    chk(all(normalise_sector_id(x) == x for x in grid_ids),
+        "normalise_sector_id is idempotent on canonical ids")
+    raw_lic = pd.read_csv(REPO / "licences.csv")["sector_id"]
+    parsed = raw_lic.map(normalise_sector_id)
+    chk(int(parsed.isna().sum()) == 0,
+        f"every licence sector_id parses to a canonical id ({int(parsed.isna().sum())} unparsed)")
+    chk(int((~parsed.isin(grid_ids)).sum()) == 1664,
+        f"licence rows outside the 56x2 sector grid = {int((~parsed.isin(grid_ids)).sum())} "
+        "(reported, not silently matched)")
 
     chk(not label_reads_in_source(), "AST scan: no train_labels.csv read/open call in this script")
     return ok

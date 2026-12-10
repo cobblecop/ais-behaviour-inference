@@ -5,7 +5,7 @@ dt_p90,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.6187,0.874
 dt_p95,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.6843,0.9045,sea-dependent at ship level -> fold_relativise() only
 dup_share,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.1086,0.4813,C2 manifest decision applied verbatim
 gap_across_mpa_n,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.0064,0.5032,stable across seas at ship level (label-free KS/rank-AUC test)
-gap_across_sector_n,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.0177,0.5089,stable across seas at ship level (label-free KS/rank-AUC test)
+gap_across_sector_n,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.0179,0.509,stable across seas at ship level (label-free KS/rank-AUC test)
 gap_gt12h,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.0155,0.503,stable across seas at ship level (label-free KS/rank-AUC test)
 gap_gt1h,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.699,0.9007,C2 manifest decision applied verbatim (C2 name `gap_gt1h_share`)
 gap_gt24h,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.0011,0.5003,stable across seas at ship level (label-free KS/rank-AUC test)
@@ -25,13 +25,13 @@ n_draught,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.0047,0.5024,s
 n_firmware,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.0,0.5,stable across seas at ship level (label-free KS/rank-AUC test)
 n_msg_type,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.1064,0.4468,sea-dependent at ship level -> fold_relativise() only
 n_raw,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.2645,0.3168,C2 manifest decision applied verbatim
-n_sectors_visited,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.0865,0.4485,sea-dependent at ship level -> fold_relativise() only
-reception_density,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.4228,0.7094,sea-dependent at ship level -> fold_relativise() only
+n_sectors_visited,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.1131,0.4382,sea-dependent at ship level -> fold_relativise() only
+reception_density,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.2551,0.6568,sea-dependent at ship level -> fold_relativise() only
 recv_t_share,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.1045,0.4435,sea-dependent at ship level -> fold_relativise() only
 rssi_mean,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.0925,0.4422,sea-dependent at ship level -> fold_relativise() only
 rssi_shore_corr,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.0495,0.5186,stable across seas at ship level (label-free KS/rank-AUC test)
 rssi_std,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.1018,0.4555,sea-dependent at ship level -> fold_relativise() only
-sector_entropy,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.0845,0.4535,stable across seas at ship level (label-free KS/rank-AUC test)
+sector_entropy,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.1088,0.44,sea-dependent at ship level -> fold_relativise() only
 sentinel_heading_share,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.0505,0.491,stable across seas at ship level (label-free KS/rank-AUC test)
 sentinel_nav_share,1,RELATIVISE,"pings (DuckDB, sentinels masked, dedup-aware)",0.1131,0.4739,sea-dependent at ship level -> fold_relativise() only
 sentinel_rot_share,1,KEEP,"pings (DuckDB, sentinels masked, dedup-aware)",0.045,0.4972,stable across seas at ship level (label-free KS/rank-AUC test)
@@ -74,12 +74,14 @@ dist_mpa_boundary_km,4,RELATIVISE,protected_zones / sectors / licences / ports /
 frac_in_mpa,4,RELATIVISE,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0323,0.51,C2 manifest decision applied verbatim
 frac_slow_in_mpa,4,RELATIVISE,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.1034,0.5397,sea-dependent at ship level -> fold_relativise() only
 last_port_same_sea,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0,0.5,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_cover_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0,0.5,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_expired_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0,0.5,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_n_gears,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5279,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_n_rows,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5209,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_n_sectors,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5209,stable across seas at ship level (label-free KS/rank-AUC test)
-licence_other_sector_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0558,0.5279,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_cover_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0655,0.5323,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_expired_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0193,0.4903,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_has_any,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0572,0.5286,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_n_gears,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0572,0.5286,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_n_rows,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0572,0.5295,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_n_sectors,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0572,0.5294,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_other_sector_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0097,0.5045,stable across seas at ship level (label-free KS/rank-AUC test)
+licence_out_of_grid_share,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0579,0.4714,stable across seas at ship level (label-free KS/rank-AUC test)
 n_port_calls_asof,4,RELATIVISE,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0394,0.523,C2 manifest decision applied verbatim
 port_call_days_mean_asof,4,KEEP,protected_zones / sectors / licences / ports / port_calls (E1 as-of),0.0347,0.5168,stable across seas at ship level (label-free KS/rank-AUC test)
 days_since_reg_change,5,KEEP,vessels.csv + registry_history (E1 strict UTC) + owner aggregates (E2 guard),0.0068,0.4983,stable across seas at ship level (label-free KS/rank-AUC test)

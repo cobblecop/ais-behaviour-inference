@@ -7,6 +7,13 @@ sklearn 1.9.1). Seed **20261210** (only used for the deterministic sort/KS helpe
 trained here).
 Status: **succeeded**.
 
+> **FE1-FIX** (`task_ddc99c1248ab`): corrected BLOCKER B1 — the licence join compared an integer
+> sector code against the string `sector_id`, so coverage/expired were all 0 and other-sector was
+> 100 % for every licensed ship. Sector ids are now **canonical `AS{r}-{c}` / `BB{r}-{c}`** cells
+> read from `sectors.csv`, licence ids are **normalised across all three dash dialects**, and
+> out-of-grid pings get an explicit `OUT_OF_GRID` bucket instead of being called "other sector".
+> All artefacts regenerated; see `FE1_FIX_report.md`.
+
 > ## ✅ LABEL-FREE
 > `train_labels.csv` was **never opened**. No label statistic, no label-derived feature/prior/
 > threshold, no `sample_submission.csv` value, no leaderboard, no external data, no token, no model
@@ -30,13 +37,13 @@ Artifacts
 
 | group | features | KEEP | RELATIVISE | DROP |
 |---|---:|---:|---:|---:|
-| 1 — track hygiene / coverage / transponder telemetry | 37 | 18 | 19 | 0 |
+| 1 — track hygiene / coverage / transponder telemetry | 37 | 17 | 20 | 0 |
 | 2 — kinematics / motion | 16 | 4 | 11 | 1 |
 | 3 — stated intent vs observed | 14 | 8 | 6 | 0 |
-| 4 — spatial side tables (E1) | 16 | 10 | 6 | 0 |
+| 4 — spatial side tables (E1) | 18 | 12 | 6 | 0 |
 | 5 — registry / owner network (E1 strict UTC, E2 guard) | 18 | 9 | 6 | 3 |
 | 7 — weather / sea-relative components | 12 | 3 | 6 | 3 |
-| **total** | **113** | **52** | **54** | **7** |
+| **total** | **115** | **53** | **55** | **7** |
 
 Representative members per group (full list in the manifest):
 
@@ -52,9 +59,10 @@ Representative members per group (full list in the manifest):
   slow_without_fishing_nav, dest_known_share, dest_bearing_err_mean, dest_closing_kmh_mean,
   night/day sog·slow·gap contrasts, night_share`
 * **G4** — `frac_in_mpa, frac_slow_in_mpa, dist_mpa_boundary_km, licence_cover_share,
-  licence_expired_share, licence_other_sector_share, licence_n_rows/sectors/gears,
-  dist_commercial_port_km, dist_fishing_port_km, dist_anchorage_km, n_port_calls_asof,
-  port_call_days_mean_asof, last_port_same_sea, days_since_prior_port_call`
+  licence_expired_share, licence_other_sector_share, licence_out_of_grid_share, licence_has_any,
+  licence_n_rows/sectors/gears, dist_commercial_port_km, dist_fishing_port_km,
+  dist_anchorage_km, n_port_calls_asof, port_call_days_mean_asof, last_port_same_sea,
+  days_since_prior_port_call`
 * **G5** — `length_m, gross_tonnage, tonnage_per_m, year_built, draught_mean, vessel_type_code,
   flag_code, n_flag_changes, n_name_changes, days_since_reg_change, owner_shell_flag,
   owner_mean_reg_changes, owner_type_entropy, owner_feat_available` (+ `has_imo`, `draught_std`,
@@ -89,14 +97,53 @@ through the fold-aware transform in §4.
 |---|---|---|
 | `port_calls` | `departure < track_start` (strict), no call overlapping the track | kept **31,194/37,555 · 33,341/37,304 · 20,130/22,602** ship-call links |
 | `registry_history` | `date < date(track_start)` as **UTC calendar dates** (strict) | kept **9,059/9,143 · 8,966/8,987 · 5,530/5,554** changes |
-| `licences` | `valid_from <= ping_date <= valid_to` **and** the ping's sector equals the licence sector | per-(ship, sector, date) coverage → `licence_cover_share` / `licence_expired_share` / `licence_other_sector_share` |
+| `licences` | `valid_from <= ping_date <= valid_to` **and** the ping's **canonical** sector id equals the licence's **normalised** sector id | per-(ship, sector, date) coverage → `licence_cover_share` / `licence_expired_share` / `licence_other_sector_share` / `licence_out_of_grid_share` |
 | `destination` | used **per ping**, never backfilled from the last value | `dest_bearing_err_mean`, `dest_closing_kmh_mean`, `dest_known_share` |
 | `vessels.csv` | time-invariant statics → no as-of requirement | `length_m, gross_tonnage, year_built, vessel_type_code, flag_code` |
 
-**Documented limitation (not silently skipped):** the licence table carries a `gear` column but the
-ping stream has **no per-ping gear field**, so per-ping *gear equality* cannot be evaluated. The
-pipeline matches on (ship, sector, date) — the part of E1 that the data can answer — and exposes
-`licence_n_gears` as the only gear information available. This is stated rather than approximated.
+### 3.1 Canonical sector ids and the licence join (FE1-FIX, BLOCKER B1)
+
+The first FE1 build assigned each ping an **integer** sector code (`row*7+col`) while
+`licences.sector_id` is a **string** — the equality test could never succeed, so
+`licence_cover_share` and `licence_expired_share` were identically 0 and
+`licence_other_sector_share` was identically 1 for all 27.6k licensed ships. Fixed as follows:
+
+* `sector_grid(region)` reads the 56 cells per sea from `sectors.csv` and maps `(row, col)` →
+  canonical `AS{r}-{c}` / `BB{r}-{c}`.
+* `normalise_sector_id()` canonicalises **all three dialects** present in `licences.csv` —
+  `AS3-5` (canonical, 49,930 rows), `AS-1-10` (dashed, 881), `BB6--0`
+  (double dash, 2,097) — and is idempotent on canonical ids.
+* Pings outside the grid (~**19 % train**, 16.3 % unlabelled/test) carry the sentinel
+  `OUT_OF_GRID`; they are **excluded from the licence denominator** and counted separately in
+  `licence_out_of_grid_share`. They are never reported as "other sector".
+* 1,664 licence rows normalise to sectors that do not exist on the 2-degree grid; they are
+  counted and dropped from matching (reported in the log), not silently matched to something.
+* Shares use the **in-grid ping count** as denominator; `licence_has_any` is 1 when the ship holds
+  at least one on-grid licence row.
+
+Resulting distribution (all 65,000 ships, per split in `work/reports/fe1_output.txt`):
+
+| quantity | value |
+|---|---|
+| licensed ships | **27,626 / 65,000 (42.5 %)** — train 9,746 · unlabelled 11,170 · test 6,710 |
+| mean `licence_cover_share` | 0.286 (train) · 0.347 (unlabelled) · 0.347 (test) |
+| licensed ships with coverage > 0 | **82.1 %** (68.7 % fully covered, 17.9 % zero) |
+| licensed ships with expired-sector pings | **7.5 %** |
+| licensed ships with other-sector pings | **24.3 %** (was 100 % before the fix) |
+| pings outside the grid | 19.2 % (train) · 16.3 % (unlabelled/test) |
+
+**Sector-derived features are consistent with the bucket.** `n_sectors_visited`, `sector_entropy`
+and `gap_across_sector_n` are computed on the same canonical ids, with `OUT_OF_GRID` treated as one
+distinct area (so a ship with 3 grid cells plus offshore transit shows 4 areas, and a grid→offshore
+transition counts as a sector change). Every `(sector, day)` reception-density cell uses the same
+ids. Nothing anywhere compares an integer code to a string again — `sector_codes()` (int) was
+deleted, not left behind.
+
+**Documented limitation (E10 W-FE1-1):** the licence table carries a `gear` column but the ping
+stream has **no per-ping gear field**, so per-ping *gear equality* cannot be evaluated. The
+pipeline matches on (ship, canonical sector, date) — the part of E1 the data can answer — and
+exposes `licence_n_gears` as a **static** licence attribute only. No feature claims "fished
+without a gear-valid licence".
 
 ---
 
@@ -159,24 +206,51 @@ artifact, because the artifact stores components and the fold code owns the stat
 [PASS] AST scan: no train_labels.csv read/open call in this script
 ```
 
-NaN handling is **explicit, not silent**: 6 production columns legitimately contain NaN —
-`rssi_shore_corr` (constant-rssi ships), `day_slow_share` / `night_slow_share` (no pings in that
-half of the day), `days_since_prior_port_call` (no as-of port call), `last_port_same_sea` (same
-reason), `owner_shell_flag` (owner guard). Trees handle these natively; the list is printed every
-run so no downstream step has to guess.
+Licence-specific checks added in FE1-FIX (all PASS on the regenerated artefacts):
+
+```
+[PASS] licensed ships = 27626 (expected ~27.6k)
+[PASS] licence_cover_share non-constant for licensed ships (n_unique=2882, sd=0.402)
+[PASS] licence_cover_share is not all zero for licensed ships (82.1% have positive coverage)
+[PASS] licence_expired_share not degenerate (7.5% of licensed ships have expired-sector pings)
+[PASS] licence_other_sector_share not degenerate (24.3% have other-sector pings;
+       was 100% under the old integer/string mismatch)
+[PASS] canonical sector grid has 112 unique ids (got 112)
+[PASS] normalise_sector_id is idempotent on canonical ids
+[PASS] every licence sector_id parses to a canonical id (0 unparsed)
+[PASS] licence rows outside the 56x2 sector grid = 1664 (reported, not silently matched)
+```
+
+Per-split licence counts printed every run (licensed / covered>0 / expired>0 / other-sector>0 /
+out-of-grid>0 / mean coverage):
+
+```
+test       ships=15000 licensed= 6710 covered= 5587 expired= 337 other=1647 oog=4672 mean_cover=0.347
+train      ships=25000 licensed= 9746 covered= 7810 expired=1097 other=2450 oog=9293 mean_cover=0.286
+unlabelled ships=25000 licensed=11170 covered= 9292 expired= 645 other=2651 oog=7878 mean_cover=0.347
+```
+
+NaN handling is **explicit, not silent**: 14 production columns legitimately contain NaN —
+`rssi_shore_corr` (15 constant-rssi ships), `day_slow_share` (61) / `night_slow_share` (65, no
+pings in that half of the day), `days_since_prior_port_call` and `last_port_same_sea` (19,822, no
+as-of port call), `owner_shell_flag` (15,605, owner guard), and the 8 licence columns for the
+**8 ships whose every ping is off-grid** (undefined in-grid denominator). The 37,366 ships that
+hold no licence row at all are *not* NaN: they get `licence_has_any = 0` and 0-share, which is
+what "no licence on record" correctly means. Trees handle NaN natively; the exact list and counts
+are printed every run so no downstream step has to guess.
 
 ---
 
 ## 7. Runtimes, sizes, determinism
 
-* Wall clock **≈ 65 s**, peak RSS **≈ 2.9 GB** (budget was 12 GB), 6 cores but single-threaded
+* Wall clock **≈ 70 s**, peak RSS **≈ 2.9 GB** (budget was 12 GB), 6 cores but single-threaded
   DuckDB for determinism.
-* Two consecutive runs are **byte-identical** (`md5sum` on stdout + output files):
+* Two consecutive runs are **byte-identical** (`md5sum` on stdout + output files, after FE1-FIX):
 
 ```
-7fa3b41bdb29d1f49edd2c218772db43  work/features/fe1_base.parquet
-2be2d7ca11a31316a1b94b9ca01b1917  work/features/fe1_raw_components.parquet
-c3ed842494254aeec28845030fca8547  work/features/fe1_feature_manifest.csv
+57d6a3f8dbb3918ab4b8c75ed3ca7e6b  work/features/fe1_base.parquet         (65,000 x 56, 8.2 MB)
+dfdba294a097fc8fd2538d4a4398d85c  work/features/fe1_raw_components.parquet (65,000 x 119, 28.6 MB)
+fee1bb010beac67e4bba41fd04266386  work/features/fe1_feature_manifest.csv  (115 rows)
 ```
 
 Data MD5s (unchanged vs the A1 baseline):
@@ -197,7 +271,7 @@ ac9b203f4ea5c2a6aa6730b24f668e93  registry_history.csv
 
 | gate | touched? | how |
 |---|---|---|
-| **E1** as-of | **enforced & counted** | port_calls `departure < track_start`; registry_history strict UTC date; licences per (ship, sector, date) validity window; destination per ping; gear-level matching impossible (§3) |
+| **E1** as-of | **enforced & counted** | port_calls `departure < track_start`; registry_history strict UTC date; licences per (ship, **canonical** sector, date) validity window; destination per ping; gear-level matching waived in writing (§3.1, E10 **W-FE1-1**); out-of-grid pings bucketed, never labelled "other sector" (E10 **W-FE1-2**) |
 | **E2** nested cross-fitting | **prepared, not executed** | no model here. The RELATIVISE contract (§4) is the only sanctioned path, and its statistics are fitted per fold; the owner guard masks owner features for 15,605 ships and flags availability |
 | **E3** pair-label discipline | n/a | Group 6 not implemented (out of scope); no labels, no partner data used |
 | **E4** reproducibility | **met** | deterministic script, two runs byte-identical, artifacts committed |
@@ -218,7 +292,8 @@ ac9b203f4ea5c2a6aa6730b24f668e93  registry_history.csv
   ships the cheap surrogates (`straightness`, `turn_signed_sum`, `turn_abs_mean`,
   `loiter_far_share`, `slow_without_fishing_nav`). Full pattern detectors need tuned thresholds,
   which belong with the behaviour models (E2), not in a label-free feature pass.
-* **Per-ping licence gear matching** — impossible with the provided columns (§3).
+* **Per-ping licence gear matching** — impossible with the provided columns; recorded as waiver
+  **W-FE1-1** so the gap is documented rather than hidden.
 
 ## 10. Files changed
 
