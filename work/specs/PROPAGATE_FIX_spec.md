@@ -49,7 +49,7 @@ WHAT TO FIX (documentation/config only; no model code, no labels, no data change
    that the loose `date < track_start` would exclude only 82 / 21 / 24 (same-day included).
 2. Pin UTC in the plan's §1 SQL formula and in the mandatory block: use
    `CAST(to_timestamp(track_start_ts) AT TIME ZONE 'UTC' AS DATE)` and document the pandas
-   equivalent `pd.to_datetime(ts, unit='s', utc=True).tz_convert('UTC').normalize()` so A3 is
+   equivalent `pd.to_datetime(ts, unit='s', utc=True).dt.normalize()` (Series-safe) so A3 is
    deterministic across DuckDB sessions and pandas.
 3. work/reports/A2_report.md registry table: switch the displayed counts to the STRICT
    84/21/24 (2/0/0 same-day, 82/21/24 later-day) so there is no copy-paste risk; keep a note

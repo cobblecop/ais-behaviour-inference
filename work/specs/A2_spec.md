@@ -1,3 +1,5 @@
+> **SUPERSEDED — use `work/docs/MANDATORY_SPEC_BLOCK.md` (strict UTC rule, 84/21/24).** This spec predates the strict `registry_history.date < date(track_start)` UTC boundary and may mention the looser `date < track_start` rule. Do not implement from this file; follow the mandatory block.
+
 Task A2 — EDA & leakage-safe foundation checks (patched plan v2)
 
 Workspace: /home/noel/Hack4hack/Hack4Hack - ML Challenge 2

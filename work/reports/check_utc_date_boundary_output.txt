@@ -1,0 +1,15 @@
+==============================================================================
+A3-UNBLOCK — strict UTC registry as-of boundary check
+==============================================================================
+repo root: /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+pandas expression under test:
+    pd.to_datetime(ts, unit='s', utc=True).dt.normalize()
+
+split         joined  strict  sameday  later  loose   result
+train          9,143      84        2     82     82   OK
+unlabelled     8,987      21        0     21     21   OK
+test           5,554      24        0     24     24   OK
+
+PASS: strict rule excludes 84 / 21 / 24 (same-day 2 / 0 / 0; later-day 82 / 21 / 24);
+      loose rule excludes 82 / 21 / 24.
+      The documented pandas Series expression runs without error and matches SQL.

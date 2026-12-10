@@ -78,6 +78,7 @@ numbers. Raw output: `work/reports/a2_part6_output.txt`. It **does not read any 
   claim. Replaced with: *"`registry_history` is NOT de facto safe: A2 found **82 / 21 / 24**
   registry changes at or after track start in train / unlabelled / test, so E1's
   `date < track_start` filter is mandatory and the same-day boundary must be decided
+  *(superseded by the strict 84/21/24 UTC rule — see `work/docs/MANDATORY_SPEC_BLOCK.md`)*
   explicitly."*
 - Date ranges corrected to **train 2026-06-01..08-30, unlabelled 2026-09-29..11-29,
   test 2026-10-01..11-29** (UTC, from A2 §2).
@@ -151,7 +152,7 @@ nothing because every raw file is gitignored).
 
 | gate | touched? | how |
 |---|---|---|
-| E1 as-of | plan corrected | registry "de facto safe" claim removed; 82/21/24 post-start counts recorded |
+| E1 as-of | plan corrected | registry "de facto safe" claim removed; 82/21/24 post-start counts recorded *(superseded by strict 84/21/24 — see mandatory block)* |
 | E2 nested cross-fitting | not exercised | no model |
 | E3 pair-label discipline | n/a | no labels |
 | E4 reproducibility | **DONE** | repo layout, `.gitignore`, `pyproject.toml`, `uv.lock`, repo-local `.venv` via `uv sync`, one commit |

@@ -35,10 +35,12 @@ These are gates, not suggestions. A task that violates any of them is to be stop
   CAST(registry_history.date AS DATE)
       < CAST(to_timestamp(track_start_ts) AT TIME ZONE 'UTC' AS DATE)
   ```
-  pandas equivalent (must match DuckDB exactly):
+  pandas equivalent (must match DuckDB exactly) — **Series-safe** form:
   ```python
-  pd.to_datetime(ts, unit='s', utc=True).tz_convert('UTC').normalize()
+  pd.to_datetime(ts, unit='s', utc=True).dt.normalize()
+  # equivalent: .dt.tz_convert('UTC').dt.normalize()  (utc=True above already makes it UTC)
   ```
+  *(DatetimeIndex-only, not for a Series: `pd.DatetimeIndex(...).tz_convert('UTC').normalize()`.)*
   Under this rule a change on the **same calendar day** as track start is **EXCLUDED** (not as-of).
   **Excluded-row counts (the mandatory filter):** **84 / 21 / 24** changes in
   train / unlabelled / test, of which **2 / 0 / 0** are same-day (same calendar day as

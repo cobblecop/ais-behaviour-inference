@@ -32,8 +32,8 @@ CAST(registry_history.date AS DATE)
     < CAST(to_timestamp(track_start_ts) AT TIME ZONE 'UTC' AS DATE)
 ```
 ```python
-# pandas equivalent, must match DuckDB exactly
-pd.to_datetime(ts, unit='s', utc=True).tz_convert('UTC').normalize()
+# pandas equivalent, must match DuckDB exactly (Series-safe)
+pd.to_datetime(ts, unit='s', utc=True).dt.normalize()
 ```
 Same-day = **excluded** under strict; the loose `date < track_start` (date at midnight,
 same-day included) excludes only the later-day rows **82 / 21 / 24**.
@@ -59,7 +59,7 @@ same-day included) excludes only the later-day rows **82 / 21 / 24**.
 - **Before:** "…each ping; registry_history date < track_start; destination as-of each ping, never backfilled."
 - **After:** "…each ping; registry_history date < date(track_start) in UTC (strict; 84/21/24
   excluded), i.e. `CAST(date AS DATE) < CAST(to_timestamp(track_start_ts) AT TIME ZONE 'UTC' AS DATE)`
-  (pandas: `pd.to_datetime(ts, unit='s', utc=True).tz_convert('UTC').normalize()`);
+  (pandas, Series-safe: `pd.to_datetime(ts, unit='s', utc=True).dt.normalize()`);
   destination as-of each ping, never backfilled."
 
 ### 1.4 `README.md` (no-leakage summary, line 83)
@@ -75,9 +75,9 @@ same-day included) excludes only the later-day rows **82 / 21 / 24**.
   UTC excludes **84/21/24** (2/0/0 same-day + 82/21/24 later-day; loose = 82/21/24) |"
 
 ### 1.6 `work/docs/DARKFLEET_PLAN_v2.md` §1 formula block — UTC pinned
-SQL now uses `AT TIME ZONE 'UTC'`, with the pandas equivalent
-`pd.to_datetime(ts, unit='s', utc=True).tz_convert('UTC').normalize()` documented directly
-beneath it so DuckDB and pandas produce identical calendar-day boundaries.
+SQL now uses `AT TIME ZONE 'UTC'`, with the Series-safe pandas equivalent
+`pd.to_datetime(ts, unit='s', utc=True).dt.normalize()` documented directly beneath it so
+DuckDB and pandas produce identical calendar-day boundaries.
 
 ---
 
@@ -107,9 +107,11 @@ A note records the loose numbers (82/21/24) for provenance.
 
 ## 4. Git
 
-Committed these fixes **and all untracked wake/spec files** (including
-`DOC_FIX_REVIEW_wake.md`, `PROPAGATE_FIX_*`). Never committed raw data, credentials, the token
-or `.venv`.
+Committed these fixes **and the untracked task-spec files** at the time. (As of A3-UNBLOCK, wake
+files `work/specs/*_wake.md` are gitignored rather than committed — they stay durable on disk
+but no longer dirty git. The wake files listed here as committed were committed before that
+policy; from A3-UNBLOCK onward they are ignored.) Never committed raw data, credentials, the
+token or `.venv`.
 
 `git status --short` after commit: **clean** (nothing to report — every raw file is gitignored).
 
