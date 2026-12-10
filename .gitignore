@@ -29,6 +29,11 @@ outputs/*
 # FE2 audit tables (tiny, label-free)
 !work/reports/fe2_symmetry.csv
 !work/reports/fe2_shift.csv
+# BASE evaluation tables (tiny; metrics on TRAIN labels only, same waiver as C3's metrics CSVs)
+!work/reports/baseline_metrics.csv
+!work/reports/baseline_per_class.csv
+!work/reports/baseline_confusion.csv
+!work/reports/baseline_calibration.csv
 
 # --- Python / env ---------------------------------------------------------
 __pycache__/
@@ -50,6 +55,11 @@ venv/
 kaggle.json
 .kaggle/
 **/kaggle.json
+
+# --- Kaggle staging + local dry-run output: never committed (large) ------
+work/kaggle/data/
+work/kaggle/local_smoke/
+work/kaggle/local_out/
 
 # keep empty structural dirs tracked
 !outputs/.gitkeep

@@ -1,0 +1,15 @@
+{
+  "id": "noelsams/dark-fleet-group8",
+  "title": "dark-fleet-group8",
+  "code_file": "group8_kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "noelsams/dark-fleet-group8-data"
+  ],
+  "kernel_sources": [],
+  "competition_sources": []
+}
