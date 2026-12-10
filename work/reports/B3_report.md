@@ -19,12 +19,12 @@ Script: `work/scripts/b3_domain_shift.py` → raw output `work/reports/b3_domain
 
 **The AS↔BB shift is near-total and is embedded in *behavioural/environmental/coverage*
 features, not only in raw coordinates.** Raw `lon` alone separates AS from BB almost perfectly
-(KS = 0.998), but **removing raw lat/lon still leaves a geography-blind adversarial AUC of
-0.9996** — driven by *gap cadence, depth, speed and vessel size*. So dropping raw coordinates is
+(KS = 0.998), but **removing raw lat/lon still leaves a geography-blind 5-fold adversarial AUC of
+0.9996 ± 0.0000** — driven by *gap cadence, depth, speed and vessel size*. So dropping raw coordinates is
 necessary but **not sufficient**: the per-ship behaviour features themselves carry the sea
 identity and must be relativised (per-domain z-scores / quantile ranks) before they can transfer.
 
-Contrast: **unlabelled vs test (both BB) AUC = 0.5139** — statistically indistinguishable, which
+Contrast: **unlabelled vs test (both BB) 5-fold AUC = 0.5051 ± 0.0032** — statistically indistinguishable, which
 is the sanity check that the 0.9996 is a genuine AS↔BB difference, not a random-split artefact.
 
 ## 2. Per-feature shift ranking (AS vs BB), by KS
@@ -64,21 +64,59 @@ is the sanity check that the 0.9996 is a genuine AS↔BB difference, not a rando
 4. **Environment (weather/current/rssi)** — modest (KS 0.084–0.119) but real; `depth_mean` is
    the biggest environment shift.
 
-Sentinels (`heading511_share`, `rotm128_share`, `nav15_share`) and `night_share` are **stable**
-(KS ≤ 0.05) — good, those are safe cross-domain constants.
+**Sentinels are NOT all stable.** `heading511_share` (KS 0.050) and `rotm128_share` (KS 0.045)
+are stable cross-domain constants, and `night_share` (KS 0.042) is stable. But **`nav15_share`
+has KS = 0.113** — a genuine shift (its BB median is 0.002 vs AS 0.005), so it is **not** a safe
+constant: it must be **relativised (per-sea rank) or masked** before use, not treated as stable.
 
 ## 3. Domain discriminator (AS=0 / BB=1) — DIAGNOSTIC ONLY
 
-| variant | held-out AUC | top drivers |
+Seeded **5-fold StratifiedKFold** (mean ± std over folds), LightGBM with
+`random_state=42, deterministic=True, force_row_wise=True`:
+
+| variant | 5-fold AUC (mean ± std) | top drivers |
 |---|---:|---|
-| all features | **1.0000** | `lon_mean`, `dt_p99`, `gap_gt1h`, `dt_med`, `n_raw` |
-| **geography-blind (no raw lat/lon)** | **0.9996** | `dt_med`, `dt_p90`, `dt_p99`, `sog_mean`, `depth_mean`, `track_hours`, `gap_gt1h`, `sog_std`, `loa_mean`, `dt_max` |
-| unlabelled vs test (both BB) — sanity | 0.5139 | (≈ chance, as expected) |
+| all features | **1.0000 ± 0.0000** | `dt_p99`, `lon_mean`, `dt_med`, `gap_gt1h`, `dt_p90`, `n_raw` |
+| **geography-blind (no raw lat/lon)** | **0.9996 ± 0.0000** | `dt_med`, `dt_p90`, `dt_p99`, `sog_mean`, `track_hours`, `depth_mean`, `gap_gt1h`, `length_m`, `sog_std`, `dt_max` |
+| unlabelled vs test (both BB) — sanity | 0.5051 ± 0.0032 | (≈ chance, as expected) |
 
 Interpretation: the two seas are **perfectly separable** even after removing coordinates, because
 the *covariate distributions themselves* (reporting cadence, gap structure, depth, speed, size)
 encode the sea. A model trained on AS and applied to BB without relativisation will be running
 out-of-distribution on essentially every informative axis.
+
+### Why plain `StratifiedKFold` here — and where `StratifiedGroupKFold` will be required
+
+The domain discriminator uses **plain seeded `StratifiedKFold`** deliberately, and this is the
+correct choice for *this* diagnostic:
+
+- Each row is **one ship**, and the label is the **domain** (AS=0 / BB=1), not a behaviour class.
+- Every ship exists in **exactly one split** (train, unlabelled, test), and the three ship-id
+  sets are **pairwise disjoint** (verified in A2). So the domain target has **no group structure
+  spanning rows** — there is no "component" that could straddle a fold boundary, hence no
+  cross-domain group leakage is possible and grouping would be a no-op.
+- Stratification keeps the AS/BB ratio per fold, which is what a stable AUC needs.
+
+**`StratifiedGroupKFold` is reserved for E2/E3 behaviour modelling**, where the label is a
+behaviour class and encounter pairs / connected components of the encounter graph must stay in a
+single fold (a partner ship must never appear in both train and validation of the same fold).
+That requirement is absent for a domain target, which is why it is not used here. Documented so
+the CV choice is not mistaken for an oversight.
+
+### Reconciliation with A2 and B1
+
+B3's near-perfect separability is **consistent with**, not contradicting, the earlier audits —
+the differences are aggregation and feature-set differences:
+
+| quantity | A2 | B1 | B3 (this task) | why different |
+|---|---|---|---|---|
+| adversarial AUC | **0.932** | — | **1.0000 / 0.9996** | A2 used a 5-fold model on a *smaller* ping-level aggregate set; B3 adds **cadence/gap** features (`dt_med/p90/p99`, `gap_gt1h`, `n_dedup`) which are the strongest separators, and uses a different (seeded 5-fold) split. |
+| receiver S share | 62.8 → 68.2 % | — | `T_share` **0.391 → 0.332** (i.e. S = 0.609 → 0.668) | A2 reported **pooled per-ping** shares; B3 reports the **per-ship unweighted mean** of T-share. The two agree in direction (S rises into BB) and differ only by weighting. |
+| median dt | 980 / 1386 s | 710 / 828 s | `dt_med` **861 / 1030 s** | A2's figures were on a different aggregate; B1's were **pooled** over all pings; B3 is the **per-ship mean of per-ship medians** (unweighted). Same conclusion (BB cadence is coarser), different aggregation. |
+
+So the 0.932 vs 0.9996 gap is a **feature-set effect** (adding cadence/gap), and the S-share /
+dt deltas are **aggregation-weighting effects** (pooled ping-weighted vs per-ship unweighted).
+Neither is a contradiction.
 
 ## 4. Pruning / relativising recommendation
 
@@ -103,8 +141,15 @@ out-of-distribution on essentially every informative axis.
 - **Weather ratios** (`wind_cur_ratio`) are already scale-free and shift only KS 0.038 — keep as-is.
 
 ### Can be kept as-is (stable across domains)
-- Sentinel/flag shares (`heading511_share`, `rotm128_share`, `nav15_share`), `night_share`,
+- Sentinel/flag shares `heading511_share`, `rotm128_share`, `night_share`, plus
   `track_hours`, `year_built`, `flag_code`, `has_imo` (KS ≤ 0.05).
+
+> **Note on `vtype_code` / `flag_code`:** these are **arbitrary global integer codes** built from
+> a single global category ordering over the full `vessels.csv` (so a code means the same thing in
+> every split). They are used only to *quantify shift* and to feed the domain discriminator; they
+> are **not** numeric features and must be treated as **categorical** (one-hot / target-encoded
+> inside CV) if ever used downstream — never as ordinals.
+- **NOT stable:** `nav15_share` (KS 0.113) — relativise or mask (see §2).
 
 ### Class-mix shift is UNMEASURABLE without BB labels
 - BB ships have no labels. **Do not infer class priors from test predictions or leaderboard.**
@@ -119,7 +164,7 @@ out-of-distribution on essentially every informative axis.
   clustering (e.g. k-means on `[depth_mean, dshore_mean, cur_dir_sin, cur_dir_cos]`) to form
   blocks, not raw grid cells.
 - **Temporal holdout inside AS**: the most honest split is a **forward holdout on the last 3
-  weeks of the AS window** (train ≤ mid-Aug, validate last ~3 weeks), because B1/B2 showed AS
+  weeks of the AS window ≈ 2026-08-10..2026-08-30** (train ≤ 2026-08-10, validate 2026-08-10..08-30), because B1/B2 showed AS
   track windows are ~1.9 days each spread over 2026-06-01..08-30; a *time-ordered* holdout
   exercises the same seasonal drift the leaderboard period would. Combine with
   **leave-one-region-out** inside AS (leave out one spatial block at a time).
@@ -137,7 +182,7 @@ out-of-distribution on essentially every informative axis.
 | E3 pair-label discipline | n/a | no labels, no encounter graph |
 | E4 reproducibility | **extended** | new script + output committed; `uv run` |
 | E5 Kaggle privacy | honoured | no token, no upload, no external data |
-| E6 sentinel masking | **applied** | heading=511/rot=−128/nav_status=15 masked before any kinematics; sentinel *shares* reported as stable |
+| E6 sentinel masking | **applied** | heading=511/rot=−128/nav_status=15 masked (`heading_v`/`rot_v`/`nav_v` columns) before any kinematics. Note: those masked columns exist solely for E6 compliance and are used only to compute the sentinel-*share* features; `nav15_share` is **not** stable (KS 0.113) and must be relativised/masked downstream |
 | E7 duplicate aggregation | **applied** | per-ship `n_raw` vs `n_dedup` reported; duplicates do not inflate counts |
 | E8 uniform/balanced weights | not exercised | no model |
 | E9 no sample_submission/LB signal | **honoured** | never opened |

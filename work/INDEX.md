@@ -48,7 +48,10 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | B2-WAIVER review spec | `work/specs/B2_WAIVER_REVIEW_spec.md` | *(created in repo)* | copy of record |
 | **B2-WAIVER report** | `work/reports/B2_WAIVER_report.md` | *(created in repo)* | **authoritative** |
 | B3 task spec | `work/specs/B3_spec.md` | *(created in repo)* | copy of record |
+| B3 review spec | `work/specs/B3_REVIEW_spec.md` | *(created in repo)* | copy of record |
 | **B3 report** | `work/reports/B3_report.md` | *(created in repo)* | **authoritative** (AS vs BB shift, LABEL-FREE) |
+| B3-FIX task spec | `work/specs/B3_FIX_spec.md` | *(created in repo)* | copy of record |
+| **B3-FIX report** | `work/reports/B3_FIX_report.md` | *(created in repo)* | **authoritative** |
 
 > **Wake-file policy (A3-UNBLOCK):** `work/specs/*_wake.md` are **durable on disk but gitignored
 > and not tracked** (they change every dispatch and would otherwise dirty git forever). Only

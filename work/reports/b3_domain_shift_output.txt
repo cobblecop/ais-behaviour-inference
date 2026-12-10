@@ -76,38 +76,38 @@ Top 12 shifted by KS:
 ==============================================================================
 3. DOMAIN DISCRIMINATOR (AS=0 / BB=1)  — DIAGNOSTIC ONLY
 ==============================================================================
-held-out adversarial AUC (AS vs BB) = 1.0000   (0.5=indistinguishable)
+5-fold adversarial AUC (AS vs BB) = 1.0000 +/- 0.0000   (0.5=indistinguishable)
 
-Top 15 discriminator importances:
-  dt_p99             1211
-  lon_mean           1094
-  dt_med             819
-  gap_gt1h           586
-  dt_p90             515
-  n_raw              476
-  depth_mean         476
-  dshore_mean        295
-  rotm128_share      235
-  cur_dir_cos        225
-  wind_mean          185
-  sog_std            155
-  track_hours        144
-  cur_mean           121
-  dt_max             114
+Top 15 discriminator importances (mean over folds):
+  dt_p99             1123.40
+  lon_mean           1120.60
+  dt_med             789.80
+  gap_gt1h           734.60
+  dt_p90             467.40
+  n_raw              402.80
+  dshore_mean        343.40
+  track_hours        227.40
+  depth_mean         217.40
+  loa_mean           212.60
+  dt_max             190.80
+  sog_max            144.20
+  lat_mean           130.80
+  wind_cur_ratio     128.40
+  sog_mean           107.80
 
-GEOGRAPHY-BLIND adversarial AUC (raw lat/lon removed) = 0.9996
+GEOGRAPHY-BLIND 5-fold adversarial AUC (raw lat/lon removed) = 0.9996 +/- 0.0000
   top 10 (geography-blind):
-    dt_med             1513
-    dt_p90             1340
-    dt_p99             541
-    sog_mean           449
-    depth_mean         401
-    track_hours        361
-    gap_gt1h           358
-    sog_std            253
-    loa_mean           251
-    dt_max             251
+    dt_med             1512.60
+    dt_p90             1344.80
+    dt_p99             523.20
+    sog_mean           395.00
+    track_hours        377.40
+    depth_mean         366.80
+    gap_gt1h           359.80
+    length_m           303.20
+    sog_std            265.00
+    dt_max             256.00
 
-contrast: unlabelled vs test (both BB) AUC = 0.5139
+contrast: unlabelled vs test (both BB) 5-fold AUC = 0.5051 +/- 0.0032
 
 NOTE: all of this is LABEL-FREE. No label file was read. The discriminator is DIAGNOSTIC ONLY and must never be used as a feature or for predictions.

@@ -41,56 +41,6 @@ def banner(t):
 # --------------------------------------------------------------- per-ship features
 def per_ship(path):
     """Per-ship label-free feature table. Sentinels masked; dedup counts included."""
-    q = f"""
-    with base as (
-      select *,
-        -- E6 sentinel masking: replace sentinels with NULL before any kinematics
-        case when heading = 511 then NULL else heading end as heading_v,
-        case when rot = -128 then NULL else rot end as rot_v,
-        case when nav_status = 15 then NULL else nav_status end as nav_v
-      from read_parquet('{path.as_posix()}')
-    )
-    select ship_id,
-      count(*)                                                        as n_raw,
-      count(distinct ts)                                              as n_dedup,
-      (max(ts) - min(ts))/3600.0                                      as track_hours,
-      avg(sog)                                                        as sog_mean,
-      stddev_pop(sog)                                                 as sog_std,
-      sum(case when sog < 0.5 then 1 else 0 end)::double/count(*)     as sog_slow_share,
-      sum(case when sog > 8   then 1 else 0 end)::double/count(*)     as sog_fast_share,
-      max(sog)                                                        as sog_max,
-      sum(case when receiver='T' then 1 else 0 end)::double/count(*)  as T_share,
-      avg(rssi)                                                       as rssi_mean,
-      stddev_pop(rssi)                                                as rssi_std,
-      avg(wind_speed)                                                 as wind_mean,
-      avg(wave_height)                                                as wave_mean,
-      avg(current_speed)                                              as cur_mean,
-      -- circular mean of current_dir
-      avg(sin(radians(current_dir)))                                  as cur_dir_sin,
-      avg(cos(radians(current_dir)))                                  as cur_dir_cos,
-      avg(depth_m)                                                    as depth_mean,
-      avg(dist_shore_km)                                              as dshore_mean,
-      stddev_pop(dist_shore_km)                                       as dshore_std,
-      max(dist_shore_km)                                              as dshore_max,
-      avg(is_night)                                                   as night_share,
-      sum(case when nav_status=15 then 1 else 0 end)::double/count(*) as nav15_share,
-      sum(case when heading=511 then 1 else 0 end)::double/count(*)   as heading511_share,
-      sum(case when rot=-128  then 1 else 0 end)::double/count(*)     as rotm128_share,
-      avg(draught)                                                    as draught_mean,
-      stddev_pop(draught)                                             as draught_std,
-      avg(dim_bow+dim_stern)                                          as loa_mean,
-      count(distinct firmware)                                        as n_firmware,
-      count(distinct ais_class)                                       as n_ais,
-      count(distinct msg_type)                                        as n_msg,
-      count(distinct destination)                                     as n_dest,
-      stddev_pop(dt.calc_dt)                                          as dt_std
-    from base
-    left join lateral (
-      select epoch(ts) - epoch(lag(ts) over (partition by ship_id order by ts)) as calc_dt
-      from base b2 where b2.ship_id = base.ship_id
-    ) dt on true
-    group by ship_id
-    """
     # The lateral join for dt_std is expensive; compute dt stats separately and merge.
     base_q = f"""
     with base as (
@@ -147,14 +97,25 @@ def per_ship(path):
     return df
 
 
+# GLOBAL category order (derived once from the full static vessels.csv) so that the integer
+# codes mean the same thing in every split. These codes are ARBITRARY LABELS for the
+# discriminator/KS table only — they are NOT to be used as numeric features downstream.
+_VES = pd.read_csv(REPO / "vessels.csv")
+VTYPE_ORDER = sorted(_VES["vessel_type"].dropna().unique().tolist())
+FLAG_ORDER = sorted(_VES["flag"].dropna().unique().tolist())
+VTYPE_MAP = {v: i for i, v in enumerate(VTYPE_ORDER)}
+FLAG_MAP = {f: i for i, f in enumerate(FLAG_ORDER)}
+
+
 def add_registry(df):
     """Static registry priors (safe unconditional join, no E1 issue for static fields)."""
     v = pd.read_csv(REPO / "vessels.csv")
     df = df.merge(v[["ship_id", "vessel_type", "flag", "length_m", "gross_tonnage",
                      "year_built", "has_imo"]], on="ship_id", how="left")
-    # encode categorical priors as numeric code + one-hot-ish flags we can test for shift
-    df["vtype_code"] = df["vessel_type"].astype("category").cat.codes
-    df["flag_code"] = df["flag"].astype("category").cat.codes
+    # GLOBAL category mapping (identical codes across splits). Arbitrary codes, not numeric
+    # features: used only to quantify shift / feed the domain discriminator.
+    df["vtype_code"] = df["vessel_type"].map(VTYPE_MAP)
+    df["flag_code"] = df["flag"].map(FLAG_MAP)
     return df
 
 
@@ -190,7 +151,9 @@ def main():
 
     feats = {}
     for name, path in SPLITS.items():
-        feats[name] = add_registry(per_ship(path))
+        _df = add_registry(per_ship(path))
+        # deterministic row order (duckdb group-by order is not guaranteed)
+        feats[name] = _df.sort_values("ship_id", kind="mergesort").reset_index(drop=True)
         p(f"{name:11s}: per-ship rows = {len(feats[name]):,}")
 
     train = feats["train"]
@@ -228,49 +191,56 @@ def main():
 
     # ------------- 3. adversarial discriminator -------------
     banner("3. DOMAIN DISCRIMINATOR (AS=0 / BB=1)  — DIAGNOSTIC ONLY")
-    from sklearn.model_selection import train_test_split
+    from sklearn.model_selection import StratifiedKFold
     from sklearn.metrics import roc_auc_score
     import lightgbm as lgb
 
+    LGB_PARAMS = dict(n_estimators=300, learning_rate=0.05, num_leaves=31,
+                      random_state=42, deterministic=True, force_row_wise=True,
+                      n_jobs=6, verbose=-1)
+
+    def cv_auc(Xdf, yv, n_splits=5, seed=42):
+        """Seeded StratifiedKFold; returns (mean_auc, std_auc, oof_importance_series).
+
+        Plain StratifiedKFold is correct HERE because this is a DOMAIN diagnostic: each row
+        is one ship, the target is AS-vs-BB, every ship belongs to exactly one split, and the
+        domain target has no group structure across rows. StratifiedGroupKFold is reserved for
+        the E2/E3 behaviour models where encounter pairs/components must stay in one fold.
+        """
+        skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+        aucs, imps = [], []
+        for _tr, _va in skf.split(Xdf, yv):
+            m = lgb.LGBMClassifier(**LGB_PARAMS)
+            m.fit(Xdf.iloc[_tr], yv[_tr])
+            aucs.append(roc_auc_score(yv[_va], m.predict_proba(Xdf.iloc[_va])[:, 1]))
+            imps.append(m.feature_importances_)
+        return float(np.mean(aucs)), float(np.std(aucs)), pd.Series(
+            np.mean(imps, axis=0), index=Xdf.columns).sort_values(ascending=False), aucs
+
     X = pd.concat([train[num_cols], bb[num_cols]], ignore_index=True).astype("float64")
     y = np.r_[np.zeros(len(train)), np.ones(len(bb))]
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
-    clf = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31,
-                             n_jobs=6, verbose=-1)
-    clf.fit(Xtr, ytr)
-    auc = roc_auc_score(yte, clf.predict_proba(Xte)[:, 1])
-    p(f"held-out adversarial AUC (AS vs BB) = {auc:.4f}   (0.5=indistinguishable)")
-    imp = pd.Series(clf.feature_importances_, index=num_cols).sort_values(ascending=False)
-    p("\nTop 15 discriminator importances:")
+    auc_m, auc_s, imp, _ = cv_auc(X, y)
+    p(f"5-fold adversarial AUC (AS vs BB) = {auc_m:.4f} +/- {auc_s:.4f}   (0.5=indistinguishable)")
+    p("\nTop 15 discriminator importances (mean over folds):")
     for f, v in imp.head(15).items():
-        p(f"  {f:18s} {v}")
+        p(f"  {f:18s} {v:.2f}")
 
     # geography-blind adversarial AUC: exclude raw lat/lon (the trivial separator)
     geo_blind = [c for c in num_cols if c not in ("lat_mean", "lon_mean")]
     Xg = pd.concat([train[geo_blind], bb[geo_blind]], ignore_index=True).astype("float64")
-    Xgtr, Xgte, ygtr, ygte = train_test_split(Xg, y, test_size=0.3, random_state=42, stratify=y)
-    clfg = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31,
-                              n_jobs=6, verbose=-1)
-    clfg.fit(Xgtr, ygtr)
-    aucg = roc_auc_score(ygte, clfg.predict_proba(Xgte)[:, 1])
-    p(f"\nGEOGRAPHY-BLIND adversarial AUC (raw lat/lon removed) = {aucg:.4f}")
-    impg = pd.Series(clfg.feature_importances_, index=geo_blind).sort_values(ascending=False)
+    aucg_m, aucg_s, impg, _ = cv_auc(Xg, y)
+    p(f"\nGEOGRAPHY-BLIND 5-fold adversarial AUC (raw lat/lon removed) = {aucg_m:.4f} +/- {aucg_s:.4f}")
     p("  top 10 (geography-blind):")
     for f, v in impg.head(10).items():
-        p(f"    {f:18s} {v}")
+        p(f"    {f:18s} {v:.2f}")
 
-    # also unlabelled-only vs test-only shift (both BB) as a sanity contrast
-    Xb = feats["unlabelled"][num_cols].astype("float64").values
-    Xt = feats["test"][num_cols].astype("float64").values
-    yb = np.r_[np.zeros(len(Xb)), np.ones(len(Xt))]
-    Xall = np.vstack([Xb, Xt])
-    Xa, Xc, ya, yc = train_test_split(Xall, yb, test_size=0.3, random_state=42, stratify=yb)
-    clf2 = lgb.LGBMClassifier(n_estimators=200, learning_rate=0.05, num_leaves=31, n_jobs=6, verbose=-1)
-    clf2.fit(Xa, ya)
-    auc2 = roc_auc_score(yc, clf2.predict_proba(Xc)[:, 1])
-    p(f"\ncontrast: unlabelled vs test (both BB) AUC = {auc2:.4f}")
+    # sanity contrast: unlabelled vs test (both BB) should be near chance
+    Xb = pd.concat([feats["unlabelled"][num_cols], feats["test"][num_cols]],
+                   ignore_index=True).astype("float64")
+    yb = np.r_[np.zeros(len(feats["unlabelled"])), np.ones(len(feats["test"]))]
+    auc2_m, auc2_s, _, _ = cv_auc(Xb, yb, n_splits=5, seed=42)
+    p(f"\ncontrast: unlabelled vs test (both BB) 5-fold AUC = {auc2_m:.4f} +/- {auc2_s:.4f}")
 
-    con.close() if False else None
     p("\nNOTE: all of this is LABEL-FREE. No label file was read. The discriminator is "
       "DIAGNOSTIC ONLY and must never be used as a feature or for predictions.")
     return 0
