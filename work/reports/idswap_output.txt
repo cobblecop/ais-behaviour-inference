@@ -1,0 +1,52 @@
+
+==============================================================================
+IDSWAP — identity_swap track-discontinuity + global stitch detector (SEED=20261210)
+==============================================================================
+input : work/features/fe1_base.parquet md5=4374f2a888df620809202e1e633737af
+input : work/reports/c1_folds_primary.csv md5=308692262a649f54e06b16fe08d1bb02
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/ensemble_add_weighted_test_probs.parquet md5=d3fbf201da563cc9014acf79b59a3c77
+input : work/reports/ovr_ship_scores.parquet md5=544063bd0c78603d5eac2e9024191116
+input : work/reports/section5_multipliers.csv md5=9564c15f2fb761bf30d52ae508129903
+input : work/reports/conflearn_cleaned_labels.csv md5=092d5c5af990697ae3a533a8bddf27f6
+
+==============================================================================
+1. per-ship discontinuity scan (all 65k ships, label-free)
+==============================================================================
+  [train] pings=4,538,039 ships=25,000 edges=4,468,108 events=4,819 (3s)
+  [test] pings=1,898,423 ships=15,000 edges=1,864,627 events=4,058 (1s)
+  [unlabelled] pings=3,171,783 ships=25,000 edges=3,115,379 events=6,939 (2s)
+total events for global matching: 15,816
+
+==============================================================================
+2. GLOBAL stitch matching (event KDTree over x, y, time — no proximity cap)
+==============================================================================
+  matched 6,810 events; recip-consistent (<100 km both ways) 1,568
+  per-ship feature rows: 65,000
+
+==============================================================================
+3. FE1 context + TRAIN labels + C1 folds
+==============================================================================
+  wrote work/reports/idswap_ship_features.parquet: (65000, 47) (label-free features)
+  train ships=25,000 positives=78 folds=[0, 1, 2, 3, 4]
+
+==============================================================================
+4. binary detector OOF (LightGBM, class-balanced, fixed iterations, C1 folds)
+==============================================================================
+  fold 0: n_pos=16 AP=0.0110
+  fold 1: n_pos=16 AP=0.1972
+  fold 2: n_pos=15 AP=0.0262
+  fold 3: n_pos=15 AP=0.0150
+  fold 4: n_pos=16 AP=0.0754
+OOF AP detector=0.0683  ensemble baseline=0.0725
+paired bootstrap AP delta=-0.0041 CI=[-0.0490,+0.0359] p>0=0.442
+signal CI-supported=False
+
+==============================================================================
+5. per-ship scores for all 65k (train = OOF, test/unlabelled = full-train fit)
+==============================================================================
+  wrote work/reports/idswap_ship_scores.parquet: (65000, 4) (label-free)
+6. NOT CI-supported -> no candidate submission written (submission.csv untouched)
+
+top-k:k=25 hits=5 prec=0.2 | k=50 hits=5 prec=0.1 | k=100 hits=5 prec=0.05 | k=250 hits=8 prec=0.032 | k=500 hits=11 prec=0.022
+wall clock: 18s (printed only)

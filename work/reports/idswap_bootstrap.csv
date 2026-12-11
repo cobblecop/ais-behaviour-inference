@@ -1,0 +1,2 @@
+ap_detector,ap_ensemble,delta,lo,hi,p_gt0,n_boot,seed
+0.0683,0.0725,-0.0041,-0.049,0.0359,0.442,1000,20261210

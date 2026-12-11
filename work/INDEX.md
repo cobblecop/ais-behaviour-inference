@@ -531,3 +531,12 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | SAERENS script | `work/scripts/saerens_prior.py` | label-free 25k BB probs + deterministic EM + simulated recovery |
 | SAERENS priors / shift / recovery / distribution / metrics | `work/reports/saerens_{priors,shift,recovery,candidate_distribution,metrics}.csv` | tracked (TRAIN-only eval, W-SAER-1) |
 | Candidate submission | `outputs/submission_saerens.csv` | prior-shifted **rejected** candidate (do not submit) |
+
+### IDSWAP artifacts (identity_swap track-discontinuity + global stitch detector — honest negative)
+
+| artifact | path | notes |
+|---|---|---|
+| **IDSWAP report** | `work/reports/IDSWAP_report.md` | global stitch detector AP 0.0683 vs ensemble 0.0725, CI spans 0 → **no candidate** |
+| IDSWAP script | `work/scripts/identity_swap_detector.py` | discontinuity scan + event KDTree stitch + group-aware binary detector |
+| IDSWAP metrics / fold / topk / bootstrap | `work/reports/idswap_{metrics,per_fold,topk,bootstrap}.csv` | tracked; two-run byte-identical (TRAIN-only eval) |
+| IDSWAP features / scores | `work/reports/idswap_ship_{features,scores}.parquet` | 65k label-free (gitignored) |

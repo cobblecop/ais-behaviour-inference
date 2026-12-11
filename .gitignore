@@ -214,3 +214,9 @@ work/reports/ovr_ship_scores.parquet
 !work/reports/saerens_recovery.csv
 !work/reports/saerens_candidate_distribution.csv
 !work/reports/saerens_metrics.csv
+
+# IDSWAP track-discontinuity detector (TRAIN-only eval, W-IDSWAP-1; features label-free).
+!work/reports/idswap_metrics.csv
+!work/reports/idswap_per_fold.csv
+!work/reports/idswap_topk.csv
+!work/reports/idswap_bootstrap.csv

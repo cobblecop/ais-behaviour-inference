@@ -1,0 +1,5 @@
+model,oof_ap
+idswap_detector,0.0683
+ensemble_identity_swap_baseline,0.0725
+delta,-0.0041
+signal_ci_supported,0.0
