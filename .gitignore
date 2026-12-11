@@ -74,6 +74,18 @@ outputs/*
 !work/reports/ensemble_bootstrap.csv
 !work/reports/ensemble_fusion.csv
 !work/reports/ensemble_manifest.csv
+# G8-EVAL-FUSION evaluation tables (tiny; TRAIN-only labels for evaluation, label-free features,
+# same waiver discipline as the baseline/G6 CSVs). The OOF probability parquets stay ignored.
+!work/reports/g8_eval_metrics.csv
+!work/reports/g8_eval_per_class.csv
+!work/reports/g8_eval_fold_metrics.csv
+!work/reports/g8_eval_bootstrap.csv
+!work/reports/g8_confusion_all.csv
+!work/reports/g8_fusion_metrics.csv
+!work/reports/g8_fusion_per_class.csv
+!work/reports/g8_fusion_fold_metrics.csv
+!work/reports/g8_fusion_domain.csv
+!work/reports/g8_fusion_bootstrap.csv
 
 # --- Python / env ---------------------------------------------------------
 __pycache__/

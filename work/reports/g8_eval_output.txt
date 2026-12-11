@@ -1,0 +1,127 @@
+
+==============================================================================
+G8-EVAL — Group 8 OOD value on LGBM-A (SEED=20261210)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: train_labels.csv read as TARGET + evaluation reference for TRAIN ships only
+        (no label-derived feature, no prior, no threshold, no leaderboard, no token)
+
+==============================================================================
+1. feature sets (FE1 gate + Group 8 relativised contract, DROP never)
+==============================================================================
+  FE1 : KEEP=53 REL=55 DROP=7 -> 108
+  G8  : RELATIVISE_ALL=27 (24 emb + 3 recon), AUXILIARY=8 (7 ptype + discrepancy) -> 35 relativised
+  G8 source rows=65000 (AS=25000, BB=40000); split/domain never model inputs
+  aligned Group 8 rows=65000 (train=25000)
+
+==============================================================================
+2. target (TRAIN ships only) and C1 fold sets (consumed verbatim)
+==============================================================================
+  n_train=25000 classes=18; label counts: cargo_transit=4441, trawling=3466, tanker_transit=3461, at_anchor=2837, longlining=2086, purse_seining=1723, research_survey=1090, rendezvous_wait=1009, drifting_breakdown=757, unlicensed_fishing=708, fuel_transfer=634, catch_transshipment=595, going_dark=579, mpa_fishing=542, gps_spoofing=459, sanctions_tanker=438, rescue_assist=97, identity_swap=78
+  primary : 0=5000, 1=5000, 2=5000, 3=5000, 4=5000
+  region  : 0=5835, 1=6068, 2=2954, 3=4781, 4=5362
+  temporal: 0=19527, 1=5473
+  grouping: ship-level outer folds; encounter components kept together by C1 (pairwise/encounter labels never used; partner labels never read)
+
+==============================================================================
+3. OOF predictions on every C1 fold set (LGBM-A path, identical A/B hyperparameters)
+==============================================================================
+  feature counts: A=108, B=143
+  primary  fold 0: n_train=20000 n_val=5000 A/B done
+  primary  fold 1: n_train=20000 n_val=5000 A/B done
+  primary  fold 2: n_train=20000 n_val=5000 A/B done
+  primary  fold 3: n_train=20000 n_val=5000 A/B done
+  primary  fold 4: n_train=20000 n_val=5000 A/B done
+  region   fold 0: n_train=19165 n_val=5835 A/B done
+  region   fold 1: n_train=18932 n_val=6068 A/B done
+  region   fold 2: n_train=22046 n_val=2954 A/B done
+  region   fold 3: n_train=20219 n_val=4781 A/B done
+  region   fold 4: n_train=19638 n_val=5362 A/B done
+  temporal fold 0: n_train=5473 n_val=19527 A/B done
+  temporal fold 1: n_train=19527 n_val=5473 A/B done
+
+==============================================================================
+4. OOF metrics per fold set (macro-F1 is the decision metric; argmax)
+==============================================================================
+fold_set variant  oof_macro_f1  oof_top1     n  n_features  d_macro_f1_B_minus_A
+ primary       A        0.3294    0.4659 25000         108               -0.0053
+ primary       B        0.3241    0.4666 25000         143               -0.0053
+  region       A        0.3235    0.4658 25000         108               -0.0002
+  region       B        0.3233    0.4695 25000         143               -0.0002
+temporal       A        0.3123    0.4781 25000         108               -0.0012
+temporal       B        0.3111    0.4808 25000         143               -0.0012
+
+  per-class F1 delta (B - A) by fold set:
+fold_set             primary  region  temporal
+class                                         
+at_anchor             0.0079  0.0013    0.0102
+cargo_transit        -0.0050 -0.0006    0.0016
+catch_transshipment   0.0011  0.0189    0.0006
+drifting_breakdown    0.0168 -0.0065   -0.0053
+fuel_transfer         0.0114 -0.0076    0.0166
+going_dark            0.0101  0.0214    0.0083
+gps_spoofing         -0.0299 -0.0131   -0.0113
+identity_swap        -0.0247 -0.0491    0.0000
+longlining           -0.0112  0.0024    0.0173
+mpa_fishing          -0.0163 -0.0117    0.0047
+purse_seining         0.0005  0.0049    0.0081
+rendezvous_wait      -0.0382  0.0197   -0.0302
+rescue_assist        -0.0114  0.0049   -0.0507
+research_survey      -0.0126  0.0176   -0.0153
+sanctions_tanker      0.0074  0.0108    0.0183
+tanker_transit        0.0062 -0.0032   -0.0084
+trawling              0.0002  0.0016   -0.0015
+unlicensed_fishing   -0.0077 -0.0155    0.0148
+
+  per-fold macro-F1:
+variant             A       B
+fold_set fold                
+primary  0     0.3291  0.3264
+         1     0.3460  0.3198
+         2     0.3423  0.3326
+         3     0.3105  0.3258
+         4     0.3160  0.3117
+region   0     0.3309  0.3219
+         1     0.3367  0.3269
+         2     0.3151  0.3246
+         3     0.2971  0.3041
+         4     0.3009  0.3170
+temporal 0     0.3057  0.3051
+         1     0.3288  0.3256
+
+==============================================================================
+5. confusion by fold set (variant B; A in the same long CSV)
+==============================================================================
+
+==============================================================================
+6. paired ship-level bootstrap (1000 resamples, SEED=20261210) on macro-F1 delta
+==============================================================================
+fold_set comparison  delta_mean   ci_lo  ci_hi  p_delta_le_0  n_boot
+ primary        B-A     -0.0054 -0.0127 0.0018         0.920    1000
+  region        B-A     -0.0002 -0.0083 0.0080         0.514    1000
+temporal        B-A     -0.0013 -0.0083 0.0053         0.633    1000
+
+==============================================================================
+7. artifacts (OOF probabilities; label-free features, TRAIN-only labels)
+==============================================================================
+  work/reports/g8_oof_primary_a.parquet  shape=(25000, 22)  md5=11fd47bcfbe2a81eacc82bc0d8b5159c
+  work/reports/g8_oof_primary_b.parquet  shape=(25000, 22)  md5=8f9fd644343a16606d05a87faadfc159
+  work/reports/g8_oof_region_a.parquet  shape=(25000, 22)  md5=9c0a33840b1cd3802cbeb227a5b4fa55
+  work/reports/g8_oof_region_b.parquet  shape=(25000, 22)  md5=1affe2567881ac74dbe03014d2583037
+  work/reports/g8_oof_temporal_a.parquet  shape=(25000, 22)  md5=e96074ebdade2b35360298e0bc328bf1
+  work/reports/g8_oof_temporal_b.parquet  shape=(25000, 22)  md5=b6e3311c50c40ef16b5b62cbae2ebecd
+
+==============================================================================
+8. self-checks
+==============================================================================
+  [PASS] feature counts A/B = {'A': 108, 'B': 143} (expected 108/143)
+  [PASS] no Group 8 column shadowing an FE1 column
+  [PASS] split/domain are not model inputs
+  [PASS] hard DROP guard: no FE1 DROP selected
+  [PASS] primary/A: probabilities sum to 1
+  [PASS] primary/B: probabilities sum to 1
+  [PASS] region/A: probabilities sum to 1
+  [PASS] region/B: probabilities sum to 1
+  [PASS] temporal/A: probabilities sum to 1
+  [PASS] temporal/B: probabilities sum to 1
+  [PASS] OOF covers all TRAIN ships: n=25000

@@ -208,6 +208,27 @@ bootstrap 95 % CIs spanning 0 (B−A [−0.0047, +0.0091], C−A [−0.0047, +0.
 and put Section 5 into thresholds / rare-class detectors.** Two full runs are byte-identical
 (OOF parquets `11fd47bc…` / `5422b17a…` / `fdc33dd8…`).
 
+### G8-EVAL-FUSION artifacts (Group 8 OOD value + small CORAL/DANN tabular fusion)
+
+| artifact | path | notes |
+|---|---|---|
+| G8-EVAL-FUSION task spec | `work/specs/G8_EVAL_FUSION_spec.md` | copy of record |
+| **G8-EVAL-FUSION report** | `work/reports/G8_EVAL_FUSION_report.md` | **authoritative** — Stage 1 OOD table over primary/region/temporal, per-class deltas, paired bootstrap, Stage 2 CORAL/DANN table, domain AUC, honest recommendation, E1–E10, label-free/transductive caveat, determinism |
+| Stage 1 script | `work/scripts/g8_eval.py` | LGBM-A FE1-only vs FE1 + `relativise_group8()` over the three C1 fold sets; identical hyperparameters/seed/weights |
+| Stage 2 script | `work/scripts/g8_fusion.py` | small deterministic CPU MLP (no-adapt / CORAL / DANN) on FE1 + 27 relativised Group 8 primary columns; BB pool as label-free target |
+| Stage 1 metrics | `work/reports/g8_eval_metrics.csv` · `g8_eval_per_class.csv` · `g8_eval_fold_metrics.csv` · `g8_eval_bootstrap.csv` · `g8_confusion_all.csv` | **tracked** (TRAIN-only evaluation; DIAGNOSTIC) |
+| Stage 2 metrics | `work/reports/g8_fusion_metrics.csv` · `g8_fusion_per_class.csv` · `g8_fusion_fold_metrics.csv` · `g8_fusion_domain.csv` · `g8_fusion_bootstrap.csv` | **tracked** (TRAIN-only evaluation; DIAGNOSTIC) |
+| raw outputs | `work/reports/g8_eval_output.txt` · `work/reports/g8_fusion_output.txt` | deterministic logs, all self-checks PASS |
+| OOF probabilities | `work/reports/g8_oof_{primary,region,temporal}_{a,b}.parquet` | 25,000 × 22 each — regenerable; gitignored |
+
+**G8 headline:** with LGBM-A held fixed, adding the relativised Group 8 block is neutral-to-negative
+OOD — primary **0.3294 → 0.3241**, region 0.3235 → 0.3233, temporal 0.3123 → 0.3111; every
+bootstrap CI spans 0 and rare-class gains are paid for by broad losses (`gps_spoofing`,
+`identity_swap`, `rendezvous_wait`). The small CORAL/DANN MLP reaches only 0.2793 / 0.2760
+(primary / region) and adaptation does not close the ~0.05 gap to LGBM-A. **Recommendation: drop
+Group 8, keep LGBM-A, move to Section 5.** Stage 1 two runs byte-identical; Stage 2 metric files
+identical across two runs.
+
 ### BASE — validated tabular baseline + submission (Section 4)
 
 | artifact | path | notes |

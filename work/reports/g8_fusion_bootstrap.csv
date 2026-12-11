@@ -1,0 +1,7 @@
+fold_set,comparison,delta_mean,ci_lo,ci_hi,p_delta_le_0,n_boot
+primary,mlp-lgbm_a,-0.05,-0.06,-0.0401,1.0,1000
+primary,coral-lgbm_a,-0.0549,-0.0649,-0.0454,1.0,1000
+primary,dann-lgbm_a,-0.0519,-0.0616,-0.0423,1.0,1000
+region,mlp-lgbm_a,-0.0475,-0.0578,-0.0384,1.0,1000
+region,coral-lgbm_a,-0.0498,-0.0604,-0.0404,1.0,1000
+region,dann-lgbm_a,-0.0493,-0.0599,-0.0402,1.0,1000

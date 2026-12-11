@@ -1,0 +1,9 @@
+fold_set,variant,oof_macro_f1,oof_top1,n,n_features
+primary,mlp,0.2793,0.3577,25000,135
+primary,coral,0.2743,0.3551,25000,135
+primary,dann,0.2773,0.3611,25000,135
+primary,lgbm_a,0.3294,,25000,108
+region,mlp,0.276,0.3644,25000,135
+region,coral,0.2737,0.3534,25000,135
+region,dann,0.2742,0.3543,25000,135
+region,lgbm_a,0.3235,,25000,108

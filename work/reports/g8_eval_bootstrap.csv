@@ -1,0 +1,4 @@
+fold_set,comparison,delta_mean,ci_lo,ci_hi,p_delta_le_0,n_boot
+primary,B-A,-0.0054,-0.0127,0.0018,0.92,1000
+region,B-A,-0.0002,-0.0083,0.008,0.514,1000
+temporal,B-A,-0.0013,-0.0083,0.0053,0.633,1000

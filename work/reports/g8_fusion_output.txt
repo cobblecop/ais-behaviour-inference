@@ -1,0 +1,82 @@
+
+==============================================================================
+G8-FUSION — tabular CORAL/DANN on FE1 + relativised Group 8 (SEED=20261210)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+config: {'hidden': (64, 32), 'dropout': 0.2, 'lr': 0.001, 'weight_decay': 0.0001, 'batch': 512, 'max_epochs': 60, 'patience': 10, 'coral_weight': 1.0, 'dann_max': 0.5}
+folds : ['primary', 'region'] (C1 files consumed verbatim; no random CV)
+labels: train_labels.csv TARGET + evaluation reference only (TRAIN ships, 25,000)
+  AS train=25000  BB target pool=40000  features=53 KEEP + 55 REL + 27 G8 = 135
+  primary  fold 0: trained ('mlp', 'coral', 'dann') (val macro-F1: mlp=0.2687, coral=0.2730, dann=0.2718)
+  primary  fold 1: trained ('mlp', 'coral', 'dann') (val macro-F1: mlp=0.2884, coral=0.2877, dann=0.2924)
+  primary  fold 2: trained ('mlp', 'coral', 'dann') (val macro-F1: mlp=0.2642, coral=0.2696, dann=0.2725)
+  primary  fold 3: trained ('mlp', 'coral', 'dann') (val macro-F1: mlp=0.2831, coral=0.2922, dann=0.2941)
+  primary  fold 4: trained ('mlp', 'coral', 'dann') (val macro-F1: mlp=0.2778, coral=0.2653, dann=0.2686)
+  region   fold 0: trained ('mlp', 'coral', 'dann') (val macro-F1: mlp=0.2788, coral=0.2725, dann=0.2731)
+  region   fold 1: trained ('mlp', 'coral', 'dann') (val macro-F1: mlp=0.2480, coral=0.2449, dann=0.2470)
+  region   fold 2: trained ('mlp', 'coral', 'dann') (val macro-F1: mlp=0.2396, coral=0.2493, dann=0.2581)
+  region   fold 3: trained ('mlp', 'coral', 'dann') (val macro-F1: mlp=0.2600, coral=0.2624, dann=0.2583)
+  region   fold 4: trained ('mlp', 'coral', 'dann') (val macro-F1: mlp=0.2682, coral=0.2722, dann=0.2745)
+
+==============================================================================
+results — AS OOD OOF macro-F1 per fold set
+==============================================================================
+fold_set variant  oof_macro_f1  oof_top1     n  n_features
+ primary     mlp        0.2793    0.3577 25000         135
+ primary   coral        0.2743    0.3551 25000         135
+ primary    dann        0.2773    0.3611 25000         135
+ primary  lgbm_a        0.3294       NaN 25000         108
+  region     mlp        0.2760    0.3644 25000         135
+  region   coral        0.2737    0.3534 25000         135
+  region    dann        0.2742    0.3543 25000         135
+  region  lgbm_a        0.3235       NaN 25000         108
+
+  per-fold macro-F1:
+variant         coral    dann     mlp
+fold_set fold                        
+primary  0     0.2730  0.2718  0.2687
+         1     0.2877  0.2924  0.2884
+         2     0.2696  0.2725  0.2642
+         3     0.2922  0.2941  0.2831
+         4     0.2653  0.2686  0.2778
+region   0     0.2725  0.2731  0.2788
+         1     0.2449  0.2470  0.2480
+         2     0.2493  0.2581  0.2396
+         3     0.2624  0.2583  0.2600
+         4     0.2722  0.2745  0.2682
+
+  domain diagnostic (label-free):
+                  domain_auc  bb_conf_mean  bb_entropy_mean  best_epoch
+fold_set variant                                                       
+primary  coral        0.6811        0.3501           1.7295         8.8
+         dann         0.7223        0.3508           1.7235         8.6
+         mlp          0.6964        0.3520           1.7215         9.4
+region   coral        0.8341        0.3815           1.6118        14.6
+         dann         0.8260        0.3840           1.6039        14.8
+         mlp          0.8237        0.3574           1.6901         9.8
+
+==============================================================================
+paired ship-level bootstrap vs LGBM-A (1000 resamples, SEED=20261210)
+==============================================================================
+fold_set   comparison  delta_mean   ci_lo   ci_hi  p_delta_le_0  n_boot
+ primary   mlp-lgbm_a     -0.0500 -0.0600 -0.0401           1.0    1000
+ primary coral-lgbm_a     -0.0549 -0.0649 -0.0454           1.0    1000
+ primary  dann-lgbm_a     -0.0519 -0.0616 -0.0423           1.0    1000
+  region   mlp-lgbm_a     -0.0475 -0.0578 -0.0384           1.0    1000
+  region coral-lgbm_a     -0.0498 -0.0604 -0.0404           1.0    1000
+  region  dann-lgbm_a     -0.0493 -0.0599 -0.0402           1.0    1000
+
+compute: 296.1 s wall on CPU (torch threads=1)
+
+==============================================================================
+self-checks
+==============================================================================
+  [PASS] AS training rows = 25000
+  [PASS] BB unlabelled target pool = 40000
+  [PASS] primary/mlp: probabilities sum to 1
+  [PASS] primary/coral: probabilities sum to 1
+  [PASS] primary/dann: probabilities sum to 1
+  [PASS] region/mlp: probabilities sum to 1
+  [PASS] region/coral: probabilities sum to 1
+  [PASS] region/dann: probabilities sum to 1
+  [PASS] split/domain are never model inputs
