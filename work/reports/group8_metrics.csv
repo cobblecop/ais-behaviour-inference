@@ -1,0 +1,12 @@
+metric,value
+n_ships,65000.000000
+n_features,35.000000
+ae_final_masked_mse,1.202479
+ae_params,135635.000000
+type_oof_acc,0.890246
+type_mean_p_recorded,0.849936
+adv_auc_mean,0.961912
+adv_auc_std,0.001730
+keep,23.000000
+relativise,12.000000
+drop,0.000000

@@ -228,6 +228,34 @@ off-grid licences — W1 masking — plus 8 with no in-grid ping). Exactly **10*
 contain NaN (6 non-licence + 4 dynamic licence shares). E7 caveat: dt/gap features read raw pings,
 so ~1.0 % of steps are dt=0 (per-ship `dt_med` shifts ≤ 0.5 % when de-duplicated).
 
+### GROUP8 artifacts (Groups 8a/8b/8c — LABEL-FREE learned representations)
+
+| artifact | path | notes |
+|---|---|---|
+| GROUP8 task spec | `work/specs/GROUP8_spec.md` | copy of record (kernel authoring) |
+| GROUP8 review spec | `work/specs/GROUP8_REVIEW_spec.md` | copy of record |
+| GROUP8-FETCH task spec | `work/specs/GROUP8_FETCH_spec.md` | copy of record (this fetch) |
+| GROUP8 kernel source | `work/kaggle/group8_kernel.py` | private Kaggle kernel `noelsams/dark-fleet-group8` (owned by the GROUP8/KAGGLE_PUSH work, not this commit) |
+| **GROUP8-FETCH report** | `work/reports/GROUP8_RESULTS.md` | **authoritative** — downloaded run summary, shift audit, determinism, flags |
+| GROUP8 kernel report | `work/reports/GROUP8_report.md` | kernel narrative, verbatim copy of the run output |
+| **learned block manifest** | `work/features/fe_group8_manifest.csv` | **tracked** 35 rows: feature, group, KEEP/RELATIVISE/DROP, source, KS, PSI, `auc_alone` |
+| learned block | `work/kaggle/out/fe_group8.parquet` | 65,000 × 38 (3 keys + 35 features), 14.3 MB — **not tracked**, stays in `out/` |
+| metrics | `work/reports/group8_metrics.csv` | **tracked** headline metrics (AE MSE, params, registry-type OOF acc, adversarial AUC, KEEP/RELATIVISE/DROP) |
+| shift metrics | `work/reports/group8_shift_metrics.csv` | **tracked** per-feature KS / PSI / single-feature AUC |
+| kernel raw output | `work/reports/group8_output.txt` | verbatim deterministic log, all 9 self-checks PASS |
+
+**GROUP8 headline:** masked-ping autoencoder (Conv1d→BiGRU→24-d bottleneck→BiGRU decoder,
+135,635 params, 15 epochs, CPU, SEED 20261210) over 11 channels × 64 steps, transductive on
+all 65k ships → **65,000 × 35** features = 24 embeddings + 3 reconstruction errors + 7
+registry-type probabilities + `type_discrepancy`. Auxiliary registry-`vessel_type` model
+(40 as-of features) reaches **5-fold OOF accuracy 0.8902**; AS-vs-BB adversarial AUC over the
+learned block is **0.9619 ± 0.0017**, giving **KEEP 23 · RELATIVISE 12 · DROP 0**. Nothing in
+the block is dropped, so the region-carrying dimensions (`emb_04` KS 0.309 / PSI 0.588 /
+AUC 0.696, three reconstruction errors at PSI 0.52–1.66) remain in the block and must be
+relativised per sea downstream. The block is strictly **label-free** — no challenge labels,
+the registry `vessel_type` is the only supervised target — but it is transductive, so CV
+reusing it can be optimistic. Parquet MD5 `fdcb39e…` matches the run's own log.
+
 **C3 headline (post-C3-FIX, all members at seed 20261210 and all 36 features):** standard OOF
 macro-F1 **0.3160** (balanced weights; uniform 0.2968) on the C1 primary folds; pre-registered
 clean-subset macro-F1 **0.8333** at p≥0.7 (n=2,515, 10.1 %) — diagnostic and optimistic, never used

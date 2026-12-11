@@ -29,6 +29,11 @@ outputs/*
 # FE2 audit tables (tiny, label-free)
 !work/reports/fe2_symmetry.csv
 !work/reports/fe2_shift.csv
+# GROUP8 learned block (Group 8a/8b/8c, label-free): manifest + metrics tracked; the
+# 14 MB parquet stays in work/kaggle/out and is covered by the *.parquet rule above.
+!work/features/fe_group8_manifest.csv
+!work/reports/group8_metrics.csv
+!work/reports/group8_shift_metrics.csv
 # BASE evaluation tables (tiny; metrics on TRAIN labels only, same waiver as C3's metrics CSVs)
 !work/reports/baseline_metrics.csv
 !work/reports/baseline_per_class.csv

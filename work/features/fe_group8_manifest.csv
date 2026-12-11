@@ -1,0 +1,36 @@
+feature,group,decision,source,ks,psi,auc_alone,note
+emb_00,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.020350,0.005313,0.502887,low shift: usable as-is
+emb_01,8a-embedding,RELATIVISE,"masked-ping AE bottleneck (transductive, label-free)",0.195110,0.306730,0.632803,region-like: per-sea use recommended
+emb_02,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.042730,0.013756,0.520204,low shift: usable as-is
+emb_03,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.128675,0.128987,0.597211,low shift: usable as-is
+emb_04,8a-embedding,RELATIVISE,"masked-ping AE bottleneck (transductive, label-free)",0.309365,0.588295,0.695678,region-like: per-sea use recommended
+emb_05,8a-embedding,RELATIVISE,"masked-ping AE bottleneck (transductive, label-free)",0.208365,0.253760,0.636991,region-like: per-sea use recommended
+emb_06,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.019055,0.008493,0.503532,low shift: usable as-is
+emb_07,8a-embedding,RELATIVISE,"masked-ping AE bottleneck (transductive, label-free)",0.159145,0.149279,0.610170,region-like: per-sea use recommended
+emb_08,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.079855,0.042666,0.542403,low shift: usable as-is
+emb_09,8a-embedding,RELATIVISE,"masked-ping AE bottleneck (transductive, label-free)",0.152550,0.125238,0.596383,region-like: per-sea use recommended
+emb_10,8a-embedding,RELATIVISE,"masked-ping AE bottleneck (transductive, label-free)",0.245665,0.788216,0.634194,region-like: per-sea use recommended
+emb_11,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.041045,0.025498,0.506171,low shift: usable as-is
+emb_12,8a-embedding,RELATIVISE,"masked-ping AE bottleneck (transductive, label-free)",0.165785,0.348001,0.561594,region-like: per-sea use recommended
+emb_13,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.125285,0.086186,0.580086,low shift: usable as-is
+emb_14,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.143165,0.133064,0.603069,low shift: usable as-is
+emb_15,8a-embedding,RELATIVISE,"masked-ping AE bottleneck (transductive, label-free)",0.190005,0.268231,0.633821,region-like: per-sea use recommended
+emb_16,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.113470,0.115951,0.583895,low shift: usable as-is
+emb_17,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.123500,0.106726,0.569046,low shift: usable as-is
+emb_18,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.054065,0.025089,0.536965,low shift: usable as-is
+emb_19,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.082815,0.078333,0.523688,low shift: usable as-is
+emb_20,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.077455,0.038380,0.531536,low shift: usable as-is
+emb_21,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.090475,0.068219,0.545780,low shift: usable as-is
+emb_22,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.053910,0.075530,0.513755,low shift: usable as-is
+emb_23,8a-embedding,KEEP,"masked-ping AE bottleneck (transductive, label-free)",0.123740,0.094355,0.569732,low shift: usable as-is
+recon_err_mean,8b-reconstruction,RELATIVISE,masked-ping AE reconstruction error,0.323505,1.425821,0.620780,region-like: per-sea use recommended
+recon_err_p95,8b-reconstruction,RELATIVISE,masked-ping AE reconstruction error,0.357215,1.661492,0.632229,region-like: per-sea use recommended
+recon_err_max,8b-reconstruction,RELATIVISE,masked-ping AE reconstruction error,0.151575,0.516421,0.578687,region-like: per-sea use recommended
+ptype_fishing,8c-registry-type,RELATIVISE,OOF registry-type model (vessels.csv vessel_type),0.154860,0.170955,0.586301,region-like: per-sea use recommended
+ptype_cargo,8c-registry-type,KEEP,OOF registry-type model (vessels.csv vessel_type),0.048150,0.017851,0.529820,low shift: usable as-is
+ptype_tanker,8c-registry-type,KEEP,OOF registry-type model (vessels.csv vessel_type),0.060760,0.028904,0.539920,low shift: usable as-is
+ptype_research,8c-registry-type,KEEP,OOF registry-type model (vessels.csv vessel_type),0.018165,0.002046,0.505666,low shift: usable as-is
+ptype_reefer,8c-registry-type,KEEP,OOF registry-type model (vessels.csv vessel_type),0.030800,0.007312,0.512489,low shift: usable as-is
+ptype_bunker,8c-registry-type,KEEP,OOF registry-type model (vessels.csv vessel_type),0.090620,0.044234,0.560354,low shift: usable as-is
+ptype_tug,8c-registry-type,KEEP,OOF registry-type model (vessels.csv vessel_type),0.090100,0.053711,0.561235,low shift: usable as-is
+type_discrepancy,8c-registry-type,KEEP,OOF registry-type model (vessels.csv vessel_type),0.024745,0.008645,0.507836,low shift: usable as-is

@@ -1,0 +1,117 @@
+
+==============================================================================
+GROUP8 — LABEL-FREE learned representations (full-65k)
+==============================================================================
+input=/kaggle/input/dark-fleet-group8-data  output=/kaggle/working
+SEED=20261210  SEQ_LEN=64  EMB_DIM=24  MASK_RATIO=0.15  BATCH=128  EPOCHS=15  torch=2.11.0+cpu (threads=4, deterministic)
+  This run never opens the challenge label file and creates no label-derived artifact.
+
+==============================================================================
+0. input integrity (E4/E5) and label-free self-scan
+==============================================================================
+  forbidden-token scan of this script (challenge label file / placeholder submission): CLEAN
+  /kaggle/input listing: ['/kaggle/input/datasets']
+  resolved input dir from mount: /kaggle/input/datasets/noelsams/dark-fleet-group8-data
+  resolved input dir = /kaggle/input/datasets/noelsams/dark-fleet-group8-data
+  input MD5s all match the A1 baseline: True
+
+==============================================================================
+1. trajectories -> raw step sequences (E6 masked, E7 dedup first)
+==============================================================================
+  train      pings(after dedup)=4,493,108  ships=25,000  valid steps mean=63.0  truncated=23,453
+  unlabelled pings(after dedup)=3,140,379  ships=25,000  valid steps mean=61.2  truncated=20,951
+  test       pings(after dedup)=1,879,627  ships=15,000  valid steps mean=61.3  truncated=12,642
+
+==============================================================================
+2. robust normalisation (global quantiles over the sequence steps fed to the model)
+==============================================================================
+  dt_hr              median=+0.21107  iqr=0.19306
+  step_km            median=+1.07138  iqr=1.16243
+  dsog               median=+0.00000  iqr=0.40000
+  dcog               median=+0.00000  iqr=7.80003
+  hdg_minus_cog      median=+0.00000  iqr=5.20001
+  sog_minus_current  median=+4.14690  iqr=7.69249
+  receiver_t         median=+0.00000  iqr=1.00000
+  rssi               median=-101.80000  iqr=33.40000
+  log_dshore         median=+4.51415  iqr=2.64129
+  log_depth          median=+6.37161  iqr=4.30040
+  nav_status         median=+0.00000  iqr=0.06667
+  valid steps=4,025,420  NaN/missing share before fill=0.0080 (normalised to 0 = median)
+  total ships=65,000  tensor=(65000, 64, 11) (183.0 MB)
+
+==============================================================================
+3. self-supervised masked-ping reconstruction (1D-CNN + BiGRU, CPU)
+==============================================================================
+  epoch  1/15  masked-MSE 1.250658  batches 508  (120.8s)
+  epoch  2/15  masked-MSE 1.221982  batches 508  (120.0s)
+  epoch  3/15  masked-MSE 1.221226  batches 508  (119.4s)
+  epoch  4/15  masked-MSE 1.216477  batches 508  (119.0s)
+  epoch  5/15  masked-MSE 1.213956  batches 508  (119.9s)
+  epoch  6/15  masked-MSE 1.215628  batches 508  (118.0s)
+  epoch  7/15  masked-MSE 1.212633  batches 508  (117.4s)
+  epoch  8/15  masked-MSE 1.211433  batches 508  (117.8s)
+  epoch  9/15  masked-MSE 1.211727  batches 508  (118.6s)
+  epoch 10/15  masked-MSE 1.208097  batches 508  (118.8s)
+  epoch 11/15  masked-MSE 1.207849  batches 508  (119.6s)
+  epoch 12/15  masked-MSE 1.205174  batches 508  (120.1s)
+  epoch 13/15  masked-MSE 1.209678  batches 508  (119.0s)
+  epoch 14/15  masked-MSE 1.204155  batches 508  (119.0s)
+  epoch 15/15  masked-MSE 1.202479  batches 508  (120.1s)
+  embeddings (65000, 24)  model params=135,635
+  recon_err per-ship mean of mean=1.24305  mean of p95=2.15931  mean of max=3.31168
+
+==============================================================================
+4. auxiliary registry-type model (target = vessels.csv vessel_type, NOT the label)
+==============================================================================
+  port_calls: 97,461 rows -> 97,461 joining a known ship -> 84,665 kept with departure < track_start
+  fold 1: 7-class registry-type accuracy 0.8908  (n_val=13000)
+  fold 2: 7-class registry-type accuracy 0.8872  (n_val=13000)
+  fold 3: 7-class registry-type accuracy 0.8931  (n_val=13000)
+  fold 4: 7-class registry-type accuracy 0.8947  (n_val=13000)
+  fold 5: 7-class registry-type accuracy 0.8855  (n_val=13000)
+  features=40  OOF 7-class accuracy=0.8902  mean P(recorded)=0.8499
+  recorded registry distribution: {'fishing': 26837, 'cargo': 14703, 'tanker': 13253, 'research': 6319, 'reefer': 2202, 'bunker': 1059, 'tug': 627}
+
+==============================================================================
+5. assemble per-ship feature table
+==============================================================================
+  feature columns=35 (24 emb + 3 recon + 7 type probs + 1 discrepancy)
+
+==============================================================================
+6. shift audit of the learned block (AS vs BB, seeded adversarial AUC)
+==============================================================================
+  adversarial AS-vs-BB AUC (5-fold, learned block only): 0.9619 +/- 0.0017  folds=[0.9604, 0.9605, 0.9606, 0.9645, 0.9635]
+  KEEP        23
+  RELATIVISE  12
+  DROP         0
+    most region-like: emb_04               ks=0.309 psi=0.588 auc_alone=0.696 -> RELATIVISE
+    most region-like: emb_05               ks=0.208 psi=0.254 auc_alone=0.637 -> RELATIVISE
+    most region-like: emb_10               ks=0.246 psi=0.788 auc_alone=0.634 -> RELATIVISE
+    most region-like: emb_15               ks=0.190 psi=0.268 auc_alone=0.634 -> RELATIVISE
+    most region-like: emb_01               ks=0.195 psi=0.307 auc_alone=0.633 -> RELATIVISE
+
+==============================================================================
+7. manifest
+==============================================================================
+
+==============================================================================
+8. writes + self-checks
+==============================================================================
+  [PASS] ship_id unique
+  [PASS] exactly 65,000 ships (got 65000)
+  [PASS] split counts 25000/25000/15000
+  [PASS] normalised sequence tensor finite
+  [PASS] every ship keeps >= 8 valid steps
+  [PASS] embeddings + recon errors finite
+  [PASS] registry-type probabilities sum to 1
+  [PASS] no NaN in the feature block
+  [PASS] manifest covers every feature column
+  wrote /kaggle/working/fe_group8.parquet (14.26 MB) md5=fdcb39eed550914fa78d4b67cab8291b
+  wrote /kaggle/working/fe_group8_manifest.csv  rows=35
+  wrote /kaggle/working/GROUP8_report.md
+
+RESULT: all checks passed
+
+==============================================================================
+end
+==============================================================================
