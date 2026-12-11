@@ -179,3 +179,10 @@ work/reports/ovr_ship_scores.parquet
 
 # Stray zero-byte file named '-l' that some tooling recreates in the repo root; never tracked.
 -l
+
+# ANCHOR submodel (TRAIN-label evaluation only, W-ANCHOR-1; features label-free).
+!work/reports/anchor_metrics.csv
+!work/reports/anchor_target_class.csv
+!work/reports/anchor_confusion.csv
+!work/reports/anchor_bootstrap.csv
+!work/reports/anchor_alphas.csv

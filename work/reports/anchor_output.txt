@@ -1,0 +1,32 @@
+
+==============================================================================
+ANCHOR — targeted at_anchor submodel (SEED=20261210)
+==============================================================================
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/ensemble_add_weighted_test_probs.parquet md5=d3fbf201da563cc9014acf79b59a3c77
+input : work/features/fe1_base.parquet md5=4374f2a888df620809202e1e633737af
+input : work/features/fe1_raw_components.parquet md5=075ef5b555fee5136717d3c513f2f0ec
+input : work/features/fe2_encounter.parquet md5=160eeabd475bb0b9de75197a779076be
+input : work/reports/conflearn_cleaned_labels.csv md5=092d5c5af990697ae3a533a8bddf27f6
+input : work/reports/c1_folds_primary.csv md5=308692262a649f54e06b16fe08d1bb02
+train candidates (base argmax == at_anchor): 3795 of 25000
+candidate true labels: at_anchor=2240, rendezvous_wait=610, drifting_breakdown=461, fuel_transfer=396, other=88
+
+==============================================================================
+1. nested outer folds: specialist + alpha tuning (inner leave-one-fold-out)
+==============================================================================
+  fold 0: candidates=775 alpha=0.2 base=0.3834 corrected=0.3849
+  fold 1: candidates=777 alpha=0.6 base=0.3991 corrected=0.3981
+  fold 2: candidates=753 alpha=0.2 base=0.3813 corrected=0.3826
+  fold 3: candidates=727 alpha=0.4 base=0.3644 corrected=0.366
+  fold 4: candidates=763 alpha=0.7 base=0.3597 corrected=0.3615
+nested OOF macro-F1: base=0.3791 corrected=0.3801 (delta +0.0010)
+paired bootstrap vs base: delta=+0.00105 CI=[-0.00011,+0.00234] p>0=0.959
+adopted=False (nested improved AND bootstrap CI excludes 0)
+NOT adopted: no submission_anchor.csv written (nested OOF not CI-improved).
+
+target-class table:
+  at_anchor            n=2837 0.6755 -> 0.6623
+  rendezvous_wait      n=1009 0.3499 -> 0.3625
+  drifting_breakdown   n= 757 0.3456 -> 0.3561
+  fuel_transfer        n= 634 0.3479 -> 0.3562

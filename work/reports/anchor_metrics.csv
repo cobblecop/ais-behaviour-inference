@@ -1,0 +1,5 @@
+model,oof_macro_f1
+base_argmax,0.3791
+anchor_corrected_nested,0.3801
+delta,0.00101
+section5_tuned_reference,0.3844

@@ -1,0 +1,9 @@
+kind,true,at_anchor,rendezvous_wait,drifting_breakdown,fuel_transfer
+base,at_anchor,2240,350,130,77
+base,rendezvous_wait,610,293,31,35
+base,drifting_breakdown,461,2,211,23
+base,fuel_transfer,396,0,38,163
+corrected,at_anchor,2137,397,164,99
+corrected,rendezvous_wait,575,317,39,38
+corrected,drifting_breakdown,439,3,229,26
+corrected,fuel_transfer,380,0,43,174

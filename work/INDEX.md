@@ -497,3 +497,11 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | SECTION5 per-class / fold / multipliers | `work/reports/section5_{per_class,fold_metrics,multipliers}.csv` | per-class F1, per-fold, chosen multipliers + rescue alpha (tracked) |
 | **Final submission** | `outputs/submission.csv` | 15,000 rows, ids == sample order, exact 18 labels (tracked) |
 | Baseline submission | `outputs/submission_baseline.csv` | previous submission, fallback (tracked) |
+
+### ANCHOR artifacts (targeted at_anchor submodel — evaluated, not adopted)
+
+| artifact | path | notes |
+|---|---|---|
+| **ANCHOR report** | `work/reports/ANCHOR_report.md` | nested specialist: 0.3791 → 0.3801, CI spans 0, rejected (Section 5 0.3844 stays) |
+| ANCHOR script | `work/scripts/anchor_submodel.py` | 4-class at_anchor specialist + nested alpha blend |
+| ANCHOR metrics / class / confusion / bootstrap / alphas | `work/reports/anchor_{metrics,target_class,confusion,bootstrap,alphas}.csv` | tracked; two-run byte-identical |
