@@ -573,3 +573,11 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | **SMOTE report** | `work/reports/SMOTE_report.md` | C1 SGKF outer CV; best variant SMOTE+b 0.3586 vs base 0.3791 (CI below 0) → **not adopted** |
 | SMOTE script | `work/scripts/smote_experiment.py` | sampler fit on training folds only; imputation train-fold-only; no inner split |
 | SMOTE variants / per-class / fold / bootstrap / synthetic | `work/reports/smote_{variants,per_class,fold_metrics,bootstrap,synthetic}.csv` | tracked; two-run byte-identical |
+
+### SMOTE-ENS artifacts (fold-internal SMOTE on the Section 5 ensemble — rejected)
+
+| artifact | path | notes |
+|---|---|---|
+| **SMOTE-ENS report** | `work/reports/SMOTE_ENS_report.md` | 4-member ensemble retrained with fold-internal SMOTE + soft cleaned weights: A 0.3844 / B 0.3659 / C 0.3724, CIs below 0 → **not adopted** |
+| SMOTE-ENS script | `work/scripts/smote_ensemble.py` | sampler fit on training folds only; Section 5 nested tuning + seq rescue-only; guarded candidate writer |
+| SMOTE-ENS metrics / per-class / fold / bootstrap / params / synthetic | `work/reports/smote_ens_{metrics,per_class,fold_metrics,bootstrap,params,synthetic}.csv` | tracked |

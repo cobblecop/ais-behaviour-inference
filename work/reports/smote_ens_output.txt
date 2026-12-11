@@ -1,0 +1,70 @@
+
+==============================================================================
+SMOTE-ENS — fold-internal SMOTE ensemble + Section 5 tuning + seq rescue-only
+==============================================================================
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/ensemble_add_weighted_test_probs.parquet md5=d3fbf201da563cc9014acf79b59a3c77
+input : work/reports/section5_multipliers.csv md5=9564c15f2fb761bf30d52ae508129903
+input : work/reports/ovr_ship_scores.parquet md5=544063bd0c78603d5eac2e9024191116
+input : work/reports/conflearn_cleaned_labels.csv md5=092d5c5af990697ae3a533a8bddf27f6
+input : work/reports/c1_folds_primary.csv md5=308692262a649f54e06b16fe08d1bb02
+input : work/kaggle/seq-out/seq_oof_probs.parquet md5=1f556ba985147ad234ae376667535ad1
+input : work/kaggle/seq-out/seq_test_probs.parquet md5=42308eb79406936a0f3095e90765f9e6
+input : work/features/fe1_base.parquet md5=4374f2a888df620809202e1e633737af
+input : work/features/fe1_raw_components.parquet md5=075ef5b555fee5136717d3c513f2f0ec
+input : work/features/fe1_feature_manifest.csv md5=b77126470a799d8b9076d1b8a0a7bd87
+outer CV: c1_folds_primary (primary_sgkf), folds=[0, 1, 2, 3, 4], train=25000, classes=18
+rare counts: identity_swap=78, rescue_assist=97, sanctions_tanker=438, gps_spoofing=459, mpa_fishing=542, unlicensed_fishing=708
+
+==============================================================================
+2. fold-internal SMOTE ensemble (sampler fit on folds != k only)
+==============================================================================
+  fold 0: real=20000 synthetic=5202 (0.260 of train); members fitted
+  fold 1: real=20000 synthetic=5203 (0.260 of train); members fitted
+  fold 2: real=20000 synthetic=5201 (0.260 of train); members fitted
+  fold 3: real=20000 synthetic=5201 (0.260 of train); members fitted
+  fold 4: real=20000 synthetic=5199 (0.260 of train); members fitted
+  fold 0: nested cat weight=0.50
+  fold 1: nested cat weight=0.45
+  fold 2: nested cat weight=0.70
+  fold 3: nested cat weight=0.45
+  fold 4: nested cat weight=0.50
+SMOTE ens argmax OOF   = 0.3639  (nested cat-weight blend)
+SMOTE ens eq4 argmax   = 0.3568  (equal 4-way soft-vote, reference)
+
+==============================================================================
+3. Section 5 nested tuning on the SMOTE ensemble (multipliers + rescue alpha)
+==============================================================================
+  fold 0: raw=0.3634 tuned=0.3610 rescue_alpha=0.2
+  fold 1: raw=0.3819 tuned=0.3875 rescue_alpha=0.0
+  fold 2: raw=0.3614 tuned=0.3633 rescue_alpha=0.3
+  fold 3: raw=0.3493 tuned=0.3516 rescue_alpha=0.3
+  fold 4: raw=0.3545 tuned=0.3545 rescue_alpha=0.0
+B = SMOTE ensemble + Section 5 tuning, nested OOF macro-F1 = 0.3659
+
+==============================================================================
+4. sequence rescue-only selective blend (rescue_assist column only)
+==============================================================================
+  fold 0: rescue beta=1.0 w=1.48
+  fold 1: rescue beta=0.9 w=0.59
+  fold 2: rescue beta=0.9 w=0.59
+  fold 3: rescue beta=0.9 w=0.59
+  fold 4: rescue beta=1.0 w=1.48
+C = B + sequence rescue-only, nested OOF macro-F1 = 0.3724
+
+==============================================================================
+5. comparators — live Section 5 (0.3844), seq rescue-only (0.3879)
+==============================================================================
+A = live Section 5 reconstructed nested OOF = 0.3844 (expect 0.3844)
+B = SMOTE ensemble + Section 5 tuning          = 0.3659 (delta vs A -0.0185)
+C = B + seq rescue-only                        = 0.3724 (delta vs A -0.0121; seq rescue-only reference 0.3879)
+
+==============================================================================
+6. paired bootstrap (1,000, seed 20261210) + adoption rule
+==============================================================================
+  B_smote_ens_vs_section5: delta=-0.01848 CI=[-0.02505,-0.01204] p>0=0.0
+  C_smote_ens_seq_rescue_vs_section5: delta=-0.01207 CI=[-0.01964,-0.00432] p>0=0.0
+adoption rule (C > 0.3844 and CI lo > 0): adopted=False
+not adopted -> no candidate submission written; outputs/submission.csv untouched
+
+A=0.3844 B=0.3659 C=0.3724 adopted=False wall=1325s

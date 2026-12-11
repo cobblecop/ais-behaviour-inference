@@ -1,0 +1,7 @@
+model,oof_macro_f1,oof_top1
+A_section5_live_nested,0.3844,0.5103
+smote_ens_argmax_raw,0.3639,0.4926
+smote_ens_equal4_argmax_raw,0.3568,0.4978
+B_smote_ens_section5_tuned,0.3659,0.4949
+C_smote_ens_seq_rescue,0.3724,0.4941
+adopted,0.0,
