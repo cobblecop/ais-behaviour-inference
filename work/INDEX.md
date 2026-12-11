@@ -312,6 +312,31 @@ single features span **0.456–0.527** (n=32, median 0.500). The AS↔BB gap is
 **multivariate** and cannot be closed by feature pruning — see `C2_report.md` §4. Manifest decisions
 after C2-FIX: **DROP 15 / RELATIVISE 25 / KEEP 11** (`has_imo` DROP, `draught_mean` RELATIVISE).
 
+### PAIRWISE artifacts (edge detectors — identity_swap / rescue_assist / 4-class)
+
+| artifact | authoritative path | status |
+|---|---|---|
+| PAIRWISE task spec | `work/specs/PAIRWISE_spec.md` | copy of record |
+| **PAIRWISE report** | `work/reports/PAIRWISE_report.md` | **authoritative** — edge dataset, B/C/D detectors, honest evaluation, F corrections, E1–E10, W-PAIR-1, determinism |
+| Pairwise pipeline | `work/scripts/pairwise_detectors.py` | deterministic (two runs byte-identical), DuckDB threads=1, LGBM seed 20261210 |
+| Edge dataset (label-free) | `work/features/pairwise_edges.parquet` | 4,560 × 230, **no label/fold column** |
+| Edge feature gate | `work/features/pairwise_edge_manifest.csv` | KEEP 125 · RELATIVISE 62 · DROP 39 (mirrors the FE2 rule at edge scale) |
+| Per-ship detector scores (label-free) | `work/features/pairwise_ship_scores.parquet` | 65,000 × 12; train = OOF, BB = full fit (`score_source`); identity_swap all-NaN |
+| OOF metrics / per-class / folds / coverage / score summary / stitch | `work/reports/pairwise_metrics.csv` + 5 more CSVs | tracked (TRAIN-label waiver, W-PAIR-1) |
+| Edge-level OOF probs (+ TRAIN y) | `work/reports/pairwise_oof_edges.parquet` | gitignored, regenerable |
+| Raw output | `work/reports/pairwise_output.txt` | deterministic log, all checks PASS |
+
+**PAIRWISE headline:** edge unit = unordered pair with ≥ 1 episode at the 1 km FE2 primary
+(4,560 pairs; train↔BB = 0 re-measured). Strict both-endpoint positives: fuel_transfer **59**,
+catch_transshipment **50**, rescue_assist **5**, identity_swap **0**. OOF AP over the C1 folds:
+FT **0.8588** (per-fold 0.66–0.98) and CT **0.7493** (0.61–0.90) — **strong enough to ship as
+Section 5 features** (ship-level precision @ p≥0.5: 0.885 / 0.875); RA is suggestive but
+5 positives cannot train a detector (full-fit BB over-coverage: 40 flagged) — post-processing
+signal at most; **identity_swap is NOT TRAINABLE** (0 positive edges at every threshold; the
+FE2 stitch mechanism fires on 0 of 7,212 episodes) — nothing to ship. FE2 degeneracy code now
+counts `!= 0` (byte-identical re-run, decisions unchanged); G6 §10.1 test↔unlabelled episode
+count corrected 17,407 → **34,733**.
+
 ## Raw audit outputs (`work/reports/`)
 
 `a2_part1_output.txt` … `a2_part6_output.txt`, `check_utc_date_boundary_output.txt`,

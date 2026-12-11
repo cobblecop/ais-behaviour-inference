@@ -683,8 +683,11 @@ def main() -> int:
     # `enc_stitch_gain_*` / `enc_draught_delta_*` through with 4-8 non-zero ships out of 65,000.
     # Now: <= 0.1% non-zero overall, or a low-cardinality flag with <= 100 non-zero ships,
     # can never be learned and is DROPped.
+    # W-PAIR (FE2-FIX 2.1 alignment): the non-zero count is taken on `!= 0`, not on `> 0`,
+    # so signed columns (stitch gain) are not understated; measured counts and the DROP
+    # decisions are unchanged (see FE2_FIX_report.md 2.1).
     nuniq = {c: int(X[c].nunique(dropna=True)) for c in fcols}
-    nz = {c: int((X[c].fillna(0) > 0).sum()) for c in fcols}
+    nz = {c: int((X[c].fillna(0) != 0).sum()) for c in fcols}
     nz_frac = {c: nz[c] / len(X) for c in fcols}
     degen = [c for c in fcols
              if nz_frac[c] <= 1e-3 or (nuniq[c] <= 2 and nz[c] <= 100)]

@@ -1,0 +1,13 @@
+cls,split,n_ships,q50,q90,q99,max,n_ge_05,n_ge_03
+fuel_transfer,train,1957,0.0,0.0,1.0,1.0,122.0,128.0
+fuel_transfer,unlabelled,3934,0.0,0.0,0.9491,1.0,72.0,82.0
+fuel_transfer,test,2310,0.0,0.0,0.9732,1.0,52.0,54.0
+catch_transshipment,train,1957,0.0,0.0,1.0,1.0,104.0,110.0
+catch_transshipment,unlabelled,3934,0.0,0.0,0.9968,0.9999,124.0,130.0
+catch_transshipment,test,2310,0.0,0.0,0.9983,0.9999,86.0,86.0
+rescue_assist,train,1957,0.0,0.0,0.0002,0.9957,6.0,6.0
+rescue_assist,unlabelled,3934,0.0,0.0,0.103,0.9997,28.0,34.0
+rescue_assist,test,2310,0.0,0.0,0.0126,0.9107,12.0,12.0
+identity_swap,train,0,,,,,,
+identity_swap,unlabelled,0,,,,,,
+identity_swap,test,0,,,,,,

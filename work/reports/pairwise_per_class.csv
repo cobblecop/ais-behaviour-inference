@@ -1,0 +1,5 @@
+cls,n_ships_labelled,n_labelled_with_edge,n_strict_pos_edges,n_loose_pos_edges,edge_ap,ship_recall_p50,ship_recall_p30,ship_recall_p10,n_train_flagged_p50,ship_precision_p50
+fuel_transfer,634,171,59,118,0.8588,0.6316,0.6433,0.6667,122,0.8852
+catch_transshipment,595,172,50,129,0.7493,0.5291,0.564,0.6047,104,0.875
+rescue_assist,97,22,5,18,0.7295,0.2273,0.2273,0.3636,6,0.8333
+identity_swap,78,6,0,7,,0.0,0.0,0.0,0,

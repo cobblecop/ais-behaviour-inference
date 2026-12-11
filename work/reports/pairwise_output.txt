@@ -1,0 +1,86 @@
+
+==============================================================================
+PAIRWISE - identity_swap stitch / rescue_assist tow / 4-class edge classifier
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: train_labels.csv read as EDGE TARGET + evaluation reference for TRAIN ships only
+        (W-PAIR-1; partner labels never features; no label column in any shipped feature)
+seed  : 20261210
+
+==============================================================================
+1. edge dataset from the label-free FE2 episode table (primary = 1 km)
+==============================================================================
+  episodes total 102,278; primary 1 km episodes 7,212
+  unique 1 km pairs = 4,560 (canonical, undirected)
+
+==============================================================================
+2. label-free +/-6 h ping windows around every 1 km episode (E6/E7 respected)
+==============================================================================
+  window rows: 28,582 over 7,212 episodes x 2 ships x 2 windows
+
+==============================================================================
+3. identity-swap stitch diagnostics (FE2 identity pass, reused verbatim)
+==============================================================================
+  stitch > 0 episodes: 0 · reciprocal signature change: 0 · median |stitch_gain| = 0.000 m
+
+==============================================================================
+4. static registries + alignment (E1-safe: time-invariant vessel table only)
+==============================================================================
+  train<->BB edges: 0 (measured; training uses train<->train pairs only)
+  train<->train edges: 1,046, all endpoints share one C1 fold: True
+
+==============================================================================
+5. edge-feature gate (KS/PSI AS-vs-BB + edge-scale degeneracy, mirroring FE2)
+==============================================================================
+  KEEP=125 RELATIVISE=62 DROP=39 (of 226 raw)
+  RELATIVISE: dur_max_h, rel_sog_mean, rel_sog_max, depth_m, dist_min_0p5km, sog_mean_a_pre_mean, sog_mean_a_pre_min, sog_mean_b_pre_mean, sog_mean_b_pre_min, sog_mean_a_post_mean, sog_mean_a_post_min, sog_mean_b_post_mean, sog_mean_b_post_min, sog_min_a_pre_mean, sog_min_a_pre_min, sog_min_b_pre_mean, sog_min_b_pre_min, sog_min_a_post_mean, sog_min_a_post_min, sog_min_b_post_mean, sog_min_b_post_min, sog_le1_frac_a_post_mean, disp_km_a_pre_mean, disp_km_a_pre_min, disp_km_b_pre_mean, disp_km_b_pre_min, disp_km_a_post_min, disp_km_b_post_mean, disp_km_b_post_min, sog_mean_pre_lo_min, sog_mean_pre_hi_mean, sog_mean_pre_hi_min, sog_min_pre_lo_mean, sog_min_pre_lo_min, sog_min_pre_hi_mean, sog_min_pre_hi_min, sog_le1_frac_pre_hi_mean, disp_km_pre_lo_mean, disp_km_pre_lo_min, disp_km_pre_hi_min, cog_R_pre_lo_mean, cog_R_pre_lo_min, cog_R_pre_hi_mean, cog_R_pre_hi_min, sog_mean_post_lo_mean, sog_mean_post_lo_min, sog_mean_post_hi_mean, sog_mean_post_hi_min, sog_min_post_lo_mean, sog_min_post_lo_min, sog_min_post_hi_mean, sog_min_post_hi_min, sog_le1_frac_post_hi_mean, disp_km_post_lo_mean, disp_km_post_lo_min, disp_km_post_hi_min, cog_R_post_lo_mean, cog_R_post_lo_min, cog_R_post_hi_mean, cog_R_post_hi_min, dsh_drop_lo_min, drift_pair_frac
+  DROP (top by KS): n_pre_hi_mean, n_post_hi_mean, n_post_hi_min, n_pre_hi_min, n_post_lo_mean, n_b_post_mean, n_b_post_min, n_post_lo_min
+  post-transform KS: dur_max_h=0.1068, rel_sog_mean=0.0338, rel_sog_max=0.0515, depth_m=0.0053, dist_min_0p5km=0.0485, sog_mean_a_pre_mean=0.0155, sog_mean_a_pre_min=0.0145, sog_mean_b_pre_mean=0.0062, sog_mean_b_pre_min=0.0075, sog_mean_a_post_mean=0.0077, sog_mean_a_post_min=0.0109, sog_mean_b_post_mean=0.0086, sog_mean_b_post_min=0.0064, sog_min_a_pre_mean=0.0412, sog_min_a_pre_min=0.0825, sog_min_b_pre_mean=0.0631, sog_min_b_pre_min=0.0823, sog_min_a_post_mean=0.0513, sog_min_a_post_min=0.1065, sog_min_b_post_mean=0.0505, sog_min_b_post_min=0.0828, sog_le1_frac_a_post_mean=0.0982, disp_km_a_pre_mean=0.0151, disp_km_a_pre_min=0.0141, disp_km_b_pre_mean=0.0083, disp_km_b_pre_min=0.0064, disp_km_a_post_min=0.0090, disp_km_b_post_mean=0.0075, disp_km_b_post_min=0.0112, sog_mean_pre_lo_min=0.0183, sog_mean_pre_hi_mean=0.0152, sog_mean_pre_hi_min=0.0180, sog_min_pre_lo_mean=0.0899, sog_min_pre_lo_min=0.1108, sog_min_pre_hi_mean=0.0390, sog_min_pre_hi_min=0.0447, sog_le1_frac_pre_hi_mean=0.1170, disp_km_pre_lo_mean=0.0146, disp_km_pre_lo_min=0.0155, disp_km_pre_hi_min=0.0170, cog_R_pre_lo_mean=0.0149, cog_R_pre_lo_min=0.0162, cog_R_pre_hi_mean=0.0258, cog_R_pre_hi_min=0.0258, sog_mean_post_lo_mean=0.0128, sog_mean_post_lo_min=0.0109, sog_mean_post_hi_mean=0.0075, sog_mean_post_hi_min=0.0095, sog_min_post_lo_mean=0.0673, sog_min_post_lo_min=0.1285, sog_min_post_hi_mean=0.0350, sog_min_post_hi_min=0.0581, sog_le1_frac_post_hi_mean=0.1266, disp_km_post_lo_mean=0.0133, disp_km_post_lo_min=0.0129, disp_km_post_hi_min=0.0081, cog_R_post_lo_mean=0.0069, cog_R_post_lo_min=0.0086, cog_R_post_hi_mean=0.0105, cog_R_post_hi_min=0.0105, dsh_drop_lo_min=0.0293, drift_pair_frac=0.1762
+
+==============================================================================
+6. edge targets (TRAIN-only; strict = BOTH endpoints labelled, per spec)
+==============================================================================
+  train ships per class: fuel_transfer=634, catch_transshipment=595, rescue_assist=97, identity_swap=78
+  strict positive edges: fuel_transfer=59, catch_transshipment=50, rescue_assist=5, identity_swap=0
+  loose  positive edges (sensitivity only): fuel_transfer=118, catch_transshipment=129, rescue_assist=18, identity_swap=7
+
+==============================================================================
+7. group-aware OOF detectors (C1 folds; class-balanced LightGBM, SEED=20261210)
+==============================================================================
+  fuel_transfer: n_pos=59 OOF AP=0.8588 top59_P=0.8136 p30 P/R=0.7812/0.8475
+  fuel_transfer [sensitivity, one endpoint]: n_pos=118 OOF AP=0.742
+  catch_transshipment: n_pos=50 OOF AP=0.7493 top50_P=0.78 p30 P/R=0.7636/0.84
+  catch_transshipment [sensitivity, one endpoint]: n_pos=129 OOF AP=0.6239
+  rescue_assist: n_pos=5 OOF AP=0.7295 top5_P=0.6 p30 P/R=0.6667/0.4
+  rescue_assist [sensitivity, one endpoint]: n_pos=18 OOF AP=0.5332
+  identity_swap: NOT TRAINABLE (0 positive edges; ships labelled identity_swap with >=1 edge: 6 of 78)
+
+==============================================================================
+8. full fit on all train edges -> per-ship scores (train = OOF, BB = full fit)
+==============================================================================
+  ships with >=1 edge: 8,201 of 65,000
+  reciprocity: every edge carries ONE probability, expanded identically to both roles
+
+==============================================================================
+9. artifacts + validation
+==============================================================================
+                cls  n_ships_labelled  n_labelled_with_edge  n_strict_pos_edges  n_loose_pos_edges  edge_ap  ship_recall_p50  ship_recall_p30  ship_recall_p10  n_train_flagged_p50  ship_precision_p50
+      fuel_transfer               634                   171                  59                118   0.8588           0.6316           0.6433           0.6667                  122              0.8852
+catch_transshipment               595                   172                  50                129   0.7493           0.5291           0.5640           0.6047                  104              0.8750
+      rescue_assist                97                    22                   5                 18   0.7295           0.2273           0.2273           0.3636                    6              0.8333
+      identity_swap                78                     6                   0                  7      NaN           0.0000           0.0000           0.0000                    0                 NaN
+  [PASS] edge dataset: 4560 unique canonical pairs
+  [PASS] edge artifact carries no fold/label column
+  [PASS] ship scores cover all 65,000 ships, unique
+  [PASS] n_edges sums to 2 x edges (9120 = 9120)
+  [PASS] DROP guard: 0 of 39 DROP features trained
+  [PASS] trained column count = 187 == 125 KEEP + 62 RELATIVISE
+  [PASS] fuel_transfer edge probabilities within [0, 1]
+  [PASS] fuel_transfer: train-edge scores are the OOF values, never the in-sample fit
+  [PASS] catch_transshipment edge probabilities within [0, 1]
+  [PASS] catch_transshipment: train-edge scores are the OOF values, never the in-sample fit
+  [PASS] rescue_assist edge probabilities within [0, 1]
+  [PASS] rescue_assist: train-edge scores are the OOF values, never the in-sample fit
+  [PASS] identity_swap scores are NaN (detector not trainable: 0 positive edges)
+  [INFO] edge feature count: 226 raw -> 187 trained (KEEP 125 + REL 62); DROP 39
+  [INFO] positive-edge supply (strict): fuel_transfer=59, catch_transshipment=50, rescue_assist=5, identity_swap=0

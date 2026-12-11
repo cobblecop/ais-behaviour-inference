@@ -201,9 +201,13 @@ script; kept out of git exactly as the baseline probability parquets are.
    ship's features "may be computed from a BB partner's pings" / that a partner "may belong to
    unlabelled or test". That is wrong: the two seas are geographically disjoint and the shipped
    episode table contains **zero AS–BB pairs**. Measured split composition of the 102,278 episodes:
-   train↔train 21,818; test↔unlabelled 17,407; test↔test 12,668; unlabelled↔unlabelled 33,059;
+   train↔train 21,818; test↔unlabelled 34,733; test↔test 12,668; unlabelled↔unlabelled 33,059;
    train↔BB **0**. The corrected text states that TRAIN (AS) features come only from TRAIN ships
    and the only cross-split pairs are BB test↔unlabelled/test (which never enter a TRAIN row).
+   *CORRECTION (PAIRWISE review, 2026-12-11): the count first printed here — 17,407 — covered
+   only the pairs whose canonical `a_ship` is the test ship; adding the mirrored direction
+   (`a_ship` unlabelled, 17,326) gives the correct cross-split total **34,733**, and the four
+   components now sum to the 102,278 episode total.*
 2. **Degeneracy table 4 vs 7/8.** The FE2-FIX "non-zero ships" column was counted on `> 0`, which
    understates signed columns. Corrected `!= 0` counts: `enc_stitch_gain_max_m` **7** (was 4),
    `enc_stitch_gain_mean_m` **8** (was 4), `enc_stitch_gain_abs_max_m` 8 (unchanged), and the

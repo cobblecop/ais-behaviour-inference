@@ -53,6 +53,19 @@ outputs/*
 !work/reports/g6_confusion_b.csv
 !work/reports/g6_confusion_c.csv
 !work/reports/g6_pairwise_confusion.csv
+# PAIRWISE edge detectors (label-free edge dataset + per-ship scores; NEITHER artifact carries
+# a label or fold column). Edge-level OOF probabilities (which do carry TRAIN y) stay in
+# work/reports/pairwise_oof_edges.parquet, gitignored and regenerable. The metrics CSVs follow
+# the C3/baseline waiver discipline (TRAIN labels for evaluation only, W-PAIR-1).
+!work/features/pairwise_edges.parquet
+!work/features/pairwise_edge_manifest.csv
+!work/features/pairwise_ship_scores.parquet
+!work/reports/pairwise_metrics.csv
+!work/reports/pairwise_per_class.csv
+!work/reports/pairwise_fold_metrics.csv
+!work/reports/pairwise_coverage.csv
+!work/reports/pairwise_stitch_diagnostics.csv
+!work/reports/pairwise_score_summary.csv
 
 # --- Python / env ---------------------------------------------------------
 __pycache__/
