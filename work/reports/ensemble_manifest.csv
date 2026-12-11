@@ -1,0 +1,8 @@
+artifact,path,md5,rows,note
+chosen_ensemble_oof,work/reports/ensemble_oof_probs.parquet,d8c18c0871b1757543e84cfae7fb0f25,25000,method=soft_mean; gitignored regenerable; includes y (TRAIN-only target)
+chosen_ensemble_test,work/reports/ensemble_test_probs.parquet,b777de0cf92384bfbfac412789304349,15000,method=soft_mean; no label column; Section 5 base
+member_oof,work/reports/ensemble_member_oof.parquet,ce182dc6554ea00f7efc6802ffb0717f,25000,"lgb_a/lgb_b/xgb OOF probs, exact baseline recipe"
+baseline_oof_probs,work/reports/baseline_oof_probs.parquet,d8c18c0871b1757543e84cfae7fb0f25,25000,committed reference (ensemble)
+baseline_test_probs,work/reports/baseline_test_probs.parquet,b777de0cf92384bfbfac412789304349,15000,committed reference (ensemble test)
+g6_oof_probs_a,work/reports/g6_oof_probs_a.parquet,11fd47bcfbe2a81eacc82bc0d8b5159c,25000,committed reference (LGBM-A FE1-only)
+pairwise_ship_scores,work/features/pairwise_ship_scores.parquet,282af2adf591f1e2af7b094c9dcd165c,65000,PAIRWISE detector scores; split/score_source/domain dropped; identity_swap all-NaN dropped; NaN->0.0 stacker convention

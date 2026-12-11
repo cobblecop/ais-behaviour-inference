@@ -1,0 +1,6 @@
+combo,oof_macro_f1,oof_top1,n,weights
+soft_mean,0.3379,0.4773,25000,
+rank_mean,0.2717,0.3192,25000,
+logit_mean,0.3364,0.4773,25000,
+nested_weighted,0.3368,0.4786,25000,"lgb_a=0.15,lgb_b=0.50,xgb=0.35"
+lgb_a_single,0.3294,0.4659,25000,

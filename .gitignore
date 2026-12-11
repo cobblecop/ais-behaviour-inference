@@ -66,6 +66,14 @@ outputs/*
 !work/reports/pairwise_coverage.csv
 !work/reports/pairwise_stitch_diagnostics.csv
 !work/reports/pairwise_score_summary.csv
+# ENSEMBLE consolidation (small metrics CSVs + manifest; the OOF/test/member probability
+# parquets stay gitignored and regenerable, same discipline as the baseline parquets)
+!work/reports/ensemble_combinations.csv
+!work/reports/ensemble_per_class.csv
+!work/reports/ensemble_fold_metrics.csv
+!work/reports/ensemble_bootstrap.csv
+!work/reports/ensemble_fusion.csv
+!work/reports/ensemble_manifest.csv
 
 # --- Python / env ---------------------------------------------------------
 __pycache__/

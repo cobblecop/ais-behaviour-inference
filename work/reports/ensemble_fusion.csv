@@ -1,0 +1,4 @@
+combo,n_edge_cols,oof_macro_f1,delta_vs_soft,boot_delta_vs_lgba,boot_lo,boot_hi,boot_p_gt0,dF1_fuel_transfer,dF1_catch_transshipment,dF1_rescue_assist
+stack_logits_only,0,0.3048,-0.0331,-0.02441,-0.0321,-0.01703,0.0,0.009,0.0224,-0.1272
+stack_ftct,4,0.3073,-0.0306,-0.02206,-0.02976,-0.01495,0.0,0.0018,0.0422,-0.1269
+stack_ftct_ra_weak,4,0.3106,-0.0273,-0.01869,-0.02601,-0.01189,0.0,0.0027,0.0422,-0.0722

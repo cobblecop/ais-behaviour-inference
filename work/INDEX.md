@@ -337,6 +337,28 @@ FE2 stitch mechanism fires on 0 of 7,212 episodes) — nothing to ship. FE2 dege
 counts `!= 0` (byte-identical re-run, decisions unchanged); G6 §10.1 test↔unlabelled episode
 count corrected 17,407 → **34,733**.
 
+### ENSEMBLE artifacts (consolidated 3-member ensemble + edge-fusion test — Section 5 base)
+
+| artifact | authoritative path | status |
+|---|---|---|
+| ENSEMBLE task spec | `work/specs/ENSEMBLE_spec.md` | copy of record |
+| **ENSEMBLE report** | `work/reports/ENSEMBLE_report.md` | **authoritative** — combination table, bootstrap, edge-fusion verdict, frozen artifacts, E1–E10 |
+| Ensemble pipeline | `work/scripts/ensemble_consolidate.py` | deterministic (two runs byte-identical), re-derives the three members with the exact BASE recipe |
+| Combination / per-class / fold / bootstrap / fusion / manifest | `work/reports/ensemble_combinations.csv` + 5 more CSVs | tracked |
+| Frozen ensemble OOF (25,000×22) | `work/reports/ensemble_oof_probs.parquet` | gitignored, regenerable — **byte-identical to `baseline_oof_probs.parquet`** |
+| Frozen ensemble test (15,000×20) | `work/reports/ensemble_test_probs.parquet` | gitignored, regenerable — **byte-identical to `baseline_test_probs.parquet`** |
+| Member OOF probs (3 × 18) | `work/reports/ensemble_member_oof.parquet` | gitignored, regenerable |
+
+**ENSEMBLE headline:** references confirmed exactly (LGBM-A **0.3294**, soft-vote **0.3379**;
+probability match 5.0e-9 to the committed parquets). Combinations: **soft_mean 0.3379** (chosen),
+nested_weighted 0.3368 (inner-fold weights only), logit_mean 0.3364, rank_mean 0.2717 (rejected —
+flattens calibration). Paired bootstrap vs LGBM-A: **+0.00853, CI [+0.0038, +0.0133], p = 1.000**.
+Edge-score fusion via a nested logistic stacker is **NOT adopted**: the vehicle loses −0.0331
+macro-F1 even with logits only (top-1/macro trade, E8); within it the FT/CT scores add +0.0025
+macro and +0.020 CT F1 — ship the edge scores to Section 5 as direct NaN-preserving features
+instead. Frozen Section 5 base = the soft-vote ensemble, byte-identical to the committed baseline
+artifacts; no threshold tuning, no submission change.
+
 ## Raw audit outputs (`work/reports/`)
 
 `a2_part1_output.txt` … `a2_part6_output.txt`, `check_utc_date_boundary_output.txt`,

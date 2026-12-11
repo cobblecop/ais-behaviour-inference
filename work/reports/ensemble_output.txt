@@ -1,0 +1,104 @@
+
+==============================================================================
+ENSEMBLE - consolidate the 3-member ensemble + edge-score fusion (SEED=20261210)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: train_labels.csv read as TARGET + evaluation reference for TRAIN ships only
+        (edge scores are PAIRWISE model predictions, never labels; no submission change)
+
+==============================================================================
+1. committed references (paths + md5) and confirmation of 0.3379 / 0.3294
+==============================================================================
+  baseline_oof: work/reports/baseline_oof_probs.parquet md5=d8c18c0871b1757543e84cfae7fb0f25
+  baseline_test: work/reports/baseline_test_probs.parquet md5=b777de0cf92384bfbfac412789304349
+  g6_oof_a: work/reports/g6_oof_probs_a.parquet md5=11fd47bcfbe2a81eacc82bc0d8b5159c
+  committed ensemble OOF macro-F1 = 0.3379  (reference 0.3379)
+  committed LGBM-A (G6 variant A) OOF macro-F1 = 0.3294  (reference 0.3294)
+
+==============================================================================
+2. member re-derivation (EXACT baseline recipe: FE1 assembly, C1 folds, SEED=20261210)
+==============================================================================
+  fold 0: n_train=20000 n_val=5000 done
+  fold 1: n_train=20000 n_val=5000 done
+  fold 2: n_train=20000 n_val=5000 done
+  fold 3: n_train=20000 n_val=5000 done
+  fold 4: n_train=20000 n_val=5000 done
+  members: lgb_a / lgb_b / xgb on 108 trained columns (FE1 KEEP+REL only; DROP and Group 8 excluded)
+
+==============================================================================
+3. verification against the committed artifacts
+==============================================================================
+  re-derived LGBM-A OOF macro-F1 = 0.3294 (target 0.3294)
+  re-derived soft-vote OOF macro-F1 = 0.3379 (target 0.3379)
+  max |soft-vote OOF prob - baseline_oof_probs.parquet| = 5.00e-09
+  max |LGBM-A OOF prob - g6_oof_probs_a.parquet|       = 5.00e-09
+
+==============================================================================
+4. combination evaluation on the C1 folds (nested weights only for the weighted mean)
+==============================================================================
+  soft_mean      macro-F1=0.3379 top-1=0.4773
+  rank_mean      macro-F1=0.2717 top-1=0.3192
+  logit_mean     macro-F1=0.3364 top-1=0.4773
+  nested_weighted macro-F1=0.3368 top-1=0.4786 final weights lgb_a=0.15,lgb_b=0.50,xgb=0.35 (inner-fit weights: k0=0.40/0.45/0.15; k1=0.15/0.50/0.35; k2=0.15/0.50/0.35; k3=0.15/0.50/0.35; k4=0.40/0.45/0.15)
+  lgb_a_single   macro-F1=0.3294 top-1=0.4659  (reference)
+
+==============================================================================
+5. paired ship-level bootstrap vs LGBM-A (1,000 resamples, SEED=20261210)
+==============================================================================
+  soft_mean      delta=+0.00853 CI=[+0.00380,+0.01327] p(delta>0)=1.0
+  rank_mean      delta=-0.05735 CI=[-0.06554,-0.04938] p(delta>0)=0.0
+  logit_mean     delta=+0.00700 CI=[+0.00175,+0.01195] p(delta>0)=0.993
+  nested_weighted delta=+0.00744 CI=[+0.00263,+0.01196] p(delta>0)=0.999
+
+==============================================================================
+6. edge-score fusion (nested stacker on [ensemble logits, FT/CT edge scores])
+==============================================================================
+  work/features/pairwise_ship_scores.parquet md5=282af2adf591f1e2af7b094c9dcd165c
+  identity_swap columns all-NaN -> dropped (PAIRWISE review item)
+  split / score_source / domain keys dropped before use (PAIRWISE review item)
+  stacker edge columns: ['edge_fuel_transfer_max', 'edge_fuel_transfer_sum', 'edge_catch_transshipment_max', 'edge_catch_transshipment_sum'] (NaN->0.0 convention applied)
+  stack_logits_only    macro-F1=0.3048 (delta vs soft -0.0331) boot-vs-lgb_a CI=[-0.03210,-0.01703] FT/CT dF1=+0.0090/+0.0224
+  stack_ftct           macro-F1=0.3073 (delta vs soft -0.0306) boot-vs-lgb_a CI=[-0.02976,-0.01495] FT/CT dF1=+0.0018/+0.0422
+  stack_ftct_ra_weak   macro-F1=0.3106 (delta vs soft -0.0273) boot-vs-lgb_a CI=[-0.02601,-0.01189] FT/CT dF1=+0.0027/+0.0422
+
+==============================================================================
+7. chosen ensemble + frozen artifacts
+==============================================================================
+  combination table (sorted by OOF macro-F1):
+             combo  oof_macro_f1  oof_top1     n                        weights
+         soft_mean        0.3379    0.4773 25000                            NaN
+   nested_weighted        0.3368    0.4786 25000 lgb_a=0.15,lgb_b=0.50,xgb=0.35
+        logit_mean        0.3364    0.4773 25000                            NaN
+      lgb_a_single        0.3294    0.4659 25000                            NaN
+stack_ftct_ra_weak        0.3106    0.5198 25000                            NaN
+        stack_ftct        0.3073    0.5193 25000                            NaN
+ stack_logits_only        0.3048    0.5190 25000                            NaN
+         rank_mean        0.2717    0.3192 25000                            NaN
+  CHOSEN: soft_mean (best simple combination)
+  wrote work/reports/ensemble_oof_probs.parquet: (25000, 22) (gitignored, regenerable)
+  wrote work/reports/ensemble_test_probs.parquet: (15000, 20) (gitignored, regenerable)
+  wrote work/reports/ensemble_member_oof.parquet: (25000, 57) (gitignored, regenerable)
+
+==============================================================================
+8. manifest + validation
+==============================================================================
+            artifact                                       path                              md5  rows                                                                                                                    note
+ chosen_ensemble_oof    work/reports/ensemble_oof_probs.parquet d8c18c0871b1757543e84cfae7fb0f25 25000                                                method=soft_mean; gitignored regenerable; includes y (TRAIN-only target)
+chosen_ensemble_test   work/reports/ensemble_test_probs.parquet b777de0cf92384bfbfac412789304349 15000                                                                       method=soft_mean; no label column; Section 5 base
+          member_oof   work/reports/ensemble_member_oof.parquet ce182dc6554ea00f7efc6802ffb0717f 25000                                                                        lgb_a/lgb_b/xgb OOF probs, exact baseline recipe
+  baseline_oof_probs    work/reports/baseline_oof_probs.parquet d8c18c0871b1757543e84cfae7fb0f25 25000                                                                                          committed reference (ensemble)
+ baseline_test_probs   work/reports/baseline_test_probs.parquet b777de0cf92384bfbfac412789304349 15000                                                                                     committed reference (ensemble test)
+      g6_oof_probs_a        work/reports/g6_oof_probs_a.parquet 11fd47bcfbe2a81eacc82bc0d8b5159c 25000                                                                                   committed reference (LGBM-A FE1-only)
+pairwise_ship_scores work/features/pairwise_ship_scores.parquet 282af2adf591f1e2af7b094c9dcd165c 65000 PAIRWISE detector scores; split/score_source/domain dropped; identity_swap all-NaN dropped; NaN->0.0 stacker convention
+  [PASS] LGBM-A reference reproduced (0.3294 ~ 0.3294)
+  [PASS] ensemble reference reproduced (0.3379 ~ 0.3379)
+  [PASS] soft-vote OOF probs match the committed parquet (max diff 5.00e-09)
+  [PASS] LGBM-A OOF probs match the committed G6 variant A (max diff 5.00e-09)
+  [PASS] OOF covers all 25,000 train ships
+  [PASS] test covers 15,000 ships
+  [PASS] OOF probabilities sum to 1
+  [PASS] test probabilities sum to 1
+  [PASS] test artifact carries no label column
+  [PASS] member OOF probabilities within [0, 1]
+  [PASS] trained columns = FE1 only (108 = 53 KEEP + 55 REL)
+  [INFO] PAIRWISE review items folded: two-run md5 evidence (PAIRWISE report section 8 + this run's determinism below), key-drop rule, NaN->0.0 convention, all-NaN identity_swap dropped
