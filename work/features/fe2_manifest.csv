@@ -1,62 +1,62 @@
-feature,family,decision,ks,psi,as_nan_frac,bb_nan_frac,note
-enc_partners_n,partner,KEEP,0.0494,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_episodes_n,counts/context,KEEP,0.0445,0.0265,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_time_h,counts/context,KEEP,0.0813,0.0586,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_med_dist_km,counts/context,KEEP,0.0848,0.0565,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_min_dist_km,counts/context,KEEP,0.0701,0.0448,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_max_duration_h,counts/context,RELATIVISE,0.1067,0.0752,0.9217,0.8439,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
-st_partner_dist_km,strongest_partner,KEEP,0.0701,0.0448,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_partner_duration_h,strongest_partner,RELATIVISE,0.1081,0.0874,0.9217,0.8439,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
-st_partner_rel_sog,strongest_partner,RELATIVISE,0.1156,0.2024,0.9217,0.8439,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
-st_partner_cog_align,strongest_partner,KEEP,0.0665,0.0449,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_partner_draught_diff_m,strongest_partner,KEEP,0.0586,0.0261,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_partner_shared_slow,strongest_partner,KEEP,0.0666,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_partner_is_cargo,strongest_partner,KEEP,0.0126,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_partner_is_fishing,strongest_partner,KEEP,0.0456,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_partner_is_tanker,strongest_partner,KEEP,0.0609,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_partner_is_research,strongest_partner,KEEP,0.0051,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_partner_is_reefer,strongest_partner,KEEP,0.0094,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_partner_is_bunker,strongest_partner,KEEP,0.0198,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_partner_is_tug,strongest_partner,KEEP,0.0064,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_tanker_bunker,strongest_partner,KEEP,0.0073,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_fishing_reefer,strongest_partner,KEEP,0.0219,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_fishing_tanker,strongest_partner,KEEP,0.0244,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_tug_cargo,strongest_partner,KEEP,0.008,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_tug_tanker,strongest_partner,DROP,0.0007,0.0,0.9217,0.8439,"degenerate: <=2 distinct values on all 65,000 ships and <=0.1% non-zero (transponder fields are static per ship in this dataset)"
-st_tug_assist,strongest_partner,KEEP,0.0115,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-st_research_pair,strongest_partner,KEEP,0.005,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_rel_sog_mean,counts/context,RELATIVISE,0.1077,0.2131,0.9217,0.8439,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
-enc_cog_same_frac,counts/context,KEEP,0.068,0.0224,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_cog_opp_frac,counts/context,KEEP,0.0598,0.0581,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_shared_slow_frac,counts/context,KEEP,0.0669,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_nav2_frac,counts/context,KEEP,0.0076,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_partner_nav2_frac,partner,KEEP,0.0083,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_draught_delta_max,counts/context,KEEP,0.0016,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_draught_delta_mean,counts/context,KEEP,0.0017,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_partner_draught_delta_mean,partner,KEEP,0.0017,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_dist_shore_km_mean,counts/context,KEEP,0.0316,0.02,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_depth_m_mean,counts/context,RELATIVISE,0.1307,0.4479,0.9217,0.8439,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
-enc_night_frac,counts/context,KEEP,0.0335,0.0036,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_stitch_max,identity_swap,DROP,0.0,0.0,0.9217,0.8439,"degenerate: <=2 distinct values on all 65,000 ships and <=0.1% non-zero (transponder fields are static per ship in this dataset)"
-enc_stitch_n,identity_swap,DROP,0.0,0.0,0.9217,0.8439,"degenerate: <=2 distinct values on all 65,000 ships and <=0.1% non-zero (transponder fields are static per ship in this dataset)"
-enc_recip_change_n,identity_swap,DROP,0.0,0.0,0.9217,0.8439,"degenerate: <=2 distinct values on all 65,000 ships and <=0.1% non-zero (transponder fields are static per ship in this dataset)"
-enc_own_change_n,own,DROP,0.0,0.0,0.9217,0.8439,"degenerate: <=2 distinct values on all 65,000 ships and <=0.1% non-zero (transponder fields are static per ship in this dataset)"
-enc_partner_change_n,partner,DROP,0.0,0.0,0.9217,0.8439,"degenerate: <=2 distinct values on all 65,000 ships and <=0.1% non-zero (transponder fields are static per ship in this dataset)"
-enc_stitch_gain_max_m,identity_swap,KEEP,0.0007,0.0031,0.9238,0.85,stable across seas at ship level (KS < 0.10)
-enc_stitch_gain_mean_m,identity_swap,KEEP,0.0007,0.0043,0.9238,0.85,stable across seas at ship level (KS < 0.10)
-enc_stitch_gain_abs_max_m,identity_swap,KEEP,0.0013,0.0,0.9238,0.85,stable across seas at ship level (KS < 0.10)
-enc_own_sig_change_n,own,DROP,0.0,0.0,0.9217,0.8439,"degenerate: <=2 distinct values on all 65,000 ships and <=0.1% non-zero (transponder fields are static per ship in this dataset)"
-enc_partner_sig_change_n,partner,DROP,0.0,0.0,0.9217,0.8439,"degenerate: <=2 distinct values on all 65,000 ships and <=0.1% non-zero (transponder fields are static per ship in this dataset)"
-enc_gap_pre_h_mean,gap,DROP,0.3794,0.7516,0.9819,0.9659,region proxy (KS >= 0.20) -> never a model input
-enc_partners_5km,partner,DROP,0.3248,0.7096,0.5421,0.2425,region proxy (KS >= 0.20) -> never a model input
-enc_episodes_5km,counts/context,DROP,0.2576,0.3732,0.5421,0.2425,region proxy (KS >= 0.20) -> never a model input
-enc_time_5km_h,counts/context,KEEP,0.0731,0.032,0.5421,0.2425,stable across seas at ship level (KS < 0.10)
-enc_partners_1km,partner,KEEP,0.0494,0.0,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_episodes_1km,counts/context,KEEP,0.0445,0.0265,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_time_1km_h,counts/context,KEEP,0.0813,0.0586,0.9217,0.8439,stable across seas at ship level (KS < 0.10)
-enc_partners_0p5km,partner,KEEP,0.0099,0.0,0.9689,0.9435,stable across seas at ship level (KS < 0.10)
-enc_episodes_0p5km,counts/context,RELATIVISE,0.1026,0.0566,0.9689,0.9435,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
-enc_time_0p5km_h,counts/context,DROP,0.2012,0.2985,0.9689,0.9435,region proxy (KS >= 0.20) -> never a model input
-enc_partners_0p2km,partner,KEEP,0.0048,0.0,0.9854,0.9792,stable across seas at ship level (KS < 0.10)
-enc_episodes_0p2km,counts/context,RELATIVISE,0.1699,0.1461,0.9854,0.9792,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
-enc_time_0p2km_h,counts/context,DROP,0.3845,0.8374,0.9854,0.9792,region proxy (KS >= 0.20) -> never a model input
+feature,family,decision,ks,psi,as_nan_frac,bb_nan_frac,nan_gap,note
+enc_partners_n,partner,KEEP,0.0494,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_episodes_n,counts/context,KEEP,0.0445,0.0265,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_time_h,counts/context,KEEP,0.0813,0.0586,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_med_dist_km,counts/context,KEEP,0.0848,0.0565,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_min_dist_km,counts/context,KEEP,0.0701,0.0448,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_max_duration_h,counts/context,RELATIVISE,0.1067,0.0752,0.9217,0.8439,0.0778,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
+st_partner_dist_km,strongest_partner,KEEP,0.0701,0.0448,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_partner_duration_h,strongest_partner,RELATIVISE,0.1081,0.0874,0.9217,0.8439,0.0778,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
+st_partner_rel_sog,strongest_partner,RELATIVISE,0.1156,0.2024,0.9217,0.8439,0.0778,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
+st_partner_cog_align,strongest_partner,KEEP,0.0665,0.0449,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_partner_draught_diff_m,strongest_partner,KEEP,0.0586,0.0261,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_partner_shared_slow,strongest_partner,KEEP,0.0666,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_partner_is_cargo,strongest_partner,KEEP,0.0126,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_partner_is_fishing,strongest_partner,KEEP,0.0456,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_partner_is_tanker,strongest_partner,KEEP,0.0609,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_partner_is_research,strongest_partner,KEEP,0.0051,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_partner_is_reefer,strongest_partner,KEEP,0.0094,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_partner_is_bunker,strongest_partner,KEEP,0.0198,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_partner_is_tug,strongest_partner,KEEP,0.0064,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_tanker_bunker,strongest_partner,KEEP,0.0073,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_fishing_reefer,strongest_partner,KEEP,0.0219,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_fishing_tanker,strongest_partner,KEEP,0.0244,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_tug_cargo,strongest_partner,DROP,0.008,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+st_tug_tanker,strongest_partner,DROP,0.0007,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+st_pair_involves_tug,strongest_partner,KEEP,0.0115,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+st_research_pair,strongest_partner,KEEP,0.005,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_rel_sog_mean,counts/context,RELATIVISE,0.1077,0.2131,0.9217,0.8439,0.0778,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
+enc_cog_same_frac,counts/context,KEEP,0.068,0.0224,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_cog_opp_frac,counts/context,KEEP,0.0598,0.0581,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_shared_slow_frac,counts/context,KEEP,0.0669,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_nav2_frac,counts/context,KEEP,0.0076,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_partner_nav2_frac,partner,KEEP,0.0083,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_draught_delta_max,counts/context,DROP,0.0016,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_draught_delta_mean,counts/context,DROP,0.0017,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_partner_draught_delta_mean,partner,DROP,0.0017,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_dist_shore_km_mean,counts/context,KEEP,0.0316,0.02,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_depth_m_mean,counts/context,RELATIVISE,0.1307,0.4479,0.9217,0.8439,0.0778,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
+enc_night_frac,counts/context,KEEP,0.0335,0.0036,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_stitch_max,identity_swap,DROP,0.0,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_stitch_n,identity_swap,DROP,0.0,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_recip_change_n,identity_swap,DROP,0.0,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_own_change_n,own,DROP,0.0,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_partner_change_n,partner,DROP,0.0,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_stitch_gain_max_m,identity_swap,DROP,0.0007,0.0031,0.9238,0.85,0.0738,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_stitch_gain_mean_m,identity_swap,DROP,0.0007,0.0043,0.9238,0.85,0.0738,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_stitch_gain_abs_max_m,identity_swap,DROP,0.0013,0.0,0.9238,0.85,0.0738,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_own_sig_change_n,own,DROP,0.0,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_partner_sig_change_n,partner,DROP,0.0,0.0,0.9217,0.8439,0.0778,"degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with <= 100 ships) -> cannot be learned; transponder fields are static per ship in this dataset"
+enc_gap_inter_h_mean,gap,DROP,0.3794,0.7516,0.9819,0.9659,0.016,region proxy (KS >= 0.20) -> never a model input
+enc_partners_5km,partner,DROP,0.3248,0.7096,0.5421,0.2425,0.2996,missingness proxy (|AS-BB NaN rate| >= 0.10) -> never a model input
+enc_episodes_5km,counts/context,DROP,0.2576,0.3732,0.5421,0.2425,0.2996,missingness proxy (|AS-BB NaN rate| >= 0.10) -> never a model input
+enc_time_5km_h,counts/context,DROP,0.0731,0.032,0.5421,0.2425,0.2996,missingness proxy (|AS-BB NaN rate| >= 0.10) -> never a model input
+enc_partners_1km,partner,KEEP,0.0494,0.0,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_episodes_1km,counts/context,KEEP,0.0445,0.0265,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_time_1km_h,counts/context,KEEP,0.0813,0.0586,0.9217,0.8439,0.0778,stable across seas at ship level (KS < 0.10)
+enc_partners_0p5km,partner,KEEP,0.0099,0.0,0.9689,0.9435,0.0254,stable across seas at ship level (KS < 0.10)
+enc_episodes_0p5km,counts/context,RELATIVISE,0.1026,0.0566,0.9689,0.9435,0.0254,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
+enc_time_0p5km_h,counts/context,DROP,0.2012,0.2985,0.9689,0.9435,0.0254,region proxy (KS >= 0.20) -> never a model input
+enc_partners_0p2km,partner,KEEP,0.0048,0.0,0.9854,0.9792,0.0062,stable across seas at ship level (KS < 0.10)
+enc_episodes_0p2km,counts/context,RELATIVISE,0.1699,0.1461,0.9854,0.9792,0.0062,sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only
+enc_time_0p2km_h,counts/context,DROP,0.3845,0.8374,0.9854,0.9792,0.0062,region proxy (KS >= 0.20) -> never a model input

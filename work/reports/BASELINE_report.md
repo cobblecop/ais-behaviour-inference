@@ -162,13 +162,14 @@ identity_swap 23 · rescue_assist 21.
 | `work/scripts/baseline_model.py` | the whole pipeline (≤ 300 lines, no label-derived anything) |
 | `work/reports/baseline_oof_probs.parquet` | 25,000 × 22 = `ship_id, fold, y, pred` + 18 class probabilities — **not tracked** (regenerable from the script in ~4 min) |
 | `work/reports/baseline_test_probs.parquet` | 15,000 × 20 = `ship_id, pred` + 18 class probabilities — **not tracked** (regenerable) |
-| `work/reports/baseline_metrics.csv`, `baseline_per_class.csv`, `baseline_confusion.csv`, `baseline_calibration.csv` | **tracked** — small, human-readable evaluation detail |
+| `work/reports/baseline_metrics.csv`, `baseline_per_class.csv`, `baseline_confusion.csv`, `baseline_calibration.csv` | **tracked** (explicit `.gitignore` exceptions) — small, human-readable evaluation detail computed on **TRAIN labels only** |
 | `work/reports/baseline_output.txt` | **tracked** — deterministic full log |
 | `outputs/submission.csv` | **tracked** — the deliverable (`.gitignore` exception `!outputs/submission.csv`) |
 
-Tracking policy in one line: the **submission and the small metric CSVs are tracked**; the two
-probability parquets are gitignored because `*.parquet` is excluded repo-wide and both are
-byte-reproducible from the committed script
+Tracking policy in one line: the **submission and all four metric CSVs are tracked** (committed
+here, not merely described); the two probability parquets stay gitignored because `*.parquet` is
+excluded repo-wide and both are byte-reproducible from the committed script in ~4 minutes. The
+same policy is mirrored in `work/INDEX.md`.
 
 Two consecutive runs are **byte-identical**:
 

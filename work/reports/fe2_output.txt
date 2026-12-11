@@ -31,11 +31,11 @@ labels: NOT read. No partner label, no label-derived feature, no submission, no 
 ==============================================================================
 4. symmetry / reciprocity checks (A must see the same episode as B)
 ==============================================================================
- thr_km  pairs  ships  mirrored_episodes  asymmetry  mean_n_partners_per_ship  partner_count_symmetric  reciprocal_pair_sets_identical
-    5.0  62277  41747             177400        0.0                  4.249407                     True                            True
-    1.0   4560   8201              14424        0.0                  1.758810                     True                            True
-    0.5   1561   3037               7604        0.0                  2.503787                     True                            True
-    0.2    601   1198               5128        0.0                  4.280467                     True                            True
+ thr_km  pairs  ships  role_rows  degree_rows  asymmetry  max_degree_diff  ships_with_degree_mismatch  mean_episodes_per_ship  episodes_mirrored  neighbourhood_reproduced
+    5.0  62277  41747     177400       177400        0.0                0                           0                4.249407               True                      True
+    1.0   4560   8201      14424        14424        0.0                0                           0                1.758810               True                      True
+    0.5   1561   3037       7604         7604        0.0                0                           0                2.503787               True                      True
+    0.2    601   1198       5128         5128        0.0                0                           0                4.280467               True                      True
   pair keys canonical (a < b): True
   ships whose a-role and b-role partner sets differ: 0 (of 8,201) -> reciprocity OK
 
@@ -45,7 +45,7 @@ labels: NOT read. No partner label, no label-derived feature, no submission, no 
   adversarial AS-vs-BB AUC over the 61 new features: 0.7739 (0.5 = indistinguishable)
               feature     ks    psi  as_nan_frac  bb_nan_frac  adv_auc_block
      enc_time_0p2km_h 0.3845 0.8374       0.9854       0.9792         0.7739
-   enc_gap_pre_h_mean 0.3794 0.7516       0.9819       0.9659         0.7739
+ enc_gap_inter_h_mean 0.3794 0.7516       0.9819       0.9659         0.7739
      enc_partners_5km 0.3248 0.7096       0.5421       0.2425         0.7739
      enc_episodes_5km 0.2576 0.3732       0.5421       0.2425         0.7739
      enc_time_0p5km_h 0.2012 0.2985       0.9689       0.9435         0.7739
@@ -60,11 +60,11 @@ st_partner_duration_h 0.1081 0.0874       0.9217       0.8439         0.7739
 ==============================================================================
 6. Group 6 manifest (KEEP / RELATIVISE / DROP)
 ==============================================================================
-  degenerate columns dropped: ['st_tug_tanker', 'enc_stitch_max', 'enc_stitch_n', 'enc_recip_change_n', 'enc_own_change_n', 'enc_partner_change_n', 'enc_own_sig_change_n', 'enc_partner_sig_change_n']
+  degenerate columns dropped: ['st_tug_cargo', 'st_tug_tanker', 'enc_draught_delta_max', 'enc_draught_delta_mean', 'enc_partner_draught_delta_mean', 'enc_stitch_max', 'enc_stitch_n', 'enc_recip_change_n', 'enc_own_change_n', 'enc_partner_change_n', 'enc_stitch_gain_max_m', 'enc_stitch_gain_mean_m', 'enc_stitch_gain_abs_max_m', 'enc_own_sig_change_n', 'enc_partner_sig_change_n']
   transponder variability check: dim_bow/dim_stern change for only 8 of 25,000 train ships; firmware and ais_class change for 0 -> mid-track transponder swaps are structurally absent, so the stitch/reciprocal family cannot carry signal here
 decision
-KEEP          41
-DROP          13
+KEEP          33
+DROP          21
 RELATIVISE     7
   wrote work/features/fe2_manifest.csv: 61 rows
 
@@ -81,5 +81,6 @@ RELATIVISE     7
   [PASS] reciprocity: the (ship,partner) frame reproduces the undirected neighbourhood of every one of 8,201 ships (0 mismatches)
   [PASS] role expansion is exactly 2 x episodes (14,424 side rows for 7,212 episodes)
   [PASS] every episode mirrored in both roles
+  [PASS] computed asymmetry: undirected degree == consumed (ship,partner) rows for every ship (max difference 0)
   [PASS] no label-like column
-  [INFO] production-ready columns by decision: KEEP=41, RELATIVISE=7, DROP=13
+  [INFO] production-ready columns by decision: KEEP=33, RELATIVISE=7, DROP=21

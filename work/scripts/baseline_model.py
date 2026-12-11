@@ -200,7 +200,6 @@ def main() -> int:
         as_train = np.zeros(len(base), dtype=bool)
         as_train[np.where(tr_mask)[0][tr_idx]] = True
         Xrel = fe1.fold_relativise(raw, as_train, rel, domain)
-        X = pd.DataFrame({"__i": np.arange(len(base))})
         X = pd.concat([base[keep].reset_index(drop=True), Xrel.loc[:, rel].reset_index(drop=True)],
                       axis=1)
         Xtr_full = X.iloc[np.where(tr_mask)[0][tr_idx]]

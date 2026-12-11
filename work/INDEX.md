@@ -154,23 +154,34 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | artifact | path | notes |
 |---|---|---|
 | FE2 task spec | `work/specs/FE2_spec.md` | copy of record |
-| **FE2 report** | `work/reports/FE2_report.md` | **authoritative** — episode counts, symmetry, shift audit, fold safety, E1–E10 |
+| **FE2 report** | `work/reports/FE2_report.md` | episode counts, symmetry, shift audit, fold safety, E1–E10 — **manifest counts superseded by FE2-FIX** |
+| FE2-FIX task spec | `work/specs/FE2_FIX_spec.md` | copy of record (manifest hardening, honest symmetry) |
+| FE2-FIX review spec | `work/specs/FE2_FIX_REVIEW_spec.md` | copy of record (fresh-eyes diff review) |
+| FE2-FINALIZE task spec | `work/specs/FE2_FINALIZE_spec.md` | copy of record (this finalization) |
+| **FE2-FIX report** | `work/reports/FE2_FIX_report.md` | **authoritative** — DROP 13 → 21, computed symmetry, three-run determinism, baseline asserts, E1–E10 |
 | FE2 pipeline | `work/scripts/fe2_encounter.py` | deterministic (~18 min full, `--quick` for smoke), DuckDB threads=1 |
-| **encounter block** | `work/features/fe2_encounter.parquet` | **tracked** 65,000 × 64 = `ship_id, split, domain` + 61 features (NaN = no encounter, no imputation) |
-| **Group 6 manifest** | `work/features/fe2_manifest.csv` | **tracked** 61 rows: feature, family, KEEP/RELATIVISE/DROP, KS, PSI, note |
-| symmetry / shift audits | `work/reports/fe2_symmetry.csv` · `fe2_shift.csv` | **tracked** |
+| **encounter block** | `work/features/fe2_encounter.parquet` | **tracked** 65,000 × 64 = `ship_id, split, domain` + 61 features (NaN = no encounter, no imputation; DROP columns carried for audit, filtered by the manifest) |
+| **Group 6 manifest** | `work/features/fe2_manifest.csv` | **tracked** 61 rows: feature, family, KEEP/RELATIVISE/DROP, KS, PSI, `as_nan_frac`, `bb_nan_frac`, `nan_gap`, note |
+| symmetry / shift audits | `work/reports/fe2_symmetry.csv` · `fe2_shift.csv` | **tracked** (symmetry now reports computed `degree_rows`/`max_degree_diff`/`ships_with_degree_mismatch`) |
 | episode detail | `work/reports/fe2_episodes.parquet` | 102,278 (pair, episode) rows — diagnostic, regenerable, not tracked |
 | FE2 raw output | `work/reports/fe2_output.txt` | deterministic log |
 
 **FE2 headline:** encounter graph over both seas from the union of all three ping files (a test
 ship can meet an unlabelled ship): 127,549 candidate pair-buckets → **62,277 pairs**, episodes
 **88,700 @5 km · 7,212 @1 km · 3,802 @0.5 km · 2,564 @0.2 km** (≥ 600 s each), covering 41,747 /
-8,201 / 3,037 / 1,198 ships. 61 features → **KEEP 41 · RELATIVISE 7 · DROP 13**; the block's
-adversarial AS-vs-BB AUC is **0.7739**, and the audit removes 5 region proxies (5-km partner
-counts, pre-encounter gap) and 8 degenerate columns. Reciprocity is exact (0 mismatches on 8,201
-ships). **Finding:** `dim_bow/dim_stern` change for only 8 of 25,000 ships and `firmware`/
-`ais_class` for 0, so mid-track transponder swaps are structurally absent — the identity-swap
-stitch family is reported but excluded from production.
+8,201 / 3,037 / 1,198 ships. 61 features → **KEEP 33 · RELATIVISE 7 · DROP 21** (post FE2-FIX;
+was 41/7/13); the block's adversarial AS-vs-BB AUC is **0.7739**. The audit removes 5 region
+proxies by KS (`enc_gap_inter_h_mean` KS 0.379, 0.5-km/0.2-km time columns KS 0.201/0.385, the
+two 5-km counts), 1 missingness proxy (`enc_time_5km_h`, KS only 0.073 but AS 54.2 % NaN vs
+BB 24.3 %), and 15 degenerate columns (the zero-variance stitch/reciprocal signature family,
+`enc_stitch_gain_*` at 4–8 non-zero ships, `enc_draught_delta_*` at 7, and the 13/67-ship tug
+flags). Reciprocity is exact (0 mismatches on 8,201 ships) and the undirected degree equals the
+consumed (ship, pair) rows for every ship at all four thresholds. **Finding:** `dim_bow/dim_stern`
+change for only 8 of 25,000 ships and `firmware`/`ais_class` for 0, so mid-track transponder swaps
+are structurally absent — the identity-swap stitch family is reported but excluded from
+production. Three full runs of the final script are byte-identical
+(parquet `160eeabd…`, manifest `88c382b1…`); the baseline still passes all 14 asserts with a
+byte-identical submission.
 
 ### BASE — validated tabular baseline + submission (Section 4)
 
@@ -181,7 +192,7 @@ stitch family is reported but excluded from production.
 | baseline script | `work/scripts/baseline_model.py` | KEEP as-is + `fold_relativise()` for the 55 RELATIVISE, DROP never; SEED 20261210 |
 | **submission** | `outputs/submission.csv` | **tracked** 15,000 × `id,label`, 18 spellings, ids in sample_submission order |
 | OOF / test probabilities | `work/reports/baseline_oof_probs.parquet` · `baseline_test_probs.parquet` | label-free at inference; `y` present in OOF only for TRAIN evaluation |
-| evaluation detail | `work/reports/baseline_metrics.csv` · `baseline_per_class.csv` · `baseline_confusion.csv` · `baseline_calibration.csv` | standard OOF + clean-subset diagnostics (DIAGNOSTIC ONLY) |
+| evaluation detail | `work/reports/baseline_metrics.csv` · `baseline_per_class.csv` · `baseline_confusion.csv` · `baseline_calibration.csv` | **tracked** (explicit `.gitignore` exceptions); standard OOF + clean-subset diagnostics (DIAGNOSTIC ONLY) |
 
 **BASE headline:** 108 features (53 KEEP + 55 RELATIVISE) → **standard OOF macro-F1 0.3379**
 (top-1 0.4773) with a 2 × LightGBM + 1 × XGBoost ensemble, selected on standard OOF only; best

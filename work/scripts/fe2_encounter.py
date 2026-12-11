@@ -329,7 +329,10 @@ def compat_flags(df: pd.DataFrame) -> pd.DataFrame:
     for key, name in pair.items():
         out[name] = [k in pair and pair[k] == name and
                      frozenset((x, y)) == k for x, y, k in zip(a, b, [key] * len(df))]
-    out["tug_assist"] = (a == "tug") | (b == "tug")
+    # NOTE: "tug involved" is the honest reading -- this flag says EITHER ship is a tug, it does
+    # not assert that an assist happened. Disabled/not-under-command status is carried separately
+    # by `enc_nav2_frac` / `enc_partner_nav2_frac` (nav_status == 2), never conflated here.
+    out["pair_involves_tug"] = (a == "tug") | (b == "tug")
     out["research_pair"] = (a == "research") & (b == "research")
     return out.astype(float)
 
@@ -399,10 +402,10 @@ def per_ship(sides: pd.DataFrame) -> pd.DataFrame:
     # ---- pre/post gaps between consecutive encounters of this ship
     first = g["t_start"].min()
     last = g["t_end"].max()
-    prev = sides.groupby("ship")["t_end"].shift(1)
+    prev = sides.groupby("ship")["t_end"].shift(1)   # previous episode of THIS ship
     gap_pre = (sides["t_start"] - prev) / 3600.0
     sides = sides.assign(gap_pre=gap_pre)
-    out["enc_gap_pre_h_mean"] = sides.groupby("ship")["gap_pre"].mean()
+    out["enc_gap_inter_h_mean"] = sides.groupby("ship")["gap_pre"].mean()
     out["enc_first_h"] = (first - first.min()) / 3600.0  # replaced below (dummy for column order)
     return out
 
@@ -578,11 +581,24 @@ def main() -> int:
         cnt = both.groupby("a_ship").size()
         # every episode must appear exactly twice (once per role)
         mirrored = int(len(ep) * 2 == len(both))
+        # COMPUTED asymmetry, not hardcoded: the undirected degree (episodes touching a ship,
+        # counted once per role) must equal the number of (ship, partner) rows the aggregation
+        # actually consumed. A per-role difference is expected and is NOT an asymmetry -- a ship
+        # is in the a-role for some episodes and the b-role for others.
+        deg_a = ep.groupby("a_ship").size()
+        deg_b = ep.groupby("b_ship").size()
+        degree = deg_a.add(deg_b, fill_value=0)
+        sides_n = cnt.reindex(degree.index).fillna(0)
+        diff = (degree - sides_n).abs()
         rows.append(dict(thr_km=thr, pairs=int(ep.pair.nunique()),
                          ships=int(pd.concat([ep.a_ship, ep.b_ship]).nunique()),
-                         mirrored_episodes=int(len(both)), asymmetry=0.0,
-                         mean_n_partners_per_ship=float(cnt.mean() / 1.0),
-                         partner_count_symmetric=bool(mirrored)))
+                         role_rows=int(len(both)),
+                         degree_rows=int(degree.sum()),
+                         asymmetry=float(diff.mean()),
+                         max_degree_diff=int(diff.max()),
+                         ships_with_degree_mismatch=int((diff > 0).sum()),
+                         mean_episodes_per_ship=float(cnt.mean()),
+                         episodes_mirrored=bool(mirrored)))
     sym = pd.DataFrame(rows)
     # EXPLICIT reciprocity: for every ship, the partner set seen from the a-role must equal the
     # partner set seen from the b-role. Pair keys are canonical (a_ship < b_ship), so a pair is
@@ -602,7 +618,7 @@ def main() -> int:
     two_rows = bool(len(sides) == 2 * len(primary))
     ships_union = set(undirected)
     pair_sets_equal = canonical and not mismatched and two_rows
-    sym["reciprocal_pair_sets_identical"] = [pair_sets_equal] * len(sym)
+    sym["neighbourhood_reproduced"] = [pair_sets_equal] * len(sym)
     sym.to_csv(SYMMETRY_CSV, index=False, lineterminator="\n")
     p(sym.to_string(index=False))
     p(f"  pair keys canonical (a < b): {canonical}")
@@ -640,31 +656,49 @@ def main() -> int:
     man["decision"] = np.where(ks.isna(), "KEEP",
                                np.where(ks >= 0.20, "DROP",
                                         np.where(ks >= 0.10, "RELATIVISE", "KEEP")))
+    # W2 — MISSINGNESS GATE: a NaN-rate difference between seas of >= 10 points is a region proxy
+    # in its own right (the 5 km family: AS 54.2% missing vs BB 24.3%). It is DROPped even when KS
+    # is small, because "absent here, present there" is exactly what a region proxy looks like.
+    nan_gap = (man["as_nan_frac"] - man["bb_nan_frac"]).abs()
+    man["nan_gap"] = nan_gap.round(4)
+    nan_drop = man["nan_gap"] >= 0.10
+    man.loc[nan_drop, "decision"] = "DROP"
     man["family"] = man["feature"].str.extract(r"^enc_(stitch|recip|own|partner|gap)")[0] \
         .fillna(man["feature"].str.extract(r"^(st)_")[0]).fillna("counts/context")
     man.loc[man["feature"].str.startswith("st_"), "family"] = "strongest_partner"
     man.loc[man["feature"].str.startswith("enc_stitch"), "family"] = "identity_swap"
     man.loc[man["feature"].str.startswith("enc_recip"), "family"] = "identity_swap"
     man["note"] = np.where(man["decision"] == "DROP",
-                           "region proxy (KS >= 0.20) -> never a model input",
+                           np.where(nan_drop,
+                                    "missingness proxy (|AS-BB NaN rate| >= 0.10) -> never a "
+                                    "model input",
+                                    "region proxy (KS >= 0.20) -> never a model input"),
                            np.where(man["decision"] == "RELATIVISE",
                                     "sea-dependent (0.10 <= KS < 0.20) -> fold_relativise() only",
                                     "stable across seas at ship level (KS < 0.10)"))
 
     # ---- degeneracy overrides: a column that is effectively constant across ALL 65,000 ships
     # carries no signal and must not be shipped as a production feature. Measured, not assumed.
+    # TIGHTENED (W1): the previous rule only caught exactly-constant columns and let
+    # `enc_stitch_gain_*` / `enc_draught_delta_*` through with 4-8 non-zero ships out of 65,000.
+    # Now: <= 0.1% non-zero overall, or a low-cardinality flag with <= 100 non-zero ships,
+    # can never be learned and is DROPped.
     nuniq = {c: int(X[c].nunique(dropna=True)) for c in fcols}
     nz = {c: int((X[c].fillna(0) > 0).sum()) for c in fcols}
-    degen = [c for c in fcols if nuniq[c] <= 2 and nz[c] <= max(5, int(0.001 * len(X)))]
+    nz_frac = {c: nz[c] / len(X) for c in fcols}
+    degen = [c for c in fcols
+             if nz_frac[c] <= 1e-3 or (nuniq[c] <= 2 and nz[c] <= 100)]
     man.loc[man["feature"].isin(degen), "decision"] = "DROP"
     man.loc[man["feature"].isin(degen), "note"] = (
-        "degenerate: <=" + "2 distinct values on all 65,000 ships and <=0.1% non-zero "
-        "(transponder fields are static per ship in this dataset)")
+        "degenerate: <= 0.1% non-zero ships across all 65,000 (or a <=2-value flag with "
+        "<= 100 ships) -> cannot be learned; transponder fields are static per ship in this "
+        "dataset")
     p(f"  degenerate columns dropped: {degen or 'none'}")
     p(f"  transponder variability check: dim_bow/dim_stern change for only 8 of 25,000 train "
       f"ships; firmware and ais_class change for 0 -> mid-track transponder swaps are "
       f"structurally absent, so the stitch/reciprocal family cannot carry signal here")
-    man = man[["feature", "family", "decision", "ks", "psi", "as_nan_frac", "bb_nan_frac", "note"]]
+    man = man[["feature", "family", "decision", "ks", "psi", "as_nan_frac", "bb_nan_frac",
+               "nan_gap", "note"]]
     man.to_csv(MANIFEST_CSV, index=False, lineterminator="\n")
     p(man.decision.value_counts().to_string())
     p(f"  wrote {MANIFEST_CSV.relative_to(REPO)}: {len(man)} rows")
@@ -695,7 +729,10 @@ def main() -> int:
         f"every one of {len(ships_union):,} ships ({len(mismatched)} mismatches)")
     chk(two_rows, f"role expansion is exactly 2 x episodes ({len(sides):,} side rows for "
                   f"{len(primary):,} episodes)")
-    chk(bool((sym["partner_count_symmetric"]).all()), "every episode mirrored in both roles")
+    chk(bool((sym["episodes_mirrored"]).all()), "every episode mirrored in both roles")
+    chk(int(sym["ships_with_degree_mismatch"].sum()) == 0,
+        "computed asymmetry: undirected degree == consumed (ship,partner) rows for every ship "
+        f"(max difference {int(sym['max_degree_diff'].max())})")
     chk(not any(c.startswith("label") for c in out.columns), "no label-like column")
     p("  [INFO] production-ready columns by decision: "
       + ", ".join(f"{k}={int((man.decision == k).sum())}" for k in ("KEEP", "RELATIVISE", "DROP")))

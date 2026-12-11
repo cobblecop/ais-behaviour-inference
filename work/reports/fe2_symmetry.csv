@@ -1,5 +1,5 @@
-thr_km,pairs,ships,mirrored_episodes,asymmetry,mean_n_partners_per_ship,partner_count_symmetric,reciprocal_pair_sets_identical
-5.0,62277,41747,177400,0.0,4.249407143028241,True,True
-1.0,4560,8201,14424,0.0,1.7588099012315572,True,True
-0.5,1561,3037,7604,0.0,2.503786631544287,True,True
-0.2,601,1198,5128,0.0,4.280467445742905,True,True
+thr_km,pairs,ships,role_rows,degree_rows,asymmetry,max_degree_diff,ships_with_degree_mismatch,mean_episodes_per_ship,episodes_mirrored,neighbourhood_reproduced
+5.0,62277,41747,177400,177400,0.0,0,0,4.249407143028241,True,True
+1.0,4560,8201,14424,14424,0.0,0,0,1.7588099012315572,True,True
+0.5,1561,3037,7604,7604,0.0,0,0,2.503786631544287,True,True
+0.2,601,1198,5128,5128,0.0,0,0,4.280467445742905,True,True
