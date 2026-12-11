@@ -186,3 +186,22 @@ work/reports/ovr_ship_scores.parquet
 !work/reports/anchor_confusion.csv
 !work/reports/anchor_bootstrap.csv
 !work/reports/anchor_alphas.csv
+
+# SAERENS prior-shift (TRAIN-only priors; no BB/TEST labels, W-SAER-1). Candidate submission is
+# a CANDIDATE (submission.csv is owned by FTCT/other tasks) and small metrics are tracked.
+!outputs/submission_saerens.csv
+!work/reports/saerens_priors.csv
+!work/reports/saerens_shift.csv
+!work/reports/saerens_recovery.csv
+!work/reports/saerens_candidate_distribution.csv
+!work/reports/saerens_metrics.csv
+
+# FTCT (FT/CT edge-score late-fusion + pairwise consistency). Metrics carry TRAIN labels for
+# evaluation only (W-FTCT-1). The FT/CT edge scores are detector predictions, not labels.
+!work/reports/ftct_metrics.csv
+!work/reports/ftct_fold_metrics.csv
+!work/reports/ftct_per_class.csv
+!work/reports/ftct_params.csv
+!work/reports/ftct_bootstrap.csv
+!work/reports/ftct_score_ap.csv
+!work/reports/ftct_consistency.csv

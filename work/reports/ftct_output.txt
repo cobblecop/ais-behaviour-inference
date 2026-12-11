@@ -1,0 +1,51 @@
+
+==============================================================================
+FTCT — FT/CT late-fusion + pairwise consistency (SEED=20261210)
+==============================================================================
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/ensemble_add_weighted_test_probs.parquet md5=d3fbf201da563cc9014acf79b59a3c77
+input : work/reports/ovr_ship_scores.parquet md5=544063bd0c78603d5eac2e9024191116
+input : work/features/pairwise_ship_scores.parquet md5=282af2adf591f1e2af7b094c9dcd165c
+input : work/features/pairwise_edges.parquet md5=51c4fbd6d8337de451fe964c93e1843c
+classes: 18; train 25,000; folds [0, 1, 2, 3, 4]
+base argmax OOF macro-F1 = 0.3791 (expected 0.3791)
+  AP[fuel_transfer] all=0.2169 within_edges=0.7355 (pos 634, edges 1957)
+  AP[catch_transshipment] all=0.1964 within_edges=0.6208 (pos 595, edges 1957)
+  fold 0: base=0.3834 s5=0.3848 ftct=0.3848 ar=0.40 aft=0.00 act=1.00
+  fold 1: base=0.3991 s5=0.4098 ftct=0.4098 ar=0.00 aft=0.00 act=1.00
+  fold 2: base=0.3813 s5=0.3838 ftct=0.3842 ar=0.60 aft=0.00 act=1.00
+  fold 3: base=0.3644 s5=0.3694 ftct=0.3701 ar=0.30 aft=0.00 act=1.00
+  fold 4: base=0.3597 s5=0.3654 ftct=0.3654 ar=0.60 aft=0.00 act=0.80
+nested OOF: base=0.3791  section5=0.3844 (reproduce 0.3844)  ftct=0.3846 (delta vs s5 +0.0002)
+ftct params per fold: aft=[0.0, 0.0, 0.0, 0.0, 0.0] act=[1.0, 1.0, 1.0, 1.0, 0.8] ar=[0.4, 0.0, 0.6, 0.3, 0.6]
+ftct medians: aft=0.00 act=1.00 rescue=0.40
+nested consistency on FTCT: 0.3846 (delta vs ftct +0.0000); per-fold tau_ft=[1.01, 1.01, 1.01, 1.01, 1.01] tau_ct=[1.01, 1.01, 1.01, 1.01, 1.01]
+bootstrap FTCT vs S5 : mean=+0.00021 CI95=[-0.00002,+0.00058] P(>0)=0.865
+bootstrap CONS vs FTCT: mean=+0.00000 CI95=[+0.00000,+0.00000] P(>0)=0.0
+
+decision: macro FTCT 0.3846 vs S5 0.3844 (improves=True, CI_excludes0=False); FT F1 0.3489->0.3489 (d+0.0000); CT F1 0.3130->0.3164 (d+0.0034); targeted=False
+adopt boost = False; adopt consistency = False
+
+per-class F1 (base | s5 | ftct | cons):
+  at_anchor              n=2837 0.6755 | 0.6534 | 0.6534 | 0.6534
+  cargo_transit          n=4441 0.6062 | 0.6144 | 0.6144 | 0.6144
+  catch_transshipment    n= 595 0.3121 | 0.3130 | 0.3164 | 0.3164 *
+  drifting_breakdown     n= 757 0.3456 | 0.3562 | 0.3565 | 0.3565
+  fuel_transfer          n= 634 0.3479 | 0.3489 | 0.3489 | 0.3489 *
+  going_dark             n= 579 0.2971 | 0.3104 | 0.3104 | 0.3104
+  gps_spoofing           n= 459 0.3287 | 0.3293 | 0.3293 | 0.3293
+  identity_swap          n=  78 0.1205 | 0.1205 | 0.1205 | 0.1205
+  longlining             n=2086 0.3438 | 0.3645 | 0.3645 | 0.3645
+  mpa_fishing            n= 542 0.2009 | 0.1960 | 0.1960 | 0.1960
+  purse_seining          n=1723 0.7269 | 0.7166 | 0.7166 | 0.7166
+  rendezvous_wait        n=1009 0.3499 | 0.3782 | 0.3782 | 0.3782
+  rescue_assist          n=  97 0.1918 | 0.2410 | 0.2410 | 0.2410
+  research_survey        n=1090 0.1912 | 0.1921 | 0.1921 | 0.1921
+  sanctions_tanker       n= 438 0.3357 | 0.3351 | 0.3351 | 0.3351
+  tanker_transit         n=3461 0.5204 | 0.5169 | 0.5169 | 0.5169
+  trawling               n=3466 0.6617 | 0.6622 | 0.6622 | 0.6622
+  unlicensed_fishing     n= 708 0.2679 | 0.2710 | 0.2711 | 0.2711
+NOT adopted — outputs/submission.csv left unchanged.
+
+tracked: ftct_metrics.csv, ftct_per_class.csv, ftct_fold_metrics.csv, ftct_params.csv, ftct_bootstrap.csv, ftct_score_ap.csv, ftct_consistency.csv
+submission changed = False

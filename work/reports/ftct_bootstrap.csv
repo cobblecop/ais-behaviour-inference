@@ -1,0 +1,3 @@
+comparison,mean,ci_lo,ci_hi,p_positive,excludes_zero
+ftct_minus_section5,0.00021,-2e-05,0.00058,0.865,False
+consistency_minus_ftct,0.0,0.0,0.0,0.0,False

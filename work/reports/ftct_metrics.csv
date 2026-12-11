@@ -1,0 +1,8 @@
+model,oof_macro_f1
+ensemble_add_weighted_argmax,0.3791
+section5_nested_tuned,0.3844
+ftct_nested_tuned,0.3846
+ftct_nested_plus_consistency,0.3846
+adopted_oof,0.3844
+delta_ftct_vs_s5,0.00021
+delta_cons_vs_ftct,0.0

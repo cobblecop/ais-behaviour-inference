@@ -1,0 +1,2 @@
+rule,tau_ft_per_fold,tau_ct_per_fold,nested_prev,nested_after,delta,adopted
+two_endpoint_pairwise_consistency_from_predicted_scores,1.01|1.01|1.01|1.01|1.01,1.01|1.01|1.01|1.01|1.01,0.3846,0.3846,0.0,False

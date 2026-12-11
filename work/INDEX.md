@@ -505,3 +505,20 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | **ANCHOR report** | `work/reports/ANCHOR_report.md` | nested specialist: 0.3791 → 0.3801, CI spans 0, rejected (Section 5 0.3844 stays) |
 | ANCHOR script | `work/scripts/anchor_submodel.py` | 4-class at_anchor specialist + nested alpha blend |
 | ANCHOR metrics / class / confusion / bootstrap / alphas | `work/reports/anchor_{metrics,target_class,confusion,bootstrap,alphas}.csv` | tracked; two-run byte-identical |
+
+### SAERENS artifacts (BB class-prior correction — candidate only)
+
+| artifact | path | notes |
+|---|---|---|
+| **SAERENS report** | `work/reports/SAERENS_report.md` | Saerens EM on label-free BB probs; candidate submission; no BB accuracy claims |
+| SAERENS script | `work/scripts/saerens_prior.py` | full-train label-free BB probs + deterministic EM + simulated recovery |
+| SAERENS priors / shift / recovery / distribution / metrics | `work/reports/saerens_{priors,shift,recovery,candidate_distribution,metrics}.csv` | tracked (TRAIN-only eval, W-SAER-1) |
+| Candidate submission | `outputs/submission_saerens.csv` | prior-shifted CANDIDATE; `submission.csv` never overwritten |
+
+### FTCT artifacts (FT/CT edge-score late-fusion + pairwise consistency)
+
+| artifact | path | notes |
+|---|---|---|
+| **FTCT report** | `work/reports/FTCT_report.md` | FT/CT alphas + consistency; nested 0.3846 vs 0.3844, CI spans 0 → **not adopted** |
+| FTCT script | `work/scripts/ftct_fusion.py` | joint nested tuner: multipliers + rescue alpha + FT/CT alphas + two-endpoint consistency |
+| FTCT metrics / fold / per-class / params / bootstrap / AP / consistency | `work/reports/ftct_{metrics,fold_metrics,per_class,params,bootstrap,score_ap,consistency}.csv` | tracked; two-run byte-identical (TRAIN-only eval, W-FTCT-1) |

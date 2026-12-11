@@ -1,0 +1,3 @@
+cls,n_pos,n_with_edges,ap_all,ap_within_edges,mean,mx
+fuel_transfer,634,1957,0.2169,0.7355,0.0049,1.0
+catch_transshipment,595,1957,0.1964,0.6208,0.0042,1.0
