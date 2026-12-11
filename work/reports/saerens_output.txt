@@ -1,0 +1,58 @@
+
+==============================================================================
+SAERENS — BB class-prior correction (deterministic EM, SEED-free)
+==============================================================================
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/ensemble_add_weighted_test_probs.parquet md5=d3fbf201da563cc9014acf79b59a3c77
+input : work/reports/conflearn_cleaned_labels.csv md5=092d5c5af990697ae3a533a8bddf27f6
+input : work/reports/section5_multipliers.csv md5=9564c15f2fb761bf30d52ae508129903
+input : work/reports/ovr_ship_scores.parquet md5=544063bd0c78603d5eac2e9024191116
+input : work/features/fe1_base.parquet md5=4374f2a888df620809202e1e633737af
+input : work/features/fe1_raw_components.parquet md5=075ef5b555fee5136717d3c513f2f0ec
+TRAIN source prior pi_s: at_anchor=0.1135, cargo_transit=0.1776, catch_transshipment=0.0238, drifting_breakdown=0.0303, fuel_transfer=0.0254, going_dark=0.0232, gps_spoofing=0.0184, identity_swap=0.0031, longlining=0.0834, mpa_fishing=0.0217, purse_seining=0.0689, rendezvous_wait=0.0404, rescue_assist=0.0039, research_survey=0.0436, sanctions_tanker=0.0175, tanker_transit=0.1384, trawling=0.1386, unlicensed_fishing=0.0283
+
+==============================================================================
+1. label-free BB probabilities (adopted full-train recipe)
+==============================================================================
+  fitting cleaned soft-vote members (lgb_a, lgb_b, xgb) on all TRAIN rows ...
+  fitting full-train CatBoost multiclass (500 iters) ...
+  wrote work/reports/saerens_unlabelled_probs.parquet: (25000, 19) (gitignored, label-free)
+  BB argmax distribution: {'tanker_transit': 3754, 'at_anchor': 3660, 'cargo_transit': 3318, 'trawling': 3292, 'longlining': 2543, 'purse_seining': 2053, 'research_survey': 1425, 'going_dark': 1366, 'unlicensed_fishing': 751, 'drifting_breakdown': 722, 'mpa_fishing': 458, 'rendezvous_wait': 447, 'catch_transshipment': 416, 'fuel_transfer': 220, 'sanctions_tanker': 200, 'gps_spoofing': 154, 'rescue_assist': 149, 'identity_swap': 72}
+
+==============================================================================
+2. Saerens EM on BB posteriors (pi_s = TRAIN prior)
+==============================================================================
+  EM converged after 300 iterations
+  at_anchor              AS=0.1135 -> BB=0.0000 (x0.00)
+  cargo_transit          AS=0.1776 -> BB=0.0000 (x0.00)
+  catch_transshipment    AS=0.0238 -> BB=0.0079 (x0.33)
+  drifting_breakdown     AS=0.0303 -> BB=0.0351 (x1.16)
+  fuel_transfer          AS=0.0254 -> BB=0.0088 (x0.35)
+  going_dark             AS=0.0232 -> BB=0.0750 (x3.24)
+  gps_spoofing           AS=0.0184 -> BB=0.0019 (x0.11)
+  identity_swap          AS=0.0031 -> BB=0.5642 (x180.82)
+  longlining             AS=0.0834 -> BB=0.0000 (x0.00)
+  mpa_fishing            AS=0.0217 -> BB=0.0336 (x1.55)
+  purse_seining          AS=0.0689 -> BB=0.0401 (x0.58)
+  rendezvous_wait        AS=0.0404 -> BB=0.0654 (x1.62)
+  rescue_assist          AS=0.0039 -> BB=0.1036 (x26.70)
+  research_survey        AS=0.0436 -> BB=0.0432 (x0.99)
+  sanctions_tanker       AS=0.0175 -> BB=0.0031 (x0.18)
+  tanker_transit         AS=0.1384 -> BB=0.0000 (x0.00)
+  trawling               AS=0.1386 -> BB=0.0000 (x0.00)
+  unlicensed_fishing     AS=0.0283 -> BB=0.0181 (x0.64)
+  KL(BB||AS)=3.354181 JS=0.464417 TV=0.754446
+
+==============================================================================
+3. simulated prior shift on AS OOF + EM recovery (deterministic)
+==============================================================================
+  simulate estimated_bb_prior: L1(EM-recovered, target)=2.66e-01 after 300 iters
+  simulate uniform: L1(EM-recovered, target)=8.52e-01 after 300 iters
+
+==============================================================================
+4. apply pi_bb/pi_s to TEST posteriors, then the Section 5 rule
+==============================================================================
+wrote outputs/submission_saerens.csv (Section 5 rule: median multipliers + alpha=0.4)
+candidate distribution: {'identity_swap': 9516, 'going_dark': 1290, 'rendezvous_wait': 1028, 'rescue_assist': 994, 'drifting_breakdown': 678, 'purse_seining': 466, 'research_survey': 462, 'mpa_fishing': 339, 'unlicensed_fishing': 81, 'fuel_transfer': 67, 'sanctions_tanker': 38, 'catch_transshipment': 30, 'gps_spoofing': 11}
+
+plausible=False rare_collapse=True zero_classes=5 max_rare_bb=0.5642 recovery_ok=False recommend_adopt=False
