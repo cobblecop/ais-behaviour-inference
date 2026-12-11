@@ -645,7 +645,10 @@ def main() -> int:
     metrics_df = pd.DataFrame(metrics_rows)
     metrics_df.to_csv(METRICS_CSV, index=False, lineterminator="\n")
     pd.DataFrame(PER_CLASS_ROWS).to_csv(PER_CLASS_CSV, index=False, lineterminator="\n")
-    pd.DataFrame(FOLD_ROWS).to_csv(FOLD_CSV, index=False, lineterminator="\n")
+    # dedupe (model,fold): ensemble_cleaned_ref is emitted by both the multiclass loop and the
+    # ensemble-add loop with identical values (review fix: no duplicate reference rows).
+    pd.DataFrame(FOLD_ROWS).drop_duplicates(["model", "fold"]).to_csv(
+        FOLD_CSV, index=False, lineterminator="\n")
     pd.DataFrame(boot_rows).to_csv(BOOT_CSV, index=False, lineterminator="\n")
     add_out = pd.DataFrame(add_rows)
     for r in curve_rows:

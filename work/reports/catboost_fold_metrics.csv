@@ -14,11 +14,6 @@ ensemble_cleaned_ref,1,5000,0.3832,0.5262
 ensemble_cleaned_ref,2,5000,0.3783,0.5264
 ensemble_cleaned_ref,3,5000,0.3609,0.5088
 ensemble_cleaned_ref,4,5000,0.3554,0.5276
-ensemble_cleaned_ref,0,5000,0.3672,0.516
-ensemble_cleaned_ref,1,5000,0.3832,0.5262
-ensemble_cleaned_ref,2,5000,0.3783,0.5264
-ensemble_cleaned_ref,3,5000,0.3609,0.5088
-ensemble_cleaned_ref,4,5000,0.3554,0.5276
 add_equal_softvote,0,5000,0.3759,0.5156
 add_equal_softvote,1,5000,0.3888,0.5242
 add_equal_softvote,2,5000,0.3745,0.5208

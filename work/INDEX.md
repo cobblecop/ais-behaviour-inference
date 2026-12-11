@@ -466,33 +466,34 @@ work/reports/  A1/A2/A2-FIX/DOC-FIX/PROPAGATE-FIX reports + raw script output
 work/scripts/  reproducible analysis scripts
 work/logs/     command logs
 catboost_ovr/  CATBOOST-OVR Section 5 step 1 artifacts (scripts/reports/logs)
+section5/      SECTION5 nested per-class tuning + final submission
+work/docs/     authoritative plan + mandatory block
+work/audit/    E1-E10 audit logs and waivers
+src/           production code (future)
+notebooks/     Kaggle notebook (future, PRIVATE)
+outputs/       submissions + model artifacts (gitignored except final submission CSVs)
+```
 
 ### CATBOOST-OVR artifacts (CatBoost multiclass + OVR rare-class detectors — Section 5, step 1)
 
 | artifact | path | notes |
 |---|---|---|
-| CATBOOST-OVR task spec | `work/specs/CATBOOST_OVR_spec.md` | copy of record |
 | **CATBOOST-OVR report** | `work/reports/CATBOOST_OVR_report.md` | **authoritative** — CatBoost OOF/bootstrap/ensemble-add, OVR AP/PR/bootstrap, incident log, E1–E10, W-CB-1 |
 | CATBOOST-OVR pipeline | `work/scripts/catboost_ovr.py` | CatBoost primary+nested per C1 fold, ensemble-add candidates, 6 OVR LightGBM detectors, paired bootstrap |
-| CatBoost OOF | `work/reports/catboost_oof_probs.parquet` | 25,000×22, macro-F1 **0.3757** (gitignored, regenerable) |
-| CatBoost nested OOF | `work/reports/catboost_nested_oof_probs.parquet` | 25,000×22, macro-F1 0.3756 (gitignored) |
-| CatBoost test probs | `work/reports/catboost_test_probs.parquet` | 15,000×20 full-train fit (gitignored) |
-| Ensemble-add OOF (equal / nested) | `work/reports/ensemble_add_{equal,nested}_oof_probs.parquet` | nested-weight **0.3791** +0.00928 p=0.999 (gitignored) |
-| Ensemble-add test probs | `work/reports/ensemble_add_{equal,nested}_test_probs.parquet` | Section 5 A/B candidates (gitignored) |
 | CatBoost metrics | `work/reports/catboost_metrics.csv` | OOF macro-F1/top-1 per model (tracked) |
-| CatBoost per-class | `work/reports/catboost_per_class.csv` | P/R/F1 per model × class (tracked) |
-| CatBoost fold metrics | `work/reports/catboost_fold_metrics.csv` | per-fold macro-F1/top-1 (tracked) |
-| CatBoost bootstrap | `work/reports/catboost_bootstrap.csv` | paired Δ vs ensemble ref (tracked) |
-| CatBoost cleaning stats | `work/reports/catboost_cleaning_stats.csv` | per-fold n_deleted/n_flagged/n_protected/n_downweighted (tracked) |
-| OVR metrics | `work/reports/ovr_metrics.csv` | AP/PR per rare class vs ensemble baseline, per-fold OOF CL weights (tracked) |
-| OVR bootstrap | `work/reports/ovr_bootstrap.csv` | paired AP Δ CIs — rescue_assist AP 0.2061 only adopt (tracked) |
-| OVR curves | `work/reports/ovr_curves.csv` | PR curve points per class (tracked) |
+| CatBoost per-class / fold / bootstrap | `work/reports/catboost_{per_class,fold_metrics,bootstrap}.csv` | P/R/F1, per-fold, paired Δ (tracked) |
+| OVR metrics / curves / bootstrap | `work/reports/ovr_{metrics,curves,bootstrap}.csv` | AP/PR per rare class vs baseline + paired AP Δ CIs (tracked) |
 | OVR per-ship scores | `work/reports/ovr_ship_scores.parquet` | 65,000×9 label-free, no y/fold column (gitignored, W-CB-1) |
-| CatBoost manifest | `work/reports/catboost_manifest.csv` | md5 of 16 artifacts, LOG excluded (tracked) |
-| Raw output | `work/reports/catboost_ovr_output.txt` | run 2 stdout + repair note (tracked) |
-work/docs/     authoritative plan + mandatory block
-work/audit/    E1-E10 audit logs and waivers
-src/           production code (future)
-notebooks/     Kaggle notebook (future, PRIVATE)
-outputs/       submissions + model artifacts (gitignored except final submission.csv)
-```
+| Ensemble-add OOF/test | `work/reports/ensemble_add_{equal,weighted}_{oof,test}_probs.parquet` | nested-weight **0.3791** (gitignored) |
+| CatBoost manifest / raw output | `work/reports/catboost_manifest.csv`, `catboost_ovr_output.txt` | md5 manifest + run log (tracked) |
+
+### SECTION5 artifacts (nested per-class tuning + final submission)
+
+| artifact | path | notes |
+|---|---|---|
+| **SECTION5 report** | `work/reports/SECTION5_report.md` | **authoritative** — nested multipliers, submission validation, E1–E10, partial status |
+| SECTION5 tuner | `work/scripts/section5_tune.py` | nested per-class multipliers + rescue boost + submission writer (RNG-free) |
+| SECTION5 metrics | `work/reports/section5_metrics.csv` | base 0.3791 vs nested-tuned **0.3844** (tracked) |
+| SECTION5 per-class / fold / multipliers | `work/reports/section5_{per_class,fold_metrics,multipliers}.csv` | per-class F1, per-fold, chosen multipliers + rescue alpha (tracked) |
+| **Final submission** | `outputs/submission.csv` | 15,000 rows, ids == sample order, exact 18 labels (tracked) |
+| Baseline submission | `outputs/submission_baseline.csv` | previous submission, fallback (tracked) |

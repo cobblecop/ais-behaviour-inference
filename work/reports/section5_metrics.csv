@@ -1,0 +1,4 @@
+model,oof_macro_f1
+ensemble_add_weighted_argmax,0.3791
+ensemble_add_weighted_nested_tuned,0.3844
+delta_tuned_vs_base,0.00533

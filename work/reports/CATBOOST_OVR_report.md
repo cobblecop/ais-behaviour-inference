@@ -22,7 +22,7 @@ the global full-train `soft_w_full`; CatBoost results are byte-identical to the 
 | ensemble-add, equal soft-vote | 0.3725, Δ +0.00264, CI [−0.00091, +0.00695], p = 0.906 → **not significant** |
 | **ensemble-add, nested weights** | **0.3791, Δ +0.00928, CI [+0.00334, +0.01578], p = 0.999 → SIGNIFICANT**, better in all 5 folds |
 | best OVR detector | **rescue_assist**: AP 0.2061 vs baseline 0.1527 (**+0.0534**, CI [0.0146, 0.0913], p = 0.996) |
-| not separable | **identity_swap**: OVR AP 0.0232 vs baseline 0.0615 — OVR is worse; honest negative |
+| not separable | **identity_swap**: OVR AP 0.0232 vs baseline 0.0615 — the OVR detector is worse; OVR-inseparable only |
 | submission | **unchanged** — all probs saved as artifacts only |
 
 **Recommendation (two parts):**
@@ -67,7 +67,9 @@ CatBoost alone does not beat the ensemble; added with nested weights it does, an
 positive in every fold.
 
 **Artifacts:** `catboost_oof_probs.parquet` (25,000×22), `catboost_nested_oof_probs.parquet`,
-`catboost_test_probs.parquet` (15,000×20), `ensemble_add_{equal,nested}_{oof,test}_probs.parquet`
+`catboost_test_probs.parquet` (15,000×20), `ensemble_add_equal_oof_probs.parquet`,
+`ensemble_add_equal_test_probs.parquet`, `ensemble_add_weighted_oof_probs.parquet`,
+`ensemble_add_weighted_test_probs.parquet`
 (candidate A/B parquets, gitignored), `catboost_metrics.csv`, `catboost_fold_metrics.csv`,
 `catboost_per_class.csv`, `catboost_bootstrap.csv`.
 
@@ -106,13 +108,15 @@ the honest per-fold OOF AP is slightly lower for most classes (the global weight
 overstated the OVR detectors).
 
 **Honest negative results:**
-- **identity_swap is not separable.** The OVR AP (0.0232) is *worse* than the ensemble's own
-  class probability (0.0615), and the edge-score-only AP is 0.0031 (random). With n=78
-  protected rows and no usable track-discontinuity features in this build, no detector beats
-  chance. Do not chase it.
-- **Track-discontinuity heuristic scores were NOT available** for identity_swap or
-  rescue_assist in this run's edge-score build (blank `ap_edge_score_only` for the other four
-  classes in `ovr_metrics.csv`); disclosed as a gap, not silently skipped.
+- **identity_swap is OVR-inseparable only.** The OVR AP (0.0232) is *worse* than the ensemble's
+  own class probability (0.0615), and the edge-score-only AP is 0.0031 (random). This says the
+  one-vs-rest detector cannot beat the ensemble — **not** that the class is unlearnable from
+  other signals. With n=78 protected rows and no usable track-discontinuity features in this
+  build, this detector adds nothing; do not chase it in the OVR arm.
+- **Track-discontinuity heuristic scores ARE present** for the two classes that have FT/CT edge
+  columns — `ap_edge_score_only` = 0.0031 (identity_swap) and 0.1236 (rescue_assist) in
+  `ovr_metrics.csv` — and are **blank for the other four** classes (no FT/CT edge score is
+  defined for them). The edge score alone is far weaker than the OVR model in both cases.
 - **gps_spoofing is not better** (Δ −0.0091, CI spans zero) — the OVR model adds nothing over
   the ensemble; the pre-fix "exactly flat +0.0004" reading was a global-weight artefact.
 - The 4 remaining OVR models are strictly worse than the ensemble's own probabilities.
@@ -163,6 +167,21 @@ CatBoost nested (per-fold) are unchanged, and every CatBoost / ensemble-add arti
 broken module-level `MANIFEST_FILES` block (undefined names → `NameError`) that had been
 introduced after the production run, and moved the OVR paired-AP bootstrap into the pipeline so
 `ovr_bootstrap.csv` is regenerated deterministically rather than by an ad-hoc probe.
+
+### CATBOOST-OVR review fixes (folded in)
+- `catboost_fold_metrics.csv` no longer contains the duplicated `ensemble_cleaned_ref` rows
+  (the reference model was emitted by both the multiclass loop and the ensemble-add loop with
+  identical values); the writer now dedupes on `(model, fold)` — 30 rows → 25.
+- Candidate ensemble paths in this report use the real filenames
+  (`ensemble_add_equal_{oof,test}_probs.parquet`, `ensemble_add_weighted_{oof,test}_probs.parquet`).
+- `ap_edge_score_only` is present for identity_swap (0.0031) and rescue_assist (0.1236) and blank
+  for the other four classes — sentence corrected.
+- identity_swap is described as **OVR-inseparable only** (the detector loses to the ensemble; the
+  class is not declared unlearnable).
+- `work/scripts/ovr_metrics.py` (an unreferenced earlier OVR draft that wrote conflicting paths)
+  was removed.
+- OVR determinism note added above (single corrected production run; CatBoost byte-identical
+  across the pre-fix and post-fix runs).
 
 ### Determinism
 The corrected OVR artifacts come from a **single production run** of the committed script
@@ -227,6 +246,6 @@ pre-fix ones (a de-facto two-run determinism check for those arms).
 | `work/reports/catboost_oof_probs.parquet` | primary OOF, 25,000×22 (gitignored) |
 | `work/reports/catboost_nested_oof_probs.parquet` | nested OOF, 25,000×22 (gitignored) |
 | `work/reports/catboost_test_probs.parquet` | test probs, 15,000×20 (gitignored) |
-| `work/reports/ensemble_add_{equal,nested}_{oof,test}_probs.parquet` | candidate A/B parquets (gitignored) |
+| `work/reports/ensemble_add_equal_oof_probs.parquet` · `ensemble_add_equal_test_probs.parquet` · `ensemble_add_weighted_oof_probs.parquet` · `ensemble_add_weighted_test_probs.parquet` | candidate A/B parquets (gitignored) |
 | `work/reports/ovr_ship_scores.parquet` | per-ship OVR scores, 65,000×9, label-free (gitignored) |
 | `INDEX.md` | rows appended |
