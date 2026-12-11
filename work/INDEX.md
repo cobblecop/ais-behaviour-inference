@@ -139,6 +139,7 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | C3 harness | `work/scripts/c3_noisy_eval.py` | OOF ensemble on the C1 primary folds, C2-manifest-gated features, per-fold/per-sea relativisation |
 | **BASE baseline** | `work/scripts/baseline_model.py` | KEEP + `fold_relativise()` RELATIVISE, C1 primary folds, 2×LGBM+XGB balanced (SEED 20261210) → `outputs/submission.csv` |
 | **FE2 encounter** | `work/scripts/fe2_encounter.py` | Group 6 encounter graph over train+unlabelled+test, LABEL-FREE, ≥600 s episodes at 5/1/0.5/0.2 km |
+| **G6 ablation** | `work/scripts/g6_ablation.py` | LGBM-A A/B/C controlled ablation of Group 6 (108/141/148 features), C1 primary folds, label-free per-fold G6 rank transform + ship-level bootstrap (SEED 20261210) |
 | C3 metrics | `work/reports/c3_metrics.csv` | standard OOF macro-F1 + pre-registered clean-subset (p=0.5/0.7/0.8) per setting |
 | C3 per-class | `work/reports/c3_per_class.csv` | precision/recall/F1/support for 18 classes |
 | C3 noise estimate | `work/reports/c3_noise_estimate.csv` | confident-learning-style given-vs-predicted joint per class |
@@ -166,15 +167,16 @@ Repo root: `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2`
 | episode detail | `work/reports/fe2_episodes.parquet` | 102,278 (pair, episode) rows — diagnostic, regenerable, not tracked |
 | FE2 raw output | `work/reports/fe2_output.txt` | deterministic log |
 
-**FE2 headline:** encounter graph over both seas from the union of all three ping files (a test
-ship can meet an unlabelled ship): 127,549 candidate pair-buckets → **62,277 pairs**, episodes
+**FE2 headline:** encounter graph over both ping pools, label-free, with **no AS–BB pair** (the
+seas are geographically disjoint; cross-split pairs exist only within BB, test↔unlabelled/test):
+127,549 candidate pair-buckets → **62,277 pairs**, episodes
 **88,700 @5 km · 7,212 @1 km · 3,802 @0.5 km · 2,564 @0.2 km** (≥ 600 s each), covering 41,747 /
 8,201 / 3,037 / 1,198 ships. 61 features → **KEEP 33 · RELATIVISE 7 · DROP 21** (post FE2-FIX;
 was 41/7/13); the block's adversarial AS-vs-BB AUC is **0.7739**. The audit removes 5 region
 proxies by KS (`enc_gap_inter_h_mean` KS 0.379, 0.5-km/0.2-km time columns KS 0.201/0.385, the
 two 5-km counts), 1 missingness proxy (`enc_time_5km_h`, KS only 0.073 but AS 54.2 % NaN vs
 BB 24.3 %), and 15 degenerate columns (the zero-variance stitch/reciprocal signature family,
-`enc_stitch_gain_*` at 4–8 non-zero ships, `enc_draught_delta_*` at 7, and the 13/67-ship tug
+`enc_stitch_gain_*` at 7–8 non-zero (`!= 0`; positive-only wording was 4–8), `enc_draught_delta_*` at 7, and the 13/67-ship tug
 flags). Reciprocity is exact (0 mismatches on 8,201 ships) and the undirected degree equals the
 consumed (ship, pair) rows for every ship at all four thresholds. **Finding:** `dim_bow/dim_stern`
 change for only 8 of 25,000 ships and `firmware`/`ais_class` for 0, so mid-track transponder swaps
@@ -182,6 +184,29 @@ are structurally absent — the identity-swap stitch family is reported but excl
 production. Three full runs of the final script are byte-identical
 (parquet `160eeabd…`, manifest `88c382b1…`); the baseline still passes all 14 asserts with a
 byte-identical submission.
+
+### G6-ABLATION artifacts (Group 6 value test on the best single member LGBM-A)
+
+| artifact | path | notes |
+|---|---|---|
+| G6-ABLATION task spec | `work/specs/G6_ABLATION_spec.md` | copy of record |
+| G6-ABLATION review spec | `work/specs/G6_ABLATION_REVIEW_spec.md` | copy of record (fresh-eyes review of this task) |
+| **G6-ABLATION report** | `work/reports/G6_ABLATION_report.md` | **authoritative** — A/B/C table, per-class deltas, confusion triangle, paired bootstrap, recommendation, FE2 corrections, E1–E10, W-ABL-1, determinism |
+| ablation script | `work/scripts/g6_ablation.py` | imports LGBM-A from `baseline_model.py`; identical folds/seed/hyperparameters/weights across A/B/C; label-free `g6_relativise()` inside the fold |
+| metrics / folds / bootstrap | `work/reports/g6_metrics.csv` · `g6_fold_metrics.csv` · `g6_bootstrap.csv` | **tracked** (TRAIN-only evaluation; DIAGNOSTIC) |
+| per-class / confusion | `work/reports/g6_per_class.csv` · `g6_confusion_{a,b,c}.csv` · `g6_pairwise_confusion.csv` | **tracked** (TRAIN-only evaluation; DIAGNOSTIC) |
+| OOF probabilities | `work/reports/g6_oof_probs_{a,b,c}.parquet` | 25,000 × 22 each — features label-free, `y`/`pred`/`p_*` TRAIN-only evaluation; gitignored, regenerable |
+| raw output | `work/reports/g6_ablation_output.txt` | deterministic log, all self-checks PASS |
+
+**G6 headline:** on the C1 primary folds with **LGBM-A held fixed**, FE1-only **A = 0.3294**
+macro-F1 reproduces the baseline exactly; adding the 33 Group-6 KEEP columns (**B = 0.3312**) and
+the 7 relativised columns (**C = 0.3309**) moves the metric by less than +0.002 with ship-level
+bootstrap 95 % CIs spanning 0 (B−A [−0.0047, +0.0091], C−A [−0.0047, +0.0079]). C lifts
+`rescue_assist` (+0.064 F1) and `unlicensed_fishing` (+0.028) but costs `catch_transshipment`
+(−0.032), `mpa_fishing` (−0.015) and `going_dark` (−0.010); the dominant
+`rendezvous_wait → at_anchor` confusion (~600 ships) is unchanged. **Recommendation: keep FE1-only
+and put Section 5 into thresholds / rare-class detectors.** Two full runs are byte-identical
+(OOF parquets `11fd47bc…` / `5422b17a…` / `fdc33dd8…`).
 
 ### BASE — validated tabular baseline + submission (Section 4)
 

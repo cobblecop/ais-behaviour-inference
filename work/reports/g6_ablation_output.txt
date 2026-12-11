@@ -1,0 +1,173 @@
+
+==============================================================================
+G6-ABLATION — Group 6 value on LGBM-A (SEED=20261210)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: train_labels.csv read as TARGET + evaluation reference for TRAIN ships only
+        (W-ABL-1: no label-derived feature, no prior, no threshold, no leaderboard, no token)
+
+==============================================================================
+1. feature sets (FE1 gate + FE2 Group-6 gate, DROP never)
+==============================================================================
+  FE1 : KEEP=53 REL=55 DROP=7 -> 108
+  G6  : KEEP=33 REL=7 DROP=21            -> 33 raw + 7 relativised
+  DROP columns present in the source caches (never selected): ['enc_draught_delta_max', 'enc_draught_delta_mean', 'enc_episodes_5km', 'enc_gap_inter_h_mean', 'enc_own_change_n', 'enc_own_sig_change_n', 'enc_partner_change_n', 'enc_partner_draught_delta_mean', 'enc_partner_sig_change_n', 'enc_partners_5km', 'enc_recip_change_n', 'enc_stitch_gain_abs_max_m', 'enc_stitch_gain_max_m', 'enc_stitch_gain_mean_m', 'enc_stitch_max', 'enc_stitch_n', 'enc_time_0p2km_h', 'enc_time_0p5km_h', 'enc_time_5km_h', 'st_tug_cargo', 'st_tug_tanker']
+  aligned Group 6 rows=65000 (train 25000), NaN kept: enc_partners_n train NaN share=0.9217
+
+==============================================================================
+2. target and C1 primary folds (consumed verbatim; identical for A/B/C)
+==============================================================================
+  fold sizes: 0=5000, 1=5000, 2=5000, 3=5000, 4=5000
+
+==============================================================================
+3. OOF predictions on the 5 C1 folds (LGBM-A hyperparameters identical to BASE)
+==============================================================================
+  feature counts: A=108, B=141, C=148
+  fold 0: n_train=20000 n_val=5000 A/B/C done
+  fold 1: n_train=20000 n_val=5000 A/B/C done
+  fold 2: n_train=20000 n_val=5000 A/B/C done
+  fold 3: n_train=20000 n_val=5000 A/B/C done
+  fold 4: n_train=20000 n_val=5000 A/B/C done
+
+==============================================================================
+4. OOF metrics (macro-F1 is the decision metric; argmax, no thresholds)
+==============================================================================
+variant  oof_macro_f1  oof_accuracy     n  n_features  d_macro_f1_vs_A  d_accuracy_vs_A
+      A        0.3294        0.4659 25000         108           0.0000           0.0000
+      B        0.3312        0.4645 25000         141           0.0018          -0.0014
+      C        0.3309        0.4654 25000         148           0.0015          -0.0005
+
+  per-class (F1 / recall, delta vs A):
+variant               class    n  precision  recall     f1  d_f1_vs_A  d_recall_vs_A
+      A           at_anchor 2837     0.5653  0.6740 0.6149     0.0000         0.0000
+      A       cargo_transit 4441     0.5433  0.5945 0.5677     0.0000         0.0000
+      A catch_transshipment  595     0.2992  0.2504 0.2726     0.0000         0.0000
+      A  drifting_breakdown  757     0.3470  0.2906 0.3163     0.0000         0.0000
+      A       fuel_transfer  634     0.3722  0.2666 0.3107     0.0000         0.0000
+      A          going_dark  579     0.2867  0.2228 0.2507     0.0000         0.0000
+      A        gps_spoofing  459     0.4670  0.2309 0.3090     0.0000         0.0000
+      A       identity_swap   78     1.0000  0.0256 0.0500     0.0000         0.0000
+      A          longlining 2086     0.2711  0.2843 0.2776     0.0000         0.0000
+      A         mpa_fishing  542     0.1802  0.1513 0.1645     0.0000         0.0000
+      A       purse_seining 1723     0.6482  0.7667 0.7025     0.0000         0.0000
+      A     rendezvous_wait 1009     0.3380  0.2616 0.2950     0.0000         0.0000
+      A       rescue_assist   97     0.3200  0.0825 0.1311     0.0000         0.0000
+      A     research_survey 1090     0.1397  0.1321 0.1358     0.0000         0.0000
+      A    sanctions_tanker  438     0.4527  0.2078 0.2848     0.0000         0.0000
+      A      tanker_transit 3461     0.4307  0.4530 0.4416     0.0000         0.0000
+      A            trawling 3466     0.6342  0.6093 0.6215     0.0000         0.0000
+      A  unlicensed_fishing  708     0.1714  0.1949 0.1824     0.0000         0.0000
+      B           at_anchor 2837     0.5685  0.6729 0.6163     0.0014        -0.0011
+      B       cargo_transit 4441     0.5427  0.5832 0.5622    -0.0055        -0.0113
+      B catch_transshipment  595     0.2903  0.2420 0.2640    -0.0086        -0.0084
+      B  drifting_breakdown  757     0.3519  0.3012 0.3246     0.0083         0.0106
+      B       fuel_transfer  634     0.3744  0.2634 0.3093    -0.0014        -0.0032
+      B          going_dark  579     0.2995  0.2245 0.2567     0.0060         0.0017
+      B        gps_spoofing  459     0.4679  0.2222 0.3013    -0.0077        -0.0087
+      B       identity_swap   78     1.0000  0.0385 0.0741     0.0241         0.0129
+      B          longlining 2086     0.2572  0.2713 0.2641    -0.0135        -0.0130
+      B         mpa_fishing  542     0.1606  0.1476 0.1538    -0.0107        -0.0037
+      B       purse_seining 1723     0.6404  0.7649 0.6972    -0.0053        -0.0018
+      B     rendezvous_wait 1009     0.3129  0.2478 0.2765    -0.0185        -0.0138
+      B       rescue_assist   97     0.4231  0.1134 0.1789     0.0478         0.0309
+      B     research_survey 1090     0.1479  0.1275 0.1369     0.0011        -0.0046
+      B    sanctions_tanker  438     0.4623  0.2100 0.2889     0.0041         0.0022
+      B      tanker_transit 3461     0.4327  0.4666 0.4490     0.0074         0.0136
+      B            trawling 3466     0.6373  0.6140 0.6254     0.0039         0.0047
+      B  unlicensed_fishing  708     0.1693  0.1992 0.1830     0.0006         0.0043
+      C           at_anchor 2837     0.5701  0.6835 0.6217     0.0068         0.0095
+      C       cargo_transit 4441     0.5444  0.5884 0.5655    -0.0022        -0.0061
+      C catch_transshipment  595     0.2577  0.2252 0.2404    -0.0322        -0.0252
+      C  drifting_breakdown  757     0.3539  0.2959 0.3223     0.0060         0.0053
+      C       fuel_transfer  634     0.3769  0.2681 0.3134     0.0027         0.0015
+      C          going_dark  579     0.2818  0.2107 0.2411    -0.0096        -0.0121
+      C        gps_spoofing  459     0.4327  0.2309 0.3011    -0.0079         0.0000
+      C       identity_swap   78     1.0000  0.0256 0.0500     0.0000         0.0000
+      C          longlining 2086     0.2606  0.2776 0.2688    -0.0088        -0.0067
+      C         mpa_fishing  542     0.1578  0.1421 0.1495    -0.0150        -0.0092
+      C       purse_seining 1723     0.6499  0.7737 0.7064     0.0039         0.0070
+      C     rendezvous_wait 1009     0.3386  0.2567 0.2920    -0.0030        -0.0049
+      C       rescue_assist   97     0.4615  0.1237 0.1951     0.0640         0.0412
+      C     research_survey 1090     0.1371  0.1239 0.1301    -0.0057        -0.0082
+      C    sanctions_tanker  438     0.4375  0.2078 0.2817    -0.0031         0.0000
+      C      tanker_transit 3461     0.4335  0.4594 0.4461     0.0045         0.0064
+      C            trawling 3466     0.6424  0.6018 0.6215     0.0000        -0.0075
+      C  unlicensed_fishing  708     0.1918  0.2316 0.2099     0.0275         0.0367
+
+  per-fold:
+variant       A       B       C
+fold                           
+0        0.3291  0.3385  0.3332
+1        0.3460  0.3419  0.3547
+2        0.3423  0.3314  0.3351
+3        0.3105  0.3202  0.3167
+4        0.3160  0.3198  0.3104
+variant       A       B       C
+fold                           
+0        0.4688  0.4684  0.4646
+1        0.4742  0.4666  0.4774
+2        0.4718  0.4656  0.4682
+3        0.4562  0.4574  0.4548
+4        0.4586  0.4646  0.4622
+
+==============================================================================
+5. confusion — pairwise/rare classes and the anchor/wait/breakdown triangle
+==============================================================================
+variant                                     A       B       C
+true               pred                                      
+at_anchor          at_anchor           1912.0  1909.0  1939.0
+                   drifting_breakdown   250.0   243.0   238.0
+                   rendezvous_wait      467.0   486.0   455.0
+drifting_breakdown at_anchor            424.0   414.0   429.0
+                   drifting_breakdown   220.0   228.0   224.0
+                   rendezvous_wait       15.0    17.0    10.0
+rendezvous_wait    at_anchor            612.0   613.0   599.0
+                   drifting_breakdown    47.0    55.0    57.0
+                   rendezvous_wait      264.0   250.0   259.0
+
+variant                                      A      B      C
+true                pred                                    
+catch_transshipment catch_transshipment  149.0  144.0  134.0
+                    longlining           113.0  125.0  136.0
+                    trawling              99.0  112.0  103.0
+fuel_transfer       at_anchor            357.0  346.0  355.0
+                    drifting_breakdown    58.0   63.0   52.0
+                    fuel_transfer        169.0  167.0  170.0
+identity_swap       at_anchor              5.0    4.0    NaN
+                    cargo_transit         21.0   23.0   22.0
+                    longlining             NaN    NaN    7.0
+                    tanker_transit        29.0   25.0   25.0
+rescue_assist       cargo_transit         11.0   12.0   10.0
+                    drifting_breakdown    48.0   50.0   49.0
+                    rescue_assist          8.0   11.0   12.0
+
+==============================================================================
+6. paired ship-level bootstrap (1000 resamples, SEED=20261210) on macro-F1 deltas
+==============================================================================
+comparison  delta_mean   ci_lo  ci_hi  p_delta_le_0  n_boot
+       B-A      0.0020 -0.0047 0.0091         0.277    1000
+       C-A      0.0016 -0.0047 0.0079         0.314    1000
+       C-B     -0.0004 -0.0068 0.0057         0.545    1000
+
+==============================================================================
+7. artifacts (OOF probabilities; label-free features, TRAIN-only labels)
+==============================================================================
+  work/reports/g6_oof_probs_a.parquet  shape=(25000, 22)  md5=11fd47bcfbe2a81eacc82bc0d8b5159c
+  work/reports/g6_oof_probs_b.parquet  shape=(25000, 22)  md5=5422b17a5bb06e05b62f9ffd9c442b2e
+  work/reports/g6_oof_probs_c.parquet  shape=(25000, 22)  md5=fdc33dd8d0ad386ca106f456750a9649
+
+==============================================================================
+8. self-checks
+==============================================================================
+  [PASS] feature counts A/B/C = {'A': 108, 'B': 141, 'C': 148} (expected 108/141/148)
+  [PASS] hard DROP guard: no DROP feature selected
+  [PASS] variant A: OOF probabilities sum to 1
+  [PASS] variant B: OOF probabilities sum to 1
+  [PASS] variant C: OOF probabilities sum to 1
+  [PASS] OOF covers all TRAIN ships: n=25000
+  [PASS] fold 0 has OOF rows
+  [PASS] fold 1 has OOF rows
+  [PASS] fold 2 has OOF rows
+  [PASS] fold 3 has OOF rows
+  [PASS] fold 4 has OOF rows
+  [PASS] OOF built from the TRAIN split only

@@ -23,8 +23,11 @@ Status: **succeeded**.
 | block adversarial AUC (AS vs BB) | **0.7739** — the block is shift-prone; the manifest removes what must not ship |
 | symmetry | **0 mismatches** on 8,201 ships; pair keys canonical; role expansion exactly 2 × episodes |
 
-Episodes are defined on the **union** of both seas, so a test ship can meet an **unlabelled** ship
-(which is what the spec requires). Ships are disjoint across splits, so no ship appears twice.
+Episodes are defined on the **union** of both ping pools, but the two seas are geographically
+disjoint, so the pair table contains **no AS–BB pair at all**: a TRAIN (AS) ship can only pair with
+another TRAIN ship, and a BB test ship can only pair with a BB **unlabelled/test** ship (measured on
+the shipped episodes: test↔unlabelled 34,733 + test↔test 12,668 + unlabelled↔unlabelled 33,059;
+train↔train 21,818; train↔BB 0). Ships are disjoint across splits, so no ship appears twice.
 
 ## 2. Detector (reused from B4, label-free)
 
@@ -107,10 +110,12 @@ RELATIVISE (7): `enc_max_duration_h, st_partner_duration_h, st_partner_rel_sog, 
 enc_depth_m_mean, enc_episodes_0p5km, enc_episodes_0p2km` — these reach a model **only** through
 `fold_relativise()` like every other RELATIVISE column.
 
-## 6. Fold safety (transductive but label-free)
+## 6. Fold safety (label-free; no cross-sea pairs)
 
-The encounter block is **transductive**: an AS ship's features are computed from pings of its
-partners, and a partner may belong to unlabelled or test. That is safe here for one reason and one
+The encounter block is **label-free**, and on the TRAIN side it is not even cross-split: because
+the two seas are geographically disjoint there are **no AS–BB pairs**, so an AS (TRAIN) ship's
+features are computed only from other AS TRAIN ships. The only cross-split pairs are within BB
+(test↔unlabelled; see §1), which never enter a TRAIN row. That is safe here for one reason and one
 reason only — **no label of either side is ever read**:
 
 * `train_labels.csv` is never opened by this script (checked by review and by the absence of any

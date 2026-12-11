@@ -43,6 +43,16 @@ outputs/*
 !work/reports/baseline_per_class.csv
 !work/reports/baseline_confusion.csv
 !work/reports/baseline_calibration.csv
+# G6-ABLATION evaluation tables (tiny; TRAIN-only labels for evaluation, features label-free,
+# same waiver discipline as the baseline CSVs). The three OOF probability parquets stay ignored.
+!work/reports/g6_metrics.csv
+!work/reports/g6_per_class.csv
+!work/reports/g6_fold_metrics.csv
+!work/reports/g6_bootstrap.csv
+!work/reports/g6_confusion_a.csv
+!work/reports/g6_confusion_b.csv
+!work/reports/g6_confusion_c.csv
+!work/reports/g6_pairwise_confusion.csv
 
 # --- Python / env ---------------------------------------------------------
 __pycache__/

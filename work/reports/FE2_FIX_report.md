@@ -26,17 +26,22 @@ Total feature count is unchanged at **61** (65,000 × 64 parquet = `ship_id, spl
 The old rule only caught exactly-constant columns (`≤ 2 distinct values` **and** `≤ max(5,
 0.1 %)` non-zero) and let stitch/draught columns through with 4–8 non-zero ships out of
 65,000. The new rule drops any column with **≤ 0.1 % non-zero ships overall**, or a
-low-cardinality flag (`≤ 2 distinct values`) with **≤ 100 non-zero ships**. Measured non-zero
-counts on the shipped parquet:
+low-cardinality flag (`≤ 2 distinct values`) with **≤ 100 non-zero ships**. The gate is applied
+on **`!= 0`**, not on positive values only — an earlier draft of this table counted `> 0`, which
+understated the signed stitch-gain columns (4 positive vs 7/8 truly non-zero). Measured counts on
+the shipped parquet, `!= 0`:
 
-| feature | non-zero ships / 65,000 | old | new |
-|---|---|---|---|
-| `enc_draught_delta_max` | 7 | KEEP | **DROP** |
-| `enc_draught_delta_mean` | 7 | KEEP | **DROP** |
-| `enc_partner_draught_delta_mean` | 7 | KEEP | **DROP** |
-| `enc_stitch_gain_max_m` | 4 | KEEP | **DROP** |
-| `enc_stitch_gain_mean_m` | 4 | KEEP | **DROP** |
-| `enc_stitch_gain_abs_max_m` | 8 | KEEP | **DROP** |
+| feature | non-zero (`!= 0`) ships / 65,000 | positive-only (old wording) | old | new |
+|---|---|---|---|---|
+| `enc_draught_delta_max` | 7 | 7 | KEEP | **DROP** |
+| `enc_draught_delta_mean` | 7 | 7 | KEEP | **DROP** |
+| `enc_partner_draught_delta_mean` | 7 | 7 | KEEP | **DROP** |
+| `enc_stitch_gain_max_m` | 7 | 4 | KEEP | **DROP** |
+| `enc_stitch_gain_mean_m` | 8 | 4 | KEEP | **DROP** |
+| `enc_stitch_gain_abs_max_m` | 8 | 8 | KEEP | **DROP** |
+
+All six stay below the 65-ship (0.1 %) line under the corrected `!= 0` rule, so the decisions are
+unchanged; only the label and the reported counts are corrected.
 
 `enc_stitch_max/n`, `enc_recip_change_n`, `enc_own_change_n`, `enc_partner_change_n`,
 `enc_own_sig_change_n`, `enc_partner_sig_change_n` remain **0 non-zero** on all 65,000 ships
@@ -181,10 +186,12 @@ carried for auditability, exactly as in FE1's raw-components cache).
    nothing, DROP them by the same gate rather than special-casing.
 3. **`enc_gap_inter_h_mean` is still DROP** (KS 0.3794 / PSI 0.7516). Renaming it did not make
    it safe; do not let the new name imply it is usable.
-4. **The block remains transductive** (an AS ship's features may be computed from a BB
-   partner's pings). It is label-free, so no target can leak, but AS/BB shift statistics are
-   computed on the same rows the features come from and C1 fold composition must keep
-   encounter components together (it does).
+4. **The block is label-free and, on the TRAIN side, not cross-split.** Because the two seas are
+   geographically disjoint there are **no AS–BB pairs**; an AS (TRAIN) ship's features come only
+   from other AS TRAIN ships. The only cross-split pairs are within BB (test↔unlabelled/test), which
+   never enter a TRAIN row. AS/BB shift statistics are still computed on the same rows the
+   features come from, so C1 fold composition must keep encounter components together (it does),
+   and BB rows remain transductive among themselves.
 5. **Symmetry is now computed, not asserted.** Anyone re-deriving symmetry from the old
    column names (`partner_count_symmetric`, `reciprocal_pair_sets_identical`) will KeyError —
    the table was intentionally renamed to stop the misleading "asymmetric = 0" claim.
