@@ -1,10 +1,10 @@
 # SEQ — supervised AIS step-sequence model (Kaggle GPU kernel)
 
 **Workspace:** `/home/noel/Hack4hack/Hack4Hack - ML Challenge 2` · **SEED:** `20261210`
-**Status:** **packaged and pushed — kernel `noelsams/dark-fleet-seq` is QUEUED on Kaggle GPU**
-(private, internet off). Full training was deliberately **not** awaited (a follow-up task downloads
-the outputs and evaluates the ensemble-add). Local smoke test passed on a small CPU sample.
-No credentials, large data, or test labels are committed.
+**Status:** **kernel `noelsams/dark-fleet-seq` COMPLETE (version 3)** — the sequence model reaches
+C1 OOF macro-F1 **0.3205** / top-1 0.4192, and its nested ensemble-add (0.3841) closes on but does
+not beat the live Section 5 0.3844, so it was **not adopted**. The fetch/evaluation is in
+`work/reports/SEQ_MERGE_report.md`. No credentials, large data, or test labels are committed.
 
 ---
 
@@ -18,7 +18,9 @@ No credentials, large data, or test labels are committed.
 
 - Kernel URL: https://www.kaggle.com/code/noelsams/dark-fleet-seq
 - Dataset URL: https://www.kaggle.com/datasets/noelsams/dark-fleet-seq-labels
-- Push receipt: *"Kernel version 1 successfully pushed."*; status poll: **`QUEUED`**.
+- Push history: v1 **ERROR** (labels dataset not yet mounted at `/kaggle/input/datasets/...`),
+  v2 **ERROR** (`NameError: patience` in the early-stop branch; path resolution fixed), **v3
+  COMPLETE** — run ≈ 142 s on `cuda`, best epochs `[9, 12, 12, 13, 12]`.
 
 ## Model
 

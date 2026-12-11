@@ -220,3 +220,11 @@ work/reports/ovr_ship_scores.parquet
 !work/reports/idswap_per_fold.csv
 !work/reports/idswap_topk.csv
 !work/reports/idswap_bootstrap.csv
+
+# SEQ-MERGE (TRAIN-only eval, W-SEQM-1). Downloaded kernel outputs stay gitignored.
+work/kaggle/seq-out/
+!work/reports/seq_merge_metrics.csv
+!work/reports/seq_merge_per_class.csv
+!work/reports/seq_merge_fold_metrics.csv
+!work/reports/seq_merge_bootstrap.csv
+!work/reports/seq_merge_weights.csv

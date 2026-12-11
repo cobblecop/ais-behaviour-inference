@@ -1,0 +1,24 @@
+
+==============================================================================
+SEQ-MERGE — sequence model as a nested ensemble member (SEED=20261210)
+==============================================================================
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/ensemble_add_weighted_test_probs.parquet md5=d3fbf201da563cc9014acf79b59a3c77
+input : work/kaggle/seq-out/seq_oof_probs.parquet md5=1f556ba985147ad234ae376667535ad1
+input : work/kaggle/seq-out/seq_test_probs.parquet md5=42308eb79406936a0f3095e90765f9e6
+input : work/reports/section5_multipliers.csv md5=9564c15f2fb761bf30d52ae508129903
+input : work/reports/ovr_ship_scores.parquet md5=544063bd0c78603d5eac2e9024191116
+seq OOF: (25000, 21); columns=['fold', 'y', 'pred', 'p_at_anchor'] ...
+base argmax OOF macro-F1 = 0.3791
+seq   argmax OOF macro-F1 = 0.3205 (top-1 0.4192)
+Section5 nested-tuned OOF macro-F1 (reconstructed) = 0.3844
+  fold 0: w_seq=0.25 base=0.3834 seq=0.319 add=0.386
+  fold 1: w_seq=0.25 base=0.3991 seq=0.3171 add=0.41
+  fold 2: w_seq=0.25 base=0.3813 seq=0.3127 add=0.3805
+  fold 3: w_seq=0.25 base=0.3644 seq=0.3236 add=0.3699
+  fold 4: w_seq=0.55 base=0.3597 seq=0.2969 add=0.3632
+nested add OOF macro-F1 = 0.3841 (base 0.3791, s5 0.3844)
+add vs base: delta=+0.00503 CI=[+0.00033,+0.00994] p>0=0.982
+add vs s5  : delta=-0.00029 CI=[-0.00542,+0.00465] p>0=0.436
+median seq weight = 0.25; adopted=False
+not adopted -> no candidate submission written

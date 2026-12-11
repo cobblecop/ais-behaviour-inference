@@ -549,3 +549,11 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | SEQ kernel script | `work/scripts/seq_model_kernel.py` | sequence builder + model + C1 folds + inner early stop + artifact writers |
 | SEQ kernel metadata | `work/kaggle/seq/kernel-metadata.json` | private, GPU, internet off, both dataset sources |
 | SEQ labels metadata | `work/kaggle/seq-labels/dataset-metadata.json` | private `noelsams/dark-fleet-seq-labels` (labels/folds/cleaned weights only) |
+
+### SEQ-MERGE artifacts (sequence model as ensemble member — rejected)
+
+| artifact | path | notes |
+|---|---|---|
+| **SEQ-MERGE report** | `work/reports/SEQ_MERGE_report.md` | seq alone 0.3205; nested add 0.3841 vs base 0.3791, vs Section5 0.3844 (CI spans 0) → **not adopted** |
+| SEQ-MERGE script | `work/scripts/seq_merge.py` | nested add weight + guarded candidate writer |
+| SEQ-MERGE metrics / per-class / fold / bootstrap / weights | `work/reports/seq_merge_{metrics,per_class,fold_metrics,bootstrap,weights}.csv` | tracked; two-run byte-identical |

@@ -1,0 +1,3 @@
+comparison,delta,lo,hi,p_gt0,n_boot,seed
+add_vs_base,0.00503,0.00033,0.00994,0.982,1000,20261210
+add_vs_section5,-0.00029,-0.00542,0.00465,0.436,1000,20261210

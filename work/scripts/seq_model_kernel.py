@@ -43,13 +43,36 @@ from sklearn.metrics import f1_score, precision_recall_fscore_support
 SEED = 20261210
 N_CLASS = 18
 SMOKE = os.environ.get("SEQ_SMOKE") == "1"
+
+
+def _resolve(default: str, fname: str) -> Path:
+    """Prefer the configured path; otherwise find the file anywhere under /kaggle/input."""
+    if Path(default).exists():
+        return Path(default)
+    root = Path("/kaggle/input")
+    if root.exists():
+        hits = sorted(root.rglob(fname))
+        if hits:
+            return hits[0]
+    return Path(default)
+
+
 DATA_DIR = Path(os.environ.get("SEQ_DATA_DIR", "/kaggle/input/dark-fleet-group8-data"))
-LABELS = Path(os.environ.get("SEQ_LABELS",
-                             "/kaggle/input/dark-fleet-seq-labels/train_labels.csv"))
-FOLDS = Path(os.environ.get("SEQ_FOLDS",
-                            "/kaggle/input/dark-fleet-seq-labels/c1_folds_primary.csv"))
-CLEAN = Path(os.environ.get("SEQ_CLEAN",
-                            "/kaggle/input/dark-fleet-seq-labels/conflearn_cleaned_labels.csv"))
+if not (DATA_DIR / "train_pings.parquet").exists():
+    _hits = sorted(Path("/kaggle/input").rglob("train_pings.parquet")) \
+        if Path("/kaggle/input").exists() else []
+    if _hits:
+        DATA_DIR = _hits[0].parent
+LABELS = _resolve(os.environ.get("SEQ_LABELS", ""),
+                  "train_labels.csv") if os.environ.get("SEQ_LABELS") else \
+    _resolve("/kaggle/input/dark-fleet-seq-labels/train_labels.csv", "train_labels.csv")
+FOLDS = _resolve(os.environ.get("SEQ_FOLDS", ""), "c1_folds_primary.csv") \
+    if os.environ.get("SEQ_FOLDS") else \
+    _resolve("/kaggle/input/dark-fleet-seq-labels/c1_folds_primary.csv", "c1_folds_primary.csv")
+CLEAN = _resolve(os.environ.get("SEQ_CLEAN", ""), "conflearn_cleaned_labels.csv") \
+    if os.environ.get("SEQ_CLEAN") else \
+    _resolve("/kaggle/input/dark-fleet-seq-labels/conflearn_cleaned_labels.csv",
+             "conflearn_cleaned_labels.csv")
 OUT = Path(os.environ.get("SEQ_OUT", "/kaggle/working"))
 L = 16 if SMOKE else 64
 MAX_EPOCHS = 2 if SMOKE else 20
@@ -190,6 +213,14 @@ def main() -> int:
     torch.backends.cudnn.benchmark = False
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     p(f"SEQ start smoke={SMOKE} device={device} L={L}")
+    _inp = Path("/kaggle/input")
+    if _inp.exists():
+        p("input tree: " + ", ".join(sorted(x.name for x in _inp.iterdir())))
+    p(f"paths: data={DATA_DIR} labels={LABELS} folds={FOLDS} clean={CLEAN}")
+    for _f in (LABELS, FOLDS, CLEAN, DATA_DIR / "train_pings.parquet"):
+        if not Path(_f).exists():
+            p(f"FATAL: required input missing: {_f}")
+            return 3
 
     lab = pd.read_csv(LABELS)
     classes = sorted(lab["label"].unique().tolist())
@@ -267,7 +298,7 @@ def main() -> int:
                 best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
             else:
                 bad += 1
-                if bad >= patience:
+                if bad >= PATIENCE:
                     break
         if best_state is not None:
             model.load_state_dict(best_state)
