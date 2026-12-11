@@ -1,0 +1,3 @@
+comparison,delta,lo,hi,p_gt0,n_boot,seed
+seq_s5_vs_section5,0.00412,-0.00211,0.00991,0.918,1000,20261210
+seq_s5_selective_vs_section5,0.00347,-0.00101,0.00762,0.94,1000,20261210

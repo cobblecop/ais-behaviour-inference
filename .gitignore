@@ -228,3 +228,11 @@ work/kaggle/seq-out/
 !work/reports/seq_merge_fold_metrics.csv
 !work/reports/seq_merge_bootstrap.csv
 !work/reports/seq_merge_weights.csv
+
+# SEQ-S5 (end-to-end sequence-augmented Section 5; TRAIN-only eval, W-SEQ5-1).
+!work/reports/seq_s5_metrics.csv
+!work/reports/seq_s5_per_class.csv
+!work/reports/seq_s5_fold_metrics.csv
+!work/reports/seq_s5_bootstrap.csv
+!work/reports/seq_s5_params.csv
+!work/reports/seq_s5_class_bootstrap.csv

@@ -1,0 +1,6 @@
+model,oof_macro_f1
+ensemble_add_weighted_argmax,0.3791
+section5_nested_tuned,0.3844
+seq_s5_augmented_nested,0.3885
+seq_s5_selective_nested,0.3879
+adopted,0.0

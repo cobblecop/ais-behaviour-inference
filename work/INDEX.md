@@ -557,3 +557,11 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | **SEQ-MERGE report** | `work/reports/SEQ_MERGE_report.md` | seq alone 0.3205; nested add 0.3841 vs base 0.3791, vs Section5 0.3844 (CI spans 0) → **not adopted** |
 | SEQ-MERGE script | `work/scripts/seq_merge.py` | nested add weight + guarded candidate writer |
 | SEQ-MERGE metrics / per-class / fold / bootstrap / weights | `work/reports/seq_merge_{metrics,per_class,fold_metrics,bootstrap,weights}.csv` | tracked; two-run byte-identical |
+
+### SEQ-S5 artifacts (sequence-augmented Section 5 — rejected)
+
+| artifact | path | notes |
+|---|---|---|
+| **SEQ-S5 report** | `work/reports/SEQ_S5_report.md` | per-class blend 0.3885, rescue-only selective 0.3879 vs 0.3844 — CIs span 0 → **not adopted** |
+| SEQ-S5 script | `work/scripts/seq_s5.py` | joint nested β_c/w_c/α tuner + selective rescue variant |
+| SEQ-S5 metrics / per-class / fold / bootstrap / params / class-bootstrap | `work/reports/seq_s5_{metrics,per_class,fold_metrics,bootstrap,params,class_bootstrap}.csv` | tracked; two-run byte-identical |
