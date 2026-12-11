@@ -406,6 +406,33 @@ of train under the hard plan). **Recommendation: adopt soft_conflict cleaned wei
 (per-row weights in `conflearn_cleaned_labels.csv`; cleaned-retrain test probs saved for the A/B);
 submission unchanged.
 
+### PSEUDO artifacts (pseudo-labelling the 25k unlabelled BB tracks, AS OOD evaluated)
+
+| artifact | authoritative path | status |
+|---|---|---|
+| PSEUDO task spec | `work/specs/PSEUDO_spec.md` | copy of record |
+| PSEUDO review / finalize specs | `work/specs/PSEUDO_REVIEW_spec.md`, `work/specs/PSEUDO_FINALIZE_spec.md` | copy of record |
+| **PSEUDO report** | `work/reports/PSEUDO_report.md` | **authoritative** — nested teacher/student protocol, selection audit, primary/region/temporal table, bootstrap, honest negative conclusion, E1–E10, W-PSEUDO-1, md5 manifest |
+| Pseudo pipeline | `work/scripts/pseudo_label.py` | deterministic (seeded, mergesort; two-run identity not re-run in the finalize task) |
+| Pseudo-label table (25,000, label-free) | `work/reports/pseudo_labels_final.csv` | **tracked** (teacher predictions on unlabelled BB; `pseudo_weight = 0` — no_pseudo chosen; never a feature, never test) |
+| Selection audit (fold 0 / full train) | `work/reports/pseudo_selection_summary.csv`, `pseudo_distribution.csv` | tracked |
+| Nested / OOD / bootstrap / fold / per-class metrics | `work/reports/pseudo_nested.csv` + 5 more CSVs | tracked |
+| Chosen-variant nested OOF (25,000×22) + teacher test (15,000×20) | `work/reports/pseudo_student_oof_probs.parquet` / `pseudo_student_test_probs.parquet` | gitignored, regenerable (Section 5 A/B only) |
+| Raw output / manifest | `work/reports/pseudo_output.txt`, `pseudo_manifest.csv` | deterministic log, all six checks PASS; md5 manifest |
+
+**PSEUDO headline:** pseudo-labelling the 25,000 unlabelled BB ships **does not improve AS OOD and
+is rejected**. Nested (E2: teacher on folds ≠ k only, student evaluated on fold k's ORIGINAL
+labels) primary macro-F1: no_pseudo **0.3698** vs hard **0.3547** (Δ **−0.01516**, CI
+[−0.0209, −0.0094]) vs soft **0.3504** (Δ **−0.01938**, CI [−0.0252, −0.0133]) — both pseudo
+variants decisively worse. Region 0.3576 → 0.3583 (Δ **+0.00074**, CI [−0.0038, +0.0053]) and
+temporal 0.3292 → 0.3319 (Δ **+0.00273**, CI [−0.0021, +0.0081]) are **neutral** (CIs span 0).
+Selection: **2,425 / 25,000 (9.7%) across 12 classes**, quotas never binding; identity_swap and
+rescue_assist got **zero** selections (p ≥ 0.99 rule); longlining, rendezvous_wait, research_survey
+and mpa_fishing got zero — the teacher is silent exactly where adaptation would matter. BB has no
+labels, so **no BB accuracy claim** is made. Chosen variant `no_pseudo`; no student trained.
+**Recommendation: SKIP pseudo-labelling for Section 5** — keep the CONFLEARN soft_conflict cleaned
+ensemble as the base. No submission change; no test pseudo-labelling.
+
 ## Raw audit outputs (`work/reports/`)
 
 `a2_part1_output.txt` … `a2_part6_output.txt`, `check_utc_date_boundary_output.txt`,

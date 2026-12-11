@@ -1,0 +1,6 @@
+artifact,path,md5,rows,note
+pseudo_labels_final,work/reports/pseudo_labels_final.csv,67356ce446a28922ba96a6c42d9564e0,25000,label-free teacher predictions on unlabelled BB; variant=no_pseudo
+student_oof,work/reports/pseudo_student_oof_probs.parquet,1019940699142287eb5060105c395db8,25000,chosen variant=no_pseudo nested OOF on primary folds; gitignored
+student_test,work/reports/pseudo_student_test_probs.parquet,b34c4ca03339e6000637f2b72635776b,15000,chosen student test probs; no label column; gitignored
+conflearn_cleaned_labels,work/reports/conflearn_cleaned_labels.csv,092d5c5af990697ae3a533a8bddf27f6,25000,cleaned weights base (ec5e550)
+conflearn_test_probs,work/reports/conflearn_test_probs.parquet,a6eae192a6681d6a1c35212f86982e2a,15000,no-pseudo reference for the test shift diagnostic

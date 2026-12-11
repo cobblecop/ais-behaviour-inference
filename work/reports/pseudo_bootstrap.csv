@@ -1,0 +1,5 @@
+stage,variant,vs,delta,lo,hi,p_gt_0,n_boot,seed
+screen_primary,hard,no_pseudo,-0.01516,-0.0209,-0.00938,0.0,1000,20261210
+screen_primary,soft,no_pseudo,-0.01938,-0.02524,-0.0133,0.0,1000,20261210
+ood_region,hard,no_pseudo,0.00074,-0.00384,0.00534,0.63,1000,20261210
+ood_temporal,hard,no_pseudo,0.00273,-0.00212,0.00812,0.871,1000,20261210

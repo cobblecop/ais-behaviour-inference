@@ -1,0 +1,5 @@
+scheme,variant,oof_macro_f1,oof_top1
+region,no_pseudo,0.3576,0.5108
+region,hard,0.3583,0.5104
+temporal,no_pseudo,0.3292,0.4998
+temporal,hard,0.3319,0.5039

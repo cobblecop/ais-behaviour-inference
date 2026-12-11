@@ -1,0 +1,113 @@
+
+==============================================================================
+PSEUDO - pseudo-labelling the 25k unlabelled BB tracks (SEED=20261210)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: train_labels.csv read as TARGET/evaluation reference for TRAIN ships only; pseudo-labels are TEACHER PREDICTIONS on the 25k unlabelled BB ships (never test)
+inputs: work/reports/ensemble_oof_probs.parquet md5=d8c18c0871b1757543e84cfae7fb0f25
+        work/reports/conflearn_cleaned_labels.csv md5=092d5c5af990697ae3a533a8bddf27f6
+  cleaned weights: variant=soft_conflict, downweighted rows=12,011 of 25,000
+  ships: train=25,000 unlabelled=25,000 test=15,000 (unlabelled BB only - test is NEVER pseudo-labelled)
+
+==============================================================================
+1. screen on the C1 PRIMARY folds: no_pseudo vs hard vs soft
+==============================================================================
+  [primary fold 0] teacher done · pseudo selected: 2,688 of 25,000 (10.8%) · reference mass scale s=1.000 (cap 0.5 x AS mass 11766)
+  [primary fold 1] teacher done · pseudo selected: 2,640 of 25,000 (10.6%) · reference mass scale s=1.000 (cap 0.5 x AS mass 11699)
+  [primary fold 2] teacher done · pseudo selected: 2,578 of 25,000 (10.3%) · reference mass scale s=1.000 (cap 0.5 x AS mass 11702)
+  [primary fold 3] teacher done · pseudo selected: 2,480 of 25,000 (9.9%) · reference mass scale s=1.000 (cap 0.5 x AS mass 11794)
+  [primary fold 4] teacher done · pseudo selected: 2,710 of 25,000 (10.8%) · reference mass scale s=1.000 (cap 0.5 x AS mass 11764)
+  no_pseudo  macro-F1=0.3698 top-1=0.5210
+  hard       macro-F1=0.3547 top-1=0.5068
+  soft       macro-F1=0.3504 top-1=0.4982
+  no-pseudo student vs conflearn_oof_probs.parquet: max |diff| = 5.00e-09
+  hard       delta=-0.01516 CI=[-0.02090,-0.00938] p>0=0.0
+  soft       delta=-0.01938 CI=[-0.02524,-0.01330] p>0=0.0
+  CHOSEN (primary nested OOF): no_pseudo (0.3698 vs no_pseudo 0.3698)
+
+==============================================================================
+2. pseudo-label diagnostics (teacher probabilities, first primary fold; full-train below)
+==============================================================================
+                cls  n_train  threshold  quota  n_confident  n_selected  mean_conf  scheme  fold
+          at_anchor     2837       0.90   2000          368         368     0.9343 primary     0
+      cargo_transit     4441       0.90   2000           25          25     0.9161 primary     0
+catch_transshipment      595       0.95   1000           82          82     0.9772 primary     0
+ drifting_breakdown      757       0.95   1000          117         117     0.9703 primary     0
+      fuel_transfer      634       0.95   1000          104         104     0.9876 primary     0
+         going_dark      579       0.95   1000          148         148     0.9847 primary     0
+       gps_spoofing      459       0.95   1000          131         131     0.9926 primary     0
+      identity_swap       78       0.99    100            0           0        NaN primary     0
+         longlining     2086       0.90   2000            0           0        NaN primary     0
+        mpa_fishing      542       0.95   1000            1           1     0.9564 primary     0
+      purse_seining     1723       0.90   2000          719         719     0.9704 primary     0
+    rendezvous_wait     1009       0.95   1000            0           0        NaN primary     0
+      rescue_assist       97       0.99    100            0           0        NaN primary     0
+    research_survey     1090       0.95   1000            0           0        NaN primary     0
+   sanctions_tanker      438       0.95   1000           75          75     0.9851 primary     0
+     tanker_transit     3461       0.90   2000           91          91     0.9217 primary     0
+           trawling     3466       0.90   2000          822         822     0.9406 primary     0
+ unlicensed_fishing      708       0.95   1000            5           5     0.9619 primary     0
+
+==============================================================================
+3. OOD confirm on the region and temporal fold schemes
+==============================================================================
+  [region fold 0] teacher done · pseudo selected: 3,205 of 25,000 (12.8%) · reference mass scale s=1.000 (cap 0.5 x AS mass 11266)
+  [region fold 1] teacher done · pseudo selected: 2,026 of 25,000 (8.1%) · reference mass scale s=1.000 (cap 0.5 x AS mass 10785)
+  [region fold 2] teacher done · pseudo selected: 2,353 of 25,000 (9.4%) · reference mass scale s=1.000 (cap 0.5 x AS mass 13029)
+  [region fold 3] teacher done · pseudo selected: 2,411 of 25,000 (9.6%) · reference mass scale s=1.000 (cap 0.5 x AS mass 11967)
+  [region fold 4] teacher done · pseudo selected: 2,947 of 25,000 (11.8%) · reference mass scale s=1.000 (cap 0.5 x AS mass 11587)
+  [region] no_pseudo  macro-F1=0.3576 top-1=0.5108
+  [region] hard       macro-F1=0.3583 top-1=0.5104
+  [region] hard delta=+0.00074 CI=[-0.00384,+0.00534] p>0=0.63
+  [temporal fold 0] teacher done · pseudo selected: 3,148 of 25,000 (12.6%) · reference mass scale s=0.923 (cap 0.5 x AS mass 4444)
+  [temporal fold 1] teacher done · pseudo selected: 2,941 of 25,000 (11.8%) · reference mass scale s=1.000 (cap 0.5 x AS mass 11449)
+  [temporal] no_pseudo  macro-F1=0.3292 top-1=0.4998
+  [temporal] hard       macro-F1=0.3319 top-1=0.5039
+  [temporal] hard delta=+0.00273 CI=[-0.00212,+0.00812] p>0=0.871
+
+==============================================================================
+4. fold metrics + per-class + bootstrap saves
+==============================================================================
+
+==============================================================================
+5. final artifact: teacher on ALL train (cleaned) -> pseudo-BB -> student -> test probs
+==============================================================================
+                cls  n_train  threshold  quota  n_confident  n_selected  mean_conf
+          at_anchor     2837       0.90   2000          231         231     0.9314
+      cargo_transit     4441       0.90   2000           26          26     0.9187
+catch_transshipment      595       0.95   1000           79          79     0.9810
+ drifting_breakdown      757       0.95   1000          157         157     0.9709
+      fuel_transfer      634       0.95   1000          102         102     0.9869
+         going_dark      579       0.95   1000          154         154     0.9855
+       gps_spoofing      459       0.95   1000          140         140     0.9938
+      identity_swap       78       0.99    100            0           0        NaN
+         longlining     2086       0.90   2000            0           0        NaN
+        mpa_fishing      542       0.95   1000            0           0        NaN
+      purse_seining     1723       0.90   2000          740         740     0.9774
+    rendezvous_wait     1009       0.95   1000            0           0        NaN
+      rescue_assist       97       0.99    100            0           0        NaN
+    research_survey     1090       0.95   1000            0           0        NaN
+   sanctions_tanker      438       0.95   1000           81          81     0.9864
+     tanker_transit     3461       0.90   2000          107         107     0.9199
+           trawling     3466       0.90   2000          606         606     0.9366
+ unlicensed_fishing      708       0.95   1000            2           2     0.9660
+  chosen variant is no_pseudo -> NO pseudo student; saving the teacher's test probs as the Section 5 A/B artifact (equivalent to the frozen cleaned retrain)
+  wrote work/reports/pseudo_labels_final.csv: (25000, 6) (label-free teacher predictions on unlabelled BB; selected=2,425)
+  test prediction shift vs conflearn retrain: max |diff| = 0.3695, mean KL = 0.0244 (diagnostic only)
+  wrote work/reports/pseudo_student_oof_probs.parquet / work/reports/pseudo_student_test_probs.parquet (gitignored, regenerable; Section 5 A/B only, NOT a submission change)
+
+==============================================================================
+6. validation + manifest
+==============================================================================
+  [PASS] no-pseudo student reproduces the CONFLEARN cleaned OOF (5.00e-09)
+  [PASS] pseudo pool = 25,000 unlabelled BB only; test never pseudo-labelled
+  [PASS] pseudo-label table covers exactly the 25k unlabelled ships
+  [PASS] rare classes selected only at p >= 0.99
+  [PASS] every selected pseudo-label meets its pre-registered class threshold (>= 0.90 minimum)
+  [PASS] teacher never saw fold k's labels (nested protocol; structure enforced in code)
+                artifact                                           path                              md5  rows                                                               note
+     pseudo_labels_final           work/reports/pseudo_labels_final.csv 67356ce446a28922ba96a6c42d9564e0 25000 label-free teacher predictions on unlabelled BB; variant=no_pseudo
+             student_oof  work/reports/pseudo_student_oof_probs.parquet 1019940699142287eb5060105c395db8 25000   chosen variant=no_pseudo nested OOF on primary folds; gitignored
+            student_test work/reports/pseudo_student_test_probs.parquet b34c4ca03339e6000637f2b72635776b 15000             chosen student test probs; no label column; gitignored
+conflearn_cleaned_labels      work/reports/conflearn_cleaned_labels.csv 092d5c5af990697ae3a533a8bddf27f6 25000                                     cleaned weights base (ec5e550)
+    conflearn_test_probs      work/reports/conflearn_test_probs.parquet a6eae192a6681d6a1c35212f86982e2a 15000                  no-pseudo reference for the test shift diagnostic

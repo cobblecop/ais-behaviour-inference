@@ -1,0 +1,4 @@
+stage,variant,oof_macro_f1,oof_top1
+screen_primary,no_pseudo,0.3698,0.521
+screen_primary,hard,0.3547,0.5068
+screen_primary,soft,0.3504,0.4982

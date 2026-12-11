@@ -86,6 +86,19 @@ outputs/*
 !work/reports/conflearn_per_class.csv
 !work/reports/conflearn_fold_metrics.csv
 !work/reports/conflearn_bootstrap.csv
+# PSEUDO (pseudo-labelling the 25k unlabelled BB tracks, evaluated on AS OOD). The pseudo-label
+# table is LABEL-FREE (teacher predictions on unlabelled BB ships; never test, never a feature)
+# and the metrics CSVs carry TRAIN labels for evaluation only, under the same waiver discipline
+# (W-PSEUDO-1). The two student probability parquets stay gitignored (regenerable).
+!work/reports/pseudo_labels_final.csv
+!work/reports/pseudo_selection_summary.csv
+!work/reports/pseudo_distribution.csv
+!work/reports/pseudo_nested.csv
+!work/reports/pseudo_ood_schemes.csv
+!work/reports/pseudo_bootstrap.csv
+!work/reports/pseudo_folds.csv
+!work/reports/pseudo_per_class.csv
+!work/reports/pseudo_manifest.csv
 # G8-EVAL-FUSION evaluation tables (tiny; TRAIN-only labels for evaluation, label-free features,
 # same waiver discipline as the baseline/G6 CSVs). The OOF probability parquets stay ignored.
 !work/reports/g8_eval_metrics.csv
