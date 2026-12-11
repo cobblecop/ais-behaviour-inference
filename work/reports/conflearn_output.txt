@@ -1,0 +1,125 @@
+
+==============================================================================
+CONFLEARN - OOF confident learning + nested evaluation (SEED=20261210)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: train_labels.csv read as TARGET + evaluation reference for TRAIN ships only (W-CL-1); cleaning touches TRAIN TARGETS ONLY; likely-mislabel table is diagnostic-only
+inputs: work/reports/ensemble_oof_probs.parquet md5=d8c18c0871b1757543e84cfae7fb0f25
+        work/reports/ensemble_member_oof.parquet md5=ce182dc6554ea00f7efc6802ffb0717f
+  ships=25000 classes=18 folds=[0, 1, 2, 3, 4]
+
+==============================================================================
+1. confident-learning diagnostics on the FULL frozen ensemble OOF (diagnostic only)
+==============================================================================
+  confident-joint off-diagonal: 12,156 of 25,000 (48.6%)
+  per-class noise rate (given -> confident elsewhere):
+              given  n_given  flagged  noise_rate  protected
+          at_anchor     2837      977      0.4054      False
+      cargo_transit     4441     1817      0.4452      False
+catch_transshipment      595      385      0.7447      False
+ drifting_breakdown      757      374      0.6032      False
+      fuel_transfer      634      322      0.6414      False
+         going_dark      579      380      0.7585      False
+       gps_spoofing      459      326      0.7546      False
+      identity_swap       78       65      0.9155       True
+         longlining     2086     1049      0.5574      False
+        mpa_fishing      542      351      0.7328      False
+      purse_seining     1723      846      0.4976      False
+    rendezvous_wait     1009      650      0.7214      False
+      rescue_assist       97       80      0.8696       True
+    research_survey     1090      789      0.8043      False
+   sanctions_tanker      438      301      0.7432      False
+     tanker_transit     3461     1640      0.5115      False
+           trawling     3466     1378      0.4243      False
+ unlicensed_fishing      708      426      0.6927      False
+  top given->confident conflicts (diagnostic): cargo_transit->tanker_transit=1565, tanker_transit->cargo_transit=1434, purse_seining->longlining=801, rendezvous_wait->at_anchor=498, at_anchor->rendezvous_wait=468, trawling->research_survey=401, trawling->longlining=331, research_survey->trawling=329, longlining->research_survey=307, at_anchor->drifting_breakdown=291
+
+==============================================================================
+2. likely-mislabel table (train-only, diagnostic; W-CL-1)
+==============================================================================
+  flagged 12,156 · protected 175 (flagged but never touched) · deleted_by_plan 3,716 (14.9% of train)
+  deletions per given class (cap 15%): at_anchor=425, cargo_transit=666, catch_transshipment=89, drifting_breakdown=113, fuel_transfer=95, going_dark=86, gps_spoofing=68, longlining=312, mpa_fishing=81, purse_seining=258, rendezvous_wait=151, research_survey=163, sanctions_tanker=65, tanker_transit=519, trawling=519, unlicensed_fishing=106
+
+==============================================================================
+3. per-fold CL plans (E2: fold k's plan uses folds != k ONLY)
+==============================================================================
+  fold 0: pool=20000 flagged=9603 deleted=2970 protected=139
+  fold 1: pool=20000 flagged=9687 deleted=2970 protected=140
+  fold 2: pool=20000 flagged=9668 deleted=2972 protected=140
+  fold 3: pool=20000 flagged=9528 deleted=2971 protected=141
+  fold 4: pool=20000 flagged=9572 deleted=2972 protected=140
+
+==============================================================================
+4. variant screen with the LGBM-A recipe (nested; evaluate on ORIGINAL labels)
+==============================================================================
+  fold 0: baseline=0.3291, hard_delete=0.3637, soft_conflict=0.3588, soft_quality=0.3550
+  fold 1: baseline=0.3460, hard_delete=0.3759, soft_conflict=0.3793, soft_quality=0.3512
+  fold 2: baseline=0.3423, hard_delete=0.3663, soft_conflict=0.3715, soft_quality=0.2066
+  fold 3: baseline=0.3105, hard_delete=0.3393, soft_conflict=0.3526, soft_quality=0.3426
+  fold 4: baseline=0.3160, hard_delete=0.3457, soft_conflict=0.3460, soft_quality=0.3392
+  screen baseline       macro-F1=0.3294 top-1=0.4659
+  screen hard_delete    macro-F1=0.3592 top-1=0.5049
+  screen soft_conflict  macro-F1=0.3624 top-1=0.5128
+  screen soft_quality   macro-F1=0.3163 top-1=0.4526
+
+==============================================================================
+5. confirm stage: full 3-member soft-vote ensemble, baseline vs best screen variant
+==============================================================================
+  fold 0: baseline=0.3384, soft_conflict=0.3672
+  fold 1: baseline=0.3452, soft_conflict=0.3832
+  fold 2: baseline=0.3464, soft_conflict=0.3783
+  fold 3: baseline=0.3221, soft_conflict=0.3609
+  fold 4: baseline=0.3330, soft_conflict=0.3554
+  baseline nested ensemble vs frozen parquet: max |diff| = 5.00e-09
+  confirm baseline       macro-F1=0.3379 top-1=0.4773
+  confirm soft_conflict  macro-F1=0.3698 top-1=0.521
+
+==============================================================================
+6. per-class deltas, fixed clean-subset diagnostic, paired bootstrap
+==============================================================================
+  fixed clean-subset mask: 3,400 ships (13.6%) - DIAGNOSTIC ONLY, never used for selection
+  confirm soft_conflict  delta=+0.03206 CI=[+0.02666,+0.03751] p>0=1.0
+  screen  hard_delete    delta=+0.02990 CI=[+0.02418,+0.03600] p>0=1.0
+  screen  soft_conflict  delta=+0.03313 CI=[+0.02642,+0.03966] p>0=1.0
+  screen  soft_quality   delta=-0.01292 CI=[-0.02120,-0.00500] p>0=0.002
+
+==============================================================================
+7. chosen variant + cleaned-labels artifact + cleaned ensemble retrain
+==============================================================================
+  CHOSEN (nested OOF macro-F1): soft_conflict (0.3698 vs baseline 0.3379)
+  wrote work/reports/conflearn_oof_probs.parquet: (25000, 22) (gitignored, regenerable)
+  wrote work/reports/conflearn_cleaned_labels.csv: (25000, 10) (train-only, W-CL-1 waiver)
+  wrote work/reports/conflearn_test_probs.parquet: (15000, 20) (gitignored, regenerable; cleaned retrain on the soft_conflict plan - Section 5 A/B only, NOT a submission change)
+
+==============================================================================
+8. validation + artifact saves
+==============================================================================
+  [PASS] baseline nested ensemble reproduces the frozen parquet (5.00e-09)
+  [PASS] protected classes = identity_swap + rescue_assist exactly (flagged, never touched)
+  [PASS] no protected row is deleted
+  [PASS] total deletion rate 14.864% <= 15% of train
+  [PASS] per-class deletion cap (<= 15% of the given class) respected
+  [PASS] artifact row counts 25,000 / 15,000
+  [PASS] probabilities sum to 1
+  [PASS] test artifact carries no label column
+ fold       variant  n_train  n_deleted  n_flagged  n_protected  n_downweighted
+    0   hard_delete    20000       2970       9603          139               0
+    0 soft_conflict    20000          0       9603          139            9603
+    0  soft_quality    20000          0       9603          139           19861
+    1   hard_delete    20000       2970       9687          140               0
+    1 soft_conflict    20000          0       9687          140            9687
+    1  soft_quality    20000          0       9687          140           19860
+    2   hard_delete    20000       2972       9668          140               0
+    2 soft_conflict    20000          0       9668          140            9668
+    2  soft_quality    20000          0       9668          140           19860
+    3   hard_delete    20000       2971       9528          141               0
+    3 soft_conflict    20000          0       9528          141            9528
+    3  soft_quality    20000          0       9528          141           19859
+    4   hard_delete    20000       2972       9572          140               0
+    4 soft_conflict    20000          0       9572          140            9572
+    4  soft_quality    20000          0       9572          140           19860
+    0 soft_conflict    20000          0       9603          139            9603
+    1 soft_conflict    20000          0       9687          140            9687
+    2 soft_conflict    20000          0       9668          140            9668
+    3 soft_conflict    20000          0       9528          141            9528
+    4 soft_conflict    20000          0       9572          140            9572

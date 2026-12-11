@@ -74,6 +74,18 @@ outputs/*
 !work/reports/ensemble_bootstrap.csv
 !work/reports/ensemble_fusion.csv
 !work/reports/ensemble_manifest.csv
+# CONFLEARN (cleanlab-style OOF label-noise diagnostics + nested cleaning evaluation).
+# The confident joint / noise rates / likely-mislabel table / cleaned labels+weights are
+# TRAIN-only DIAGNOSTICS under the C3 waiver discipline (W-CL-1): never features, never used
+# for test hand-labelling. The two probability parquets stay gitignored (regenerable).
+!work/reports/conflearn_diagnostics.csv
+!work/reports/conflearn_likely_mislabels.csv
+!work/reports/conflearn_cleaned_labels.csv
+!work/reports/conflearn_cleaning_stats.csv
+!work/reports/conflearn_variants.csv
+!work/reports/conflearn_per_class.csv
+!work/reports/conflearn_fold_metrics.csv
+!work/reports/conflearn_bootstrap.csv
 # G8-EVAL-FUSION evaluation tables (tiny; TRAIN-only labels for evaluation, label-free features,
 # same waiver discipline as the baseline/G6 CSVs). The OOF probability parquets stay ignored.
 !work/reports/g8_eval_metrics.csv

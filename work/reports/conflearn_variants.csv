@@ -1,0 +1,7 @@
+stage,variant,oof_macro_f1,oof_top1,clean_subset_f1,clean_n
+screen,baseline,0.3294,0.4659,0.9758,3400
+screen,hard_delete,0.3592,0.5049,0.9241,3400
+screen,soft_conflict,0.3624,0.5128,0.9419,3400
+screen,soft_quality,0.3163,0.4526,0.6658,3400
+confirm,baseline,0.3379,0.4773,1.0,3400
+confirm,soft_conflict,0.3698,0.521,0.9364,3400

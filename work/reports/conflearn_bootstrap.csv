@@ -1,0 +1,5 @@
+stage,variant,vs,delta,lo,hi,p_gt_0,n_boot,seed
+confirm,soft_conflict,baseline,0.03206,0.02666,0.03751,1.0,1000,20261210
+screen,hard_delete,baseline,0.0299,0.02418,0.036,1.0,1000,20261210
+screen,soft_conflict,baseline,0.03313,0.02642,0.03966,1.0,1000,20261210
+screen,soft_quality,baseline,-0.01292,-0.0212,-0.005,0.002,1000,20261210

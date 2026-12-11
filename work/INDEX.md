@@ -380,6 +380,32 @@ macro and +0.020 CT F1 — ship the edge scores to Section 5 as direct NaN-prese
 instead. Frozen Section 5 base = the soft-vote ensemble, byte-identical to the committed baseline
 artifacts; no threshold tuning, no submission change.
 
+### CONFLEARN artifacts (cleanlab-style OOF label-noise + nested cleaning evaluation)
+
+| artifact | authoritative path | status |
+|---|---|---|
+| CONFLEARN task spec | `work/specs/CONFLEARN_spec.md` | copy of record |
+| **CONFLEARN report** | `work/reports/CONFLEARN_report.md` | **authoritative** — CL diagnostics, nested protocol, variant table, rare-class protection, recommendation, E1–E10, W-CL-1, determinism |
+| Conflearn pipeline | `work/scripts/conflearn.py` | deterministic (two runs byte-identical) |
+| Confident joint / noise rates | `work/reports/conflearn_diagnostics.csv` | tracked (train-only diagnostic, W-CL-1) |
+| Likely-mislabel table (25,000) | `work/reports/conflearn_likely_mislabels.csv` | tracked (W-CL-1; never a feature, never test hand-labelling) |
+| Cleaned labels/weights (Section 5 input) | `work/reports/conflearn_cleaned_labels.csv` | tracked (W-CL-1) |
+| Nested variant / per-class / fold / bootstrap / cleaning stats | `work/reports/conflearn_variants.csv` + 4 more CSVs | tracked |
+| Chosen-variant nested OOF (25,000×22) + cleaned retrain test (15,000×20) | `work/reports/conflearn_oof_probs.parquet` / `conflearn_test_probs.parquet` | gitignored, regenerable |
+| Raw output | `work/reports/conflearn_output.txt` | deterministic log, all checks PASS |
+
+**CONFLEARN headline:** confident joint off-diagonal **12,156 / 25,000 (48.6%)** on the frozen
+ensemble OOF (top conflicts cargo_transit↔tanker_transit, purse_seining→longlining — consistent
+with C3's 0.547 upper bound; rare-class rates are diagnostic-only and unstable). Nested evaluation
+(E2: fold k's cleaning estimated from folds ≠ k only, retrain the same recipe, evaluate on
+ORIGINAL labels): baseline **0.3379** (byte-faithful to the frozen parquet) vs **soft_conflict
+0.3698** (Δ **+0.03206**, CI [+0.0267, +0.0375], p = 1.000); hard_delete +0.0299 (screen,
+LGBM-A); soft_quality −0.0129 (**rejected**). Rare-class protection asserted: identity_swap and
+rescue_assist flagged but never deleted or downweighted; deletion capped ≤ 15% per class (14.9%
+of train under the hard plan). **Recommendation: adopt soft_conflict cleaned weights for Section 5**
+(per-row weights in `conflearn_cleaned_labels.csv`; cleaned-retrain test probs saved for the A/B);
+submission unchanged.
+
 ## Raw audit outputs (`work/reports/`)
 
 `a2_part1_output.txt` … `a2_part6_output.txt`, `check_utc_date_boundary_output.txt`,
