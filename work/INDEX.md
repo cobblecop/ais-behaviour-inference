@@ -465,6 +465,31 @@ work/specs/    task specs + wake messages
 work/reports/  A1/A2/A2-FIX/DOC-FIX/PROPAGATE-FIX reports + raw script output
 work/scripts/  reproducible analysis scripts
 work/logs/     command logs
+catboost_ovr/  CATBOOST-OVR Section 5 step 1 artifacts (scripts/reports/logs)
+
+### CATBOOST-OVR artifacts (CatBoost multiclass + OVR rare-class detectors — Section 5, step 1)
+
+| artifact | path | notes |
+|---|---|---|
+| CATBOOST-OVR task spec | `work/specs/CATBOOST_OVR_spec.md` | copy of record |
+| **CATBOOST-OVR report** | `work/reports/CATBOOST_OVR_report.md` | **authoritative** — CatBoost OOF/bootstrap/ensemble-add, OVR AP/PR/bootstrap, incident log, E1–E10, W-CB-1 |
+| CATBOOST-OVR pipeline | `work/scripts/catboost_ovr.py` | CatBoost primary+nested per C1 fold, ensemble-add candidates, 6 OVR LightGBM detectors, paired bootstrap |
+| CatBoost OOF | `work/reports/catboost_oof_probs.parquet` | 25,000×22, macro-F1 **0.3757** (gitignored, regenerable) |
+| CatBoost nested OOF | `work/reports/catboost_nested_oof_probs.parquet` | 25,000×22, macro-F1 0.3756 (gitignored) |
+| CatBoost test probs | `work/reports/catboost_test_probs.parquet` | 15,000×20 full-train fit (gitignored) |
+| Ensemble-add OOF (equal / nested) | `work/reports/ensemble_add_{equal,nested}_oof_probs.parquet` | nested-weight **0.3791** +0.00928 p=0.999 (gitignored) |
+| Ensemble-add test probs | `work/reports/ensemble_add_{equal,nested}_test_probs.parquet` | Section 5 A/B candidates (gitignored) |
+| CatBoost metrics | `work/reports/catboost_metrics.csv` | OOF macro-F1/top-1 per model (tracked) |
+| CatBoost per-class | `work/reports/catboost_per_class.csv` | P/R/F1 per model × class (tracked) |
+| CatBoost fold metrics | `work/reports/catboost_fold_metrics.csv` | per-fold macro-F1/top-1 (tracked) |
+| CatBoost bootstrap | `work/reports/catboost_bootstrap.csv` | paired Δ vs ensemble ref (tracked) |
+| CatBoost cleaning stats | `work/reports/catboost_cleaning_stats.csv` | per-fold n_deleted/n_flagged/n_protected/n_downweighted (tracked) |
+| OVR metrics | `work/reports/ovr_metrics.csv` | AP/PR per rare class vs ensemble baseline, per-fold OOF CL weights (tracked) |
+| OVR bootstrap | `work/reports/ovr_bootstrap.csv` | paired AP Δ CIs — rescue_assist AP 0.2061 only adopt (tracked) |
+| OVR curves | `work/reports/ovr_curves.csv` | PR curve points per class (tracked) |
+| OVR per-ship scores | `work/reports/ovr_ship_scores.parquet` | 65,000×9 label-free, no y/fold column (gitignored, W-CB-1) |
+| CatBoost manifest | `work/reports/catboost_manifest.csv` | md5 of 16 artifacts, LOG excluded (tracked) |
+| Raw output | `work/reports/catboost_ovr_output.txt` | run 2 stdout + repair note (tracked) |
 work/docs/     authoritative plan + mandatory block
 work/audit/    E1-E10 audit logs and waivers
 src/           production code (future)

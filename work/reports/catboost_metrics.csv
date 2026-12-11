@@ -1,0 +1,4 @@
+model,oof_macro_f1,oof_top1
+catboost_primary,0.3757,0.4963
+catboost_nested,0.3756,0.4957
+ensemble_cleaned_ref,0.3698,0.521

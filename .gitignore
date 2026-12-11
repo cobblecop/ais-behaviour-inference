@@ -147,3 +147,25 @@ work/kaggle/out/
 # Dispatch wake files change every task and would otherwise dirty git forever.
 # They remain on disk (so a /tmp wipe cannot lose them); only specs/reports are tracked.
 work/specs/*_wake*.md
+
+# CATBOOST-OVR (Section 5 step 1): the OOF/test/score parquets and candidate ensemble parquets
+# are large + regenerable and stay gitignored by the *.parquet rule above. The small metrics
+# CSVs + manifest are label-derived-on-TRAIN evaluation only (W-CB-1) and are tracked.
+!work/reports/catboost_metrics.csv
+!work/reports/catboost_per_class.csv
+!work/reports/catboost_fold_metrics.csv
+!work/reports/catboost_bootstrap.csv
+!work/reports/catboost_cleaning_stats.csv
+!work/reports/catboost_manifest.csv
+!work/reports/ensemble_add_nested.csv
+!work/reports/ovr_metrics.csv
+!work/reports/ovr_curves.csv
+!work/reports/ovr_bootstrap.csv
+work/reports/catboost_oof_probs.parquet
+work/reports/catboost_nested_oof_probs.parquet
+work/reports/catboost_test_probs.parquet
+work/reports/ensemble_add_equal_oof_probs.parquet
+work/reports/ensemble_add_equal_test_probs.parquet
+work/reports/ensemble_add_weighted_oof_probs.parquet
+work/reports/ensemble_add_weighted_test_probs.parquet
+work/reports/ovr_ship_scores.parquet

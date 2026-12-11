@@ -1,0 +1,99 @@
+
+==============================================================================
+CATBOOST-OVR — CatBoost multiclass + OVR rare-class detectors (SEED=20261210)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: train_labels.csv read as TARGET + evaluation reference for TRAIN ships only (W-CB-1); no label-derived feature; OVR score artifact carries model scores only
+input : work/reports/ensemble_oof_probs.parquet md5=d8c18c0871b1757543e84cfae7fb0f25
+input : work/reports/conflearn_oof_probs.parquet md5=1019940699142287eb5060105c395db8
+input : work/reports/conflearn_test_probs.parquet md5=a6eae192a6681d6a1c35212f86982e2a
+input : work/reports/conflearn_cleaned_labels.csv md5=092d5c5af990697ae3a533a8bddf27f6
+input : work/reports/c1_folds_primary.csv md5=308692262a649f54e06b16fe08d1bb02
+input : work/features/fe1_base.parquet md5=4374f2a888df620809202e1e633737af
+input : work/features/fe1_raw_components.parquet md5=075ef5b555fee5136717d3c513f2f0ec
+input : work/features/fe1_feature_manifest.csv md5=b77126470a799d8b9076d1b8a0a7bd87
+input : work/features/pairwise_ship_scores.parquet md5=282af2adf591f1e2af7b094c9dcd165c
+ships: train 25,000 / test 15,000 / unlabelled 25,000; classes 18; KEEP 53 + REL 55
+rare-class train counts: identity_swap=78, rescue_assist=97, sanctions_tanker=438, gps_spoofing=459, mpa_fishing=542, unlicensed_fishing=708
+
+==============================================================================
+1. per-fold passes: CatBoost primary + nested (E2) + six OVR binary folds
+==============================================================================
+  fold 0: cat_pri=0.3848 cat_nes=0.3836
+  fold 1: cat_pri=0.3878 cat_nes=0.3960
+  fold 2: cat_pri=0.3774 cat_nes=0.3728
+  fold 3: cat_pri=0.3611 cat_nes=0.3619
+  fold 4: cat_pri=0.3608 cat_nes=0.3573
+
+==============================================================================
+2. CatBoost OOF metrics (original labels; primary = spec deliverable, nested = selection basis)
+==============================================================================
+  catboost_primary       macro-F1=0.3757 top-1=0.4963
+  catboost_nested        macro-F1=0.3756 top-1=0.4957
+  ensemble_cleaned_ref   macro-F1=0.3698 top-1=0.521
+
+==============================================================================
+3. paired bootstrap vs the cleaned soft-vote ensemble (0.3698 nested)
+==============================================================================
+  primary  vs ensemble: delta=+0.00589 CI=[-0.00262,+0.01428] p>0=0.919
+  nested   vs ensemble: delta=+0.00590 CI=[-0.00231,+0.01457] p>0=0.914
+
+==============================================================================
+4. full-train fits: CatBoost test probs + OVR scores for unlabelled/test
+==============================================================================
+  wrote work/reports/catboost_test_probs.parquet: (15000, 20)
+  OVR identity_swap      top5 gain: flag_code=36584.1, draught_mean=18761.7, sog_calc_gap_abs=12471.1, reception_density=10397.6, days_since_prior_port_call=7939.8
+  OVR rescue_assist      top5 gain: sog_max=32022.5, flag_code=27263.2, gross_km=22624.0, loiter_far_share=15849.1, straightness=14046.7
+  OVR sanctions_tanker   top5 gain: vessel_type_code=53500.3, owner_mean_reg_changes=23549.9, flag_code=5395.8, loa_mean=3679.1, length_m=3480.8
+  OVR gps_spoofing       top5 gain: sog_calc_gap_abs=42310.1, step_kmh_mean=31247.7, straightness=14538.1, vessel_type_code=10856.4, sog_mean=3031.6
+  OVR mpa_fishing        top5 gain: nav_fishing_share=64181.8, accel_abs_mean=15628.6, straightness=8736.1, frac_in_mpa=8444.9, jerk_abs_mean=4702.8
+  OVR unlicensed_fishing top5 gain: accel_abs_mean=62780.0, jerk_abs_mean=15485.5, nav_fishing_share=11052.6, licence_other_sector_share=10920.1, straightness=8247.1
+
+==============================================================================
+5. ensemble add — selection on NESTED OOF only (equal soft-vote vs nested-weight)
+==============================================================================
+  per-fold nested weights: [0.5, 0.5, 0.65, 0.65, 0.65]
+  fixed-w curve best: w=0.65 nested macro-F1=0.3806
+  ensemble_cleaned_ref   macro-F1=0.3698 (reference 0.3698 recipe)
+  add_equal_softvote     macro-F1=0.3725 (delta +0.00264 CI=[-0.00091,+0.00695] p>0=0.906)
+  add_nested_weight      macro-F1=0.3791 (delta +0.00928 CI=[+0.00334,+0.01578] p>0=0.999)
+  wrote candidate OOF/test parquets (equal, weighted) + catboost OOF/nested/test
+
+==============================================================================
+6. OVR rare-class metrics (OOF AP/PR vs the ensemble class-probability baseline)
+==============================================================================
+  identity_swap      n_pos=  78 AP ovr=0.0232 ens_base=0.0615 bestF1thr=0.084
+  rescue_assist      n_pos=  97 AP ovr=0.2061 ens_base=0.1527 bestF1thr=0.255
+  sanctions_tanker   n_pos= 438 AP ovr=0.2764 ens_base=0.3027 bestF1thr=0.666
+  gps_spoofing       n_pos= 459 AP ovr=0.3306 ens_base=0.3397 bestF1thr=0.485
+  mpa_fishing        n_pos= 542 AP ovr=0.1756 ens_base=0.1901 bestF1thr=0.401
+  unlicensed_fishing n_pos= 708 AP ovr=0.2305 ens_base=0.2514 bestF1thr=0.654
+  boot identity_swap      dAP=-0.0383 CI=[-0.0840,-0.0043] p>0=0.001
+  boot rescue_assist      dAP=+0.0534 CI=[+0.0146,+0.0913] p>0=0.996
+  boot sanctions_tanker   dAP=-0.0263 CI=[-0.0400,-0.0107] p>0=0.001
+  boot gps_spoofing       dAP=-0.0091 CI=[-0.0233,+0.0084] p>0=0.183
+  boot mpa_fishing        dAP=-0.0145 CI=[-0.0294,+0.0003] p>0=0.028
+  boot unlicensed_fishing dAP=-0.0209 CI=[-0.0319,-0.0090] p>0=0.001
+  wrote work/reports/ovr_ship_scores.parquet: (65000, 9) (no label/fold column)
+  identity_swap stitch table: 78 rows / 78 ships, ALL train identity_swap-labelled ships -> label-selected, diagnostic-only; NOT usable as a feature or an honest AP baseline
+
+==============================================================================
+7. validation checks + tracked artifact saves
+==============================================================================
+  [PASS] 18 class spellings exactly as committed
+  [PASS] 5 C1 primary folds
+  [PASS] ship_id unique across all 65,000 rows
+  [PASS] artifact row counts 25,000 / 15,000 / 65,000
+  [PASS] all probability matrices sum to 1
+  [PASS] OVR scores within [0, 1]
+  [PASS] per-ship OVR artifact carries NO label/fold/pred column (W-CB-1)
+  [PASS] all protected rare rows kept weight 1.0 in every training pass
+  [PASS] DROP and Group 8 columns asserted absent in every assembled matrix
+  [PASS] train edge scores = oof source; BB = full_fit_bb (asserted at load)
+ fold  n_train  flagged_pool  protected_pool  n_downweighted_pri  n_downweighted_nes
+    0    20000          9603             139                9582                9603
+    1    20000          9687             140                9640                9687
+    2    20000          9668             140                9628                9668
+    3    20000          9528             141                9575                9528
+    4    20000          9572             140                9619                9572
+  wrote catboost_manifest.csv (log file excluded from in-process md5 manifest)

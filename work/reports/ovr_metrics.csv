@@ -1,0 +1,7 @@
+cls,n_pos,ap_ovr,ap_ensemble_baseline,ap_edge_score_only,best_f1_threshold,best_threshold_f1,best_threshold_precision,best_threshold_recall
+identity_swap,78,0.0232,0.0615,0.0031,0.0844,0.0394,0.032,0.0513
+rescue_assist,97,0.2061,0.1527,0.1236,0.255,0.2703,0.24,0.3093
+sanctions_tanker,438,0.2764,0.3027,,0.6663,0.2984,0.672,0.1918
+gps_spoofing,459,0.3306,0.3397,,0.4848,0.3244,0.46,0.2505
+mpa_fishing,542,0.1756,0.1901,,0.4012,0.2253,0.1533,0.4244
+unlicensed_fishing,708,0.2305,0.2514,,0.6537,0.252,0.2053,0.3263
