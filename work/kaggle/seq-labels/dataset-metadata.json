@@ -1,0 +1,6 @@
+{
+  "title": "Dark Fleet SEQ Labels",
+  "id": "noelsams/dark-fleet-seq-labels",
+  "licenses": [{"name": "other"}],
+  "description": "Private derived training artifacts for the Dark Fleet SEQ sequence model: train_labels.csv, C1 primary folds, and CONFLEARN cleaned soft weights. No raw pings, no test labels."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "noelsams/dark-fleet-seq",
+  "title": "dark-fleet-seq",
+  "code_file": "seq_model_kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": ["noelsams/dark-fleet-group8-data", "noelsams/dark-fleet-seq-labels"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

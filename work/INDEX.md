@@ -540,3 +540,12 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | IDSWAP script | `work/scripts/identity_swap_detector.py` | discontinuity scan + event KDTree stitch + group-aware binary detector |
 | IDSWAP metrics / fold / topk / bootstrap | `work/reports/idswap_{metrics,per_fold,topk,bootstrap}.csv` | tracked; two-run byte-identical (TRAIN-only eval) |
 | IDSWAP features / scores | `work/reports/idswap_ship_{features,scores}.parquet` | 65k label-free (gitignored) |
+
+### SEQ artifacts (supervised AIS step-sequence model — Kaggle GPU kernel)
+
+| artifact | path | notes |
+|---|---|---|
+| **SEQ report** | `work/reports/SEQ_report.md` | 1D-CNN+BiGRU+attention, private kernel `noelsams/dark-fleet-seq` QUEUED; download command + follow-up |
+| SEQ kernel script | `work/scripts/seq_model_kernel.py` | sequence builder + model + C1 folds + inner early stop + artifact writers |
+| SEQ kernel metadata | `work/kaggle/seq/kernel-metadata.json` | private, GPU, internet off, both dataset sources |
+| SEQ labels metadata | `work/kaggle/seq-labels/dataset-metadata.json` | private `noelsams/dark-fleet-seq-labels` (labels/folds/cleaned weights only) |
