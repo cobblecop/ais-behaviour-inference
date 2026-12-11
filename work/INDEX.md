@@ -246,11 +246,15 @@ so ~1.0 % of steps are dt=0 (per-ship `dt_med` shifts ≤ 0.5 % when de-duplicat
 | GROUP8 task spec | `work/specs/GROUP8_spec.md` | copy of record (kernel authoring) |
 | GROUP8 review spec | `work/specs/GROUP8_REVIEW_spec.md` | copy of record |
 | GROUP8-FETCH task spec | `work/specs/GROUP8_FETCH_spec.md` | copy of record (this fetch) |
-| GROUP8 kernel source | `work/kaggle/group8_kernel.py` | private Kaggle kernel `noelsams/dark-fleet-group8` (owned by the GROUP8/KAGGLE_PUSH work, not this commit) |
-| **GROUP8-FETCH report** | `work/reports/GROUP8_RESULTS.md` | **authoritative** — downloaded run summary, shift audit, determinism, flags |
-| GROUP8 kernel report | `work/reports/GROUP8_report.md` | kernel narrative, verbatim copy of the run output |
-| **learned block manifest** | `work/features/fe_group8_manifest.csv` | **tracked** 35 rows: feature, group, KEEP/RELATIVISE/DROP, source, KS, PSI, `auc_alone` |
-| learned block | `work/kaggle/out/fe_group8.parquet` | 65,000 × 38 (3 keys + 35 features), 14.3 MB — **not tracked**, stays in `out/` |
+| GROUP8-FIX task spec | `work/specs/GROUP8_FIX_spec.md` | copy of record (W1 path/tracking, W2 block safety, W4 text fix) |
+| GROUP8 kernel source | `work/kaggle/group8_kernel.py` | **the exact training script** — private Kaggle kernel `noelsams/dark-fleet-group8`; the local mirror is `work/scripts/fe_group8.py` |
+| **GROUP8-FETCH report** | `work/reports/GROUP8_RESULTS.md` | **authoritative** — downloaded run summary, shift audit, determinism, flags, **W2 contract** |
+| GROUP8 kernel report | `work/reports/GROUP8_report.md` | kernel narrative, verbatim copy of the run output (W4 text fixed) |
+| **learned block manifest** | `work/features/fe_group8_manifest.csv` | **tracked** 35 rows: feature, group, KEEP/RELATIVISE/DROP, source, KS, PSI, `auc_alone` — **marginal-shift classification only** |
+| **W2 contract (authoritative)** | `work/features/fe_group8_contract.csv` | **tracked** 36 rows: `model_role` = RELATIVISE_ALL (27) / AUXILIARY (8) / KEY_NEVER_INPUT (1), plus signed `auc_raw` and the required transform per feature |
+| **W2 transform** | `work/scripts/group8_transform.py` | **tracked** label-free `relativise_group8()` (per-sea/per-fold rank or robust-z) + `block_adversarial_auc()`; drops `split`/`domain` |
+| **learned block (deliverable)** | `work/features/fe_group8.parquet` | **tracked** 65,000 × 38, 14.3 MB, md5 `fdcb39eed550914fa78d4b67cab8291b` — the canonical path Section 5 reads; the `work/kaggle/out/` fetch copy is gitignored so it is committed once |
+| W2 residual-AUC diagnostic | `work/reports/GROUP8_W2_transform.md` | **tracked** adversarial AUC before/after relativisation (raw 0.959 → rank 0.999 → z 1.000) |
 | metrics | `work/reports/group8_metrics.csv` | **tracked** headline metrics (AE MSE, params, registry-type OOF acc, adversarial AUC, KEEP/RELATIVISE/DROP) |
 | shift metrics | `work/reports/group8_shift_metrics.csv` | **tracked** per-feature KS / PSI / single-feature AUC |
 | kernel raw output | `work/reports/group8_output.txt` | verbatim deterministic log, all 9 self-checks PASS |

@@ -468,7 +468,10 @@ def type_model(tf: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         p(f"  fold {k}: 7-class registry-type accuracy {acc:.4f}  (n_val={len(va)})")
 
     if not has_lbl.all():
-        # ships absent from vessels.csv: train once on all labelled rows and predict them
+        # NOTE: on the real data every one of the 65,000 ships has a vessel_type row, so
+        # `not has_lbl.all()` is False and this branch is DEAD in this run (kept only for
+        # datasets that ship unregistered vessels). If it did run, those ships would be
+        # predicted by a model fitted on all registered ships (transductive, label-free).
         Xm = X[~has_lbl]
         for a in range(0, len(Xm), 20000):
             chunk = Xm[a:a + 20000]
@@ -635,7 +638,8 @@ def write_remote_report(metrics: dict, shifts: pd.DataFrame, tag: str) -> None:
     lines += [
         "",
         "Embeddings are label-free but may still encode region. Recommend per-sea use",
-        "(RELATIVISE) for the flagged dims; near-pure region proxies are DROPped in production.",
+        "(RELATIVISE) for the flagged dims; in this run none crossed the DROP gate, so no",
+        "region proxy was removed by the audit — RELATIVISE_ALL downstream is mandatory.",
         "",
         "## E1–E10 audit (label-free scope)",
         "- E1 as-of joins: port_calls filtered to departure < track_start; registry/dims are",
@@ -778,8 +782,8 @@ def main(argv: list[str]) -> int:
     man["source"] = man["group"].map(src_of)
     man["note"] = [
         ("region-like: per-sea use recommended" if d == "RELATIVISE"
-         else ("low shift: usable as-is" if d == "KEEP"
-               else "near-pure region proxy: dropped from production"))
+         else ("low shift: one-dimensional only; RELATIVISE_ALL still required"
+               if d == "KEEP" else "crossed the DROP gate this run"))
         for d in man["decision"]
     ]
     man = man[["feature", "group", "decision", "source", "ks", "psi", "auc_alone", "note"]]

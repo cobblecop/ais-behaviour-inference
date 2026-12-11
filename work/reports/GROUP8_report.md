@@ -41,7 +41,9 @@ flags possible misreporting; it is DIAGNOSTIC/auxiliary, never a challenge-label
   - `emb_01` KS=0.195 PSI=0.307 AUC_alone=0.633 → RELATIVISE
 
 Embeddings are label-free but may still encode region. Recommend per-sea use
-(RELATIVISE) for the flagged dims; near-pure region proxies are DROPped in production.
+(RELATIVISE) for the flagged dims; in this run **none crossed the DROP gate**
+(`auc_alone ≥ 0.95`), so no region proxy was removed by the audit — RELATIVISE_ALL
+per `work/scripts/group8_transform.py` is mandatory downstream.
 
 ## E1–E10 audit (label-free scope)
 - E1 as-of joins: port_calls filtered to departure < track_start; registry/dims are

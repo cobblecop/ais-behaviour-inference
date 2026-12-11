@@ -147,11 +147,18 @@ kernel for forbidden tokens (label file / placeholder submission) reported CLEAN
    model uncertainty, so it is a diagnostic score, not a calibrated misreport probability.
    (Every one of the 65,000 ships has a registry row, so it is not a missing-registry
    sentinel.)
-7. Minor inconsistency: `ptype_fishing` is RELATIVISE while the other six `ptype_*` and
-   `type_discrepancy` are KEEP, although the decision rule applies uniformly to all 35
-   features. Defensible (fishing varies most by sea) but worth a reviewer's eye.
-8. `ptype` for unregistered ships is produced by a model refit on all registered ships
-   (transductive), which the kernel discloses; no leakage of challenge labels is involved.
+7. **Not an inconsistency — the rule explains it.** `ptype_fishing` has `ks = 0.15486`,
+   which is *just* above the 0.15 KEEP ceiling, so it falls to RELATIVISE by the documented
+   rule (`KEEP iff ks < 0.15 and auc_alone < 0.70`); the other six `ptype_*` have, for
+   example, `ks = 0.030–0.155` but the six that are KEEP are those with `ks < 0.15`. The
+   cause is the AS sea being ~fishing-heavy, not a rule violation. `type_discrepancy` has
+   `ks = 0.0247` so it is KEEP — it is additionally clipped-and-ranked as an AUXILIARY
+   diagnostic by the W2 contract (see below).
+8. **The unregistered-refit branch is dead in this run.** The kernel has a defensive
+   `if not has_lbl.all():` block that refits on all registered ships for ships absent from
+   `vessels.csv`, but every one of the 65,000 ships has a `vessel_type` row, so the branch
+   never executes. No transductive refit into the reported block occurs; the `ptype` values
+   are pure 5-fold OOF and no challenge label is involved.
 9. Hygiene: `work/kaggle/out/` is only partly ignored — `.gitignore` covers `*.parquet` and
    `*.csv`, so the parquet and CSVs are safe, but the `.md`, `.txt` and `.log` in that
    directory are untracked and could be swept into a careless `git add`. The durable copies

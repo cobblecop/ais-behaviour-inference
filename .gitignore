@@ -29,9 +29,13 @@ outputs/*
 # FE2 audit tables (tiny, label-free)
 !work/reports/fe2_symmetry.csv
 !work/reports/fe2_shift.csv
-# GROUP8 learned block (Group 8a/8b/8c, label-free): manifest + metrics tracked; the
-# 14 MB parquet stays in work/kaggle/out and is covered by the *.parquet rule above.
+# GROUP8 learned block (Group 8a/8b/8c, label-free): the canonical deliverable path is
+# work/features/fe_group8.parquet (one tracked copy, md5 fdcb39eed550914fa78d4b67cab8291b),
+# with the manifest + contract + metrics tracked. The Kaggle fetch copy in work/kaggle/out/
+# is gitignored (below) so the 14 MB parquet is committed exactly once.
+!work/features/fe_group8.parquet
 !work/features/fe_group8_manifest.csv
+!work/features/fe_group8_contract.csv
 !work/reports/group8_metrics.csv
 !work/reports/group8_shift_metrics.csv
 # BASE evaluation tables (tiny; metrics on TRAIN labels only, same waiver as C3's metrics CSVs)
@@ -65,6 +69,8 @@ kaggle.json
 work/kaggle/data/
 work/kaggle/local_smoke/
 work/kaggle/local_out/
+# Fetched GROUP8 run artifacts (durable copies live in work/features + work/reports)
+work/kaggle/out/
 
 # keep empty structural dirs tracked
 !outputs/.gitkeep

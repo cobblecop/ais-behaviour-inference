@@ -1,0 +1,97 @@
+
+==============================================================================
+GROUP8 — LABEL-FREE learned representations (smoke run)
+==============================================================================
+SEED=20261210  SEQ_LEN=64  EMB_DIM=24  MASK_RATIO=0.15  BATCH=128  EPOCHS=3  torch=2.15.0+cpu (CPU, threads=1, deterministic)
+  This run never opens the challenge label file and creates no label-derived artifact.
+
+==============================================================================
+0. input integrity (E4/E5) and label-free self-scan
+==============================================================================
+  forbidden-token scan of this script (challenge label file / placeholder submission): CLEAN
+
+==============================================================================
+1. trajectories -> raw step sequences (E6 masked, E7 dedup first)
+==============================================================================
+  train      pings(after dedup)=   66,257  ships=   400  valid steps mean=63.2  truncated=   381
+  unlabelled pings(after dedup)=   50,938  ships=   400  valid steps mean=61.8  truncated=   336
+  test       pings(after dedup)=   48,578  ships=   400  valid steps mean=60.7  truncated=   335
+
+==============================================================================
+2. robust normalisation (global quantiles over the sequence steps fed to the model)
+==============================================================================
+  dt_hr              median=+0.21802  iqr=0.20216
+  step_km            median=+1.06969  iqr=1.14676
+  dsog               median=+0.00000  iqr=0.40000
+  dcog               median=+0.00000  iqr=7.90002
+  hdg_minus_cog      median=+0.00000  iqr=5.20000
+  sog_minus_current  median=+4.06224  iqr=7.40509
+  receiver_t         median=+0.00000  iqr=1.00000
+  rssi               median=-101.80000  iqr=33.00000
+  log_dshore         median=+4.52721  iqr=2.62512
+  log_depth          median=+6.45047  iqr=4.24006
+  nav_status         median=+0.00000  iqr=0.06667
+  valid steps=74,272  NaN/missing share before fill=0.0081 (normalised to 0 = median)
+  total ships=1,200  tensor=(1200, 64, 11) (3.4 MB)
+
+==============================================================================
+3. self-supervised masked-ping reconstruction (1D-CNN + BiGRU, CPU)
+==============================================================================
+  epoch  1/3  masked-MSE 1.570793  batches 10
+  epoch  2/3  masked-MSE 1.359743  batches 10
+  epoch  3/3  masked-MSE 1.324681  batches 10
+  embeddings (1200, 24)  model params=135,635
+  recon_err per-ship mean of mean=1.33001  mean of p95=2.23353  mean of max=3.41481
+
+==============================================================================
+4. auxiliary registry-type model (target = vessels.csv vessel_type, NOT the label)
+==============================================================================
+  port_calls: 97,461 rows -> 1,736 joining a known ship -> 1,482 kept with departure < track_start
+  fold 1: 7-class registry-type accuracy 0.8667  (n_val=240)
+  fold 2: 7-class registry-type accuracy 0.8500  (n_val=240)
+  fold 3: 7-class registry-type accuracy 0.8875  (n_val=240)
+  fold 4: 7-class registry-type accuracy 0.8792  (n_val=240)
+  fold 5: 7-class registry-type accuracy 0.8667  (n_val=240)
+  features=40  OOF 7-class accuracy=0.8700  mean P(recorded)=0.8589
+  recorded registry distribution: {'fishing': 500, 'cargo': 281, 'tanker': 234, 'research': 113, 'reefer': 40, 'bunker': 17, 'tug': 15}
+
+==============================================================================
+5. assemble per-ship feature table
+==============================================================================
+  feature columns=35 (24 emb + 3 recon + 7 type probs + 1 discrepancy)
+
+==============================================================================
+6. shift audit of the learned block (AS vs BB, seeded adversarial AUC)
+==============================================================================
+  adversarial AS-vs-BB AUC (5-fold, learned block only): 0.8176 +/- 0.0160  folds=[0.8101, 0.821, 0.8258, 0.8395, 0.7918]
+  KEEP        33
+  RELATIVISE   2
+  DROP         0
+    most region-like: recon_err_p95        ks=0.233 psi=0.657 auc_alone=0.584 -> RELATIVISE
+    most region-like: recon_err_max        ks=0.116 psi=0.290 auc_alone=0.551 -> KEEP
+    most region-like: recon_err_mean       ks=0.185 psi=0.453 auc_alone=0.544 -> RELATIVISE
+    most region-like: ptype_reefer         ks=0.079 psi=0.045 auc_alone=0.531 -> KEEP
+    most region-like: emb_12               ks=0.100 psi=0.070 auc_alone=0.530 -> KEEP
+
+==============================================================================
+7. manifest
+==============================================================================
+
+==============================================================================
+8. writes + self-checks
+==============================================================================
+  [PASS] ship_id unique
+  [PASS] normalised sequence tensor finite
+  [PASS] every ship keeps >= 8 valid steps
+  [PASS] embeddings + recon errors finite
+  [PASS] registry-type probabilities sum to 1
+  [PASS] no NaN in the feature block
+  [PASS] manifest covers every feature column
+  wrote work/reports/group8_smoke.parquet (0.26 MB) md5=e1056c7dc80fa4b5e8cfd2faaaaceeee
+  wrote work/reports/group8_smoke_manifest.csv  rows=35
+
+RESULT: all checks passed
+
+==============================================================================
+end
+==============================================================================
