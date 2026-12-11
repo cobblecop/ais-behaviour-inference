@@ -522,3 +522,12 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | **FTCT report** | `work/reports/FTCT_report.md` | FT/CT alphas + consistency; nested 0.3846 vs 0.3844, CI spans 0 → **not adopted** |
 | FTCT script | `work/scripts/ftct_fusion.py` | joint nested tuner: multipliers + rescue alpha + FT/CT alphas + two-endpoint consistency |
 | FTCT metrics / fold / per-class / params / bootstrap / AP / consistency | `work/reports/ftct_{metrics,fold_metrics,per_class,params,bootstrap,score_ap,consistency}.csv` | tracked; two-run byte-identical (TRAIN-only eval, W-FTCT-1) |
+
+### SAERENS artifacts (BB class-prior correction — candidate only, rejected)
+
+| artifact | path | notes |
+|---|---|---|
+| **SAERENS report** | `work/reports/SAERENS_report.md` | degenerate EM (identity_swap 0.564), recovery fails, **rejected**; submission.csv untouched |
+| SAERENS script | `work/scripts/saerens_prior.py` | label-free 25k BB probs + deterministic EM + simulated recovery |
+| SAERENS priors / shift / recovery / distribution / metrics | `work/reports/saerens_{priors,shift,recovery,candidate_distribution,metrics}.csv` | tracked (TRAIN-only eval, W-SAER-1) |
+| Candidate submission | `outputs/submission_saerens.csv` | prior-shifted **rejected** candidate (do not submit) |
