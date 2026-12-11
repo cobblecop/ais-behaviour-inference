@@ -1,0 +1,3 @@
+comparison,delta,lo,hi,p_gt0,n_boot,seed
+smote_best_vs_base,-0.02052,-0.02841,-0.0132,0.0,1000,20261210
+smote_best_vs_section5,-0.02585,-0.03397,-0.01825,0.0,1000,20261210

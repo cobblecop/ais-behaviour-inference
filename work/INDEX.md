@@ -565,3 +565,11 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | **SEQ-S5 report** | `work/reports/SEQ_S5_report.md` | per-class blend 0.3885, rescue-only selective 0.3879 vs 0.3844 — CIs span 0 → **not adopted** |
 | SEQ-S5 script | `work/scripts/seq_s5.py` | joint nested β_c/w_c/α tuner + selective rescue variant |
 | SEQ-S5 metrics / per-class / fold / bootstrap / params / class-bootstrap | `work/reports/seq_s5_{metrics,per_class,fold_metrics,bootstrap,params,class_bootstrap}.csv` | tracked; two-run byte-identical |
+
+### SMOTE artifacts (fold-internal oversampling — rejected)
+
+| artifact | path | notes |
+|---|---|---|
+| **SMOTE report** | `work/reports/SMOTE_report.md` | C1 SGKF outer CV; best variant SMOTE+b 0.3586 vs base 0.3791 (CI below 0) → **not adopted** |
+| SMOTE script | `work/scripts/smote_experiment.py` | sampler fit on training folds only; imputation train-fold-only; no inner split |
+| SMOTE variants / per-class / fold / bootstrap / synthetic | `work/reports/smote_{variants,per_class,fold_metrics,bootstrap,synthetic}.csv` | tracked; two-run byte-identical |

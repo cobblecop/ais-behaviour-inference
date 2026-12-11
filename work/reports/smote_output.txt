@@ -1,0 +1,40 @@
+
+==============================================================================
+SMOTE — fold-internal oversampling on C1 SGKF folds (SEED=20261210)
+==============================================================================
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/c1_folds_primary.csv md5=308692262a649f54e06b16fe08d1bb02
+input : work/reports/conflearn_cleaned_labels.csv md5=092d5c5af990697ae3a533a8bddf27f6
+input : work/reports/section5_multipliers.csv md5=9564c15f2fb761bf30d52ae508129903
+input : work/reports/ovr_ship_scores.parquet md5=544063bd0c78603d5eac2e9024191116
+input : work/features/fe1_base.parquet md5=4374f2a888df620809202e1e633737af
+input : work/features/fe1_raw_components.parquet md5=075ef5b555fee5136717d3c513f2f0ec
+input : work/features/fe1_feature_manifest.csv md5=b77126470a799d8b9076d1b8a0a7bd87
+outer CV: c1_folds_primary (split_type=primary_sgkf), folds=[0, 1, 2, 3, 4], train=25000, classes=18
+rare-class counts: identity_swap=78, rescue_assist=97, sanctions_tanker=438, gps_spoofing=459, mpa_fishing=542, unlicensed_fishing=708
+  fold 0: real=20000 synth=none/a:0, smote/a:5202, borderline/a:5202, adasyn/a:-1, svmsmote/a:2907, smotenc/a:5202, smote/b:5202, borderline/b:5202, smotenc/b:5202
+  fold 1: real=20000 synth=none/a:0, smote/a:5203, borderline/a:5203, adasyn/a:-1, svmsmote/a:3195, smotenc/a:5203, smote/b:5203, borderline/b:5203, smotenc/b:5203
+  fold 2: real=20000 synth=none/a:0, smote/a:5201, borderline/a:5201, adasyn/a:-1, svmsmote/a:2894, smotenc/a:5201, smote/b:5201, borderline/b:5201, smotenc/b:5201
+  fold 3: real=20000 synth=none/a:0, smote/a:5201, borderline/a:5201, adasyn/a:-1, svmsmote/a:3184, smotenc/a:5201, smote/b:5201, borderline/b:5201, smotenc/b:5201
+  fold 4: real=20000 synth=none/a:0, smote/a:5199, borderline/a:5199, adasyn/a:-1, svmsmote/a:3564, smotenc/a:5199, smote/b:5199, borderline/b:5199, smotenc/b:5199
+base argmax OOF=0.3791; Section5 reconstructed OOF=0.3844
+
+==============================================================================
+variant table (nested C1 OOF macro-F1; sampler fit on training folds only)
+==============================================================================
+  none        mode=a macro-F1=0.3256 top1=0.4653
+  smote       mode=a macro-F1=0.3287 top1=0.4741
+  borderline  mode=a macro-F1=0.3322 top1=0.4792
+  adasyn      mode=a FAILED (infeasible sampler)
+  svmsmote    mode=a macro-F1=0.3283 top1=0.4742
+  smotenc     mode=a macro-F1=0.3249 top1=0.4689
+  smote       mode=b macro-F1=0.3586 top1=0.5046
+  borderline  mode=b macro-F1=0.3046 top1=0.4273
+  smotenc     mode=b macro-F1=0.301 top1=0.4286
+best variant: smote mode=b nested OOF macro-F1=0.3586 (base 0.3791, Section5 0.3844)
+  smote_best_vs_base: delta=-0.02052 CI=[-0.02841,-0.01320] p>0=0.0
+  smote_best_vs_section5: delta=-0.02585 CI=[-0.03397,-0.01825] p>0=0.0
+adopted=False
+not adopted -> no candidate submission written
+
+best=('smote', 'b') macro=0.3586 adopted=False

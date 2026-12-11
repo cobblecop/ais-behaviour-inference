@@ -236,3 +236,10 @@ work/kaggle/seq-out/
 !work/reports/seq_s5_bootstrap.csv
 !work/reports/seq_s5_params.csv
 !work/reports/seq_s5_class_bootstrap.csv
+
+# SMOTE fold-internal oversampling experiment (TRAIN-only eval, W-SMOTE-1).
+!work/reports/smote_variants.csv
+!work/reports/smote_per_class.csv
+!work/reports/smote_fold_metrics.csv
+!work/reports/smote_bootstrap.csv
+!work/reports/smote_synthetic.csv
