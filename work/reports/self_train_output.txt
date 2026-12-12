@@ -1,0 +1,120 @@
+
+==============================================================================
+SELF-TRAIN - calibrated self-training on unlabelled + test BB (SEED=20261210)
+==============================================================================
+repo  : /home/noel/Hack4hack/Hack4Hack - ML Challenge 2
+labels: train_labels.csv read as TARGET/evaluation reference for TRAIN ships only;
+        pseudo-labels are model predictions on the 25k unlabelled + 15k test BB ships;
+        test is used UNLABELLED (transductive), never with labels (W-ST-1).
+inputs: work/reports/ensemble_oof_probs.parquet md5=d8c18c0871b1757543e84cfae7fb0f25
+        work/reports/conflearn_cleaned_labels.csv md5=092d5c5af990697ae3a533a8bddf27f6
+  classes=18 ships=25,000 frozen ensemble OOF argmax=0.3379 (expect 0.3791)
+  ships: train=25,000 unlabelled=25,000 test=15,000 (pseudo pool = unlabelled + test, 40,000)
+
+==============================================================================
+scheme: primary
+==============================================================================
+  [primary fold 0] inner NLL 1.346->1.218 (isotonic, T=1.34) · pseudo 1,556/40,000 (3.9%) · sel un=994 te=562
+    selected class distribution: purse_seining=597, trawling=404, gps_spoofing=157, fuel_transfer=126, going_dark=121, at_anchor=96, sanctions_tanker=27, drifting_breakdown=19, catch_transshipment=8, cargo_transit=1
+  [primary fold 1] inner NLL 1.350->1.219 (isotonic, T=1.35) · pseudo 1,747/40,000 (4.4%) · sel un=1,084 te=663
+    selected class distribution: purse_seining=618, trawling=599, gps_spoofing=183, going_dark=108, fuel_transfer=82, sanctions_tanker=76, at_anchor=50, drifting_breakdown=17, catch_transshipment=14
+  [primary fold 2] inner NLL 1.344->1.223 (isotonic, T=1.34) · pseudo 1,452/40,000 (3.6%) · sel un=889 te=563
+    selected class distribution: purse_seining=445, trawling=361, gps_spoofing=187, going_dark=138, fuel_transfer=98, drifting_breakdown=87, sanctions_tanker=62, at_anchor=41, catch_transshipment=33
+  [primary fold 3] inner NLL 1.345->1.221 (isotonic, T=1.33) · pseudo 1,763/40,000 (4.4%) · sel un=1,077 te=686
+    selected class distribution: purse_seining=644, trawling=434, gps_spoofing=212, going_dark=119, fuel_transfer=117, at_anchor=116, sanctions_tanker=70, catch_transshipment=29, drifting_breakdown=21, tanker_transit=1
+  [primary fold 4] inner NLL 1.349->1.222 (isotonic, T=1.33) · pseudo 1,450/40,000 (3.6%) · sel un=910 te=540
+    selected class distribution: purse_seining=586, trawling=290, gps_spoofing=196, going_dark=150, sanctions_tanker=82, fuel_transfer=72, drifting_breakdown=42, at_anchor=16, catch_transshipment=13, tanker_transit=2, cargo_transit=1
+  primary  teacher_base  macro-F1=0.3379 top-1=0.4773
+  primary  no_pseudo     macro-F1=0.3698 top-1=0.5210
+  primary  hard          macro-F1=0.3573 top-1=0.5080
+  primary  soft          macro-F1=0.3592 top-1=0.5096
+  primary  hard          vs no_pseudo delta=-0.01263 CI=[-0.01792,-0.00789] p>0=0.0
+  primary  soft          vs no_pseudo delta=-0.01042 CI=[-0.01564,-0.00502] p>0=0.0
+
+==============================================================================
+scheme: region
+==============================================================================
+  [region fold 0] inner NLL 1.494->1.293 (isotonic, T=1.42) · pseudo 1,265/40,000 (3.2%) · sel un=783 te=482
+    selected class distribution: purse_seining=589, gps_spoofing=172, trawling=142, going_dark=112, sanctions_tanker=78, fuel_transfer=77, catch_transshipment=50, drifting_breakdown=42, at_anchor=2, unlicensed_fishing=1
+  [region fold 1] inner NLL 1.362->1.226 (isotonic, T=1.36) · pseudo 618/40,000 (1.5%) · sel un=397 te=221
+    selected class distribution: gps_spoofing=205, purse_seining=147, going_dark=102, fuel_transfer=42, drifting_breakdown=36, trawling=33, at_anchor=26, sanctions_tanker=14, catch_transshipment=12, cargo_transit=1
+  [region fold 2] inner NLL 1.369->1.230 (isotonic, T=1.36) · pseudo 1,059/40,000 (2.6%) · sel un=634 te=425
+    selected class distribution: purse_seining=407, gps_spoofing=199, going_dark=134, fuel_transfer=109, sanctions_tanker=86, trawling=61, drifting_breakdown=43, at_anchor=20
+  [region fold 3] inner NLL 1.459->1.269 (isotonic, T=1.43) · pseudo 1,009/40,000 (2.5%) · sel un=619 te=390
+    selected class distribution: purse_seining=362, gps_spoofing=180, going_dark=136, trawling=100, fuel_transfer=96, sanctions_tanker=70, drifting_breakdown=38, catch_transshipment=25, at_anchor=2
+  [region fold 4] inner NLL 1.567->1.312 (isotonic, T=1.47) · pseudo 1,268/40,000 (3.2%) · sel un=751 te=517
+    selected class distribution: purse_seining=392, trawling=311, gps_spoofing=198, fuel_transfer=91, sanctions_tanker=84, drifting_breakdown=81, going_dark=73, catch_transshipment=37, at_anchor=1
+  region   teacher_base  macro-F1=0.3368 top-1=0.4808
+  region   no_pseudo     macro-F1=0.3576 top-1=0.5108
+  region   hard          macro-F1=0.3627 top-1=0.5096
+  region   soft          macro-F1=0.3618 top-1=0.5118
+  region   hard          vs no_pseudo delta=+0.00496 CI=[+0.00001,+0.01024] p>0=0.976
+  region   soft          vs no_pseudo delta=+0.00414 CI=[-0.00041,+0.00833] p>0=0.965
+
+==============================================================================
+scheme: temporal
+==============================================================================
+  [temporal fold 0] inner NLL 1.660->1.294 (isotonic, T=1.72) · pseudo 1,364/40,000 (3.4%) · sel un=858 te=506
+    selected class distribution: purse_seining=764, trawling=324, at_anchor=70, gps_spoofing=63, drifting_breakdown=60, sanctions_tanker=30, going_dark=28, fuel_transfer=24, rendezvous_wait=1
+  [temporal fold 1] inner NLL 1.357->1.219 (isotonic, T=1.36) · pseudo 1,226/40,000 (3.1%) · sel un=756 te=470
+    selected class distribution: trawling=406, purse_seining=288, gps_spoofing=190, fuel_transfer=100, going_dark=96, sanctions_tanker=49, drifting_breakdown=37, at_anchor=30, catch_transshipment=30
+  temporal teacher_base  macro-F1=0.3183 top-1=0.4876
+  temporal no_pseudo     macro-F1=0.3292 top-1=0.4998
+  temporal hard          macro-F1=0.3279 top-1=0.5013
+  temporal soft          macro-F1=0.3276 top-1=0.5009
+  temporal hard          vs no_pseudo delta=-0.00114 CI=[-0.00602,+0.00372] p>0=0.335
+  temporal soft          vs no_pseudo delta=-0.00134 CI=[-0.00585,+0.00325] p>0=0.268
+
+anchor: primary teacher_base vs frozen ensemble OOF max|dp|=5.00e-09
+anchor: primary no_pseudo vs conflearn cleaned OOF max|dp|=5.00e-09
+
+==============================================================================
+decision (AS OOD, paired bootstrap, seed 20261210)
+==============================================================================
+  no_pseudo=0.3698 best_pseudo=soft 0.3592 delta=-0.01042 CI=[-0.01564,-0.00502] p>0=0.0
+  base(0.3791) and Section5(0.3844) references: teacher_base=0.3379
+  guard region: delta=+0.00414 CI=[-0.00041,+0.00833]
+  guard temporal: delta=-0.00134 CI=[-0.00585,+0.00325]
+  broad degradation guard passed=True; ADOPTED=False
+
+==============================================================================
+final artifact
+==============================================================================
+  NOT ADOPTED - no candidate submission is written; outputs/submission.csv untouched
+
+==============================================================================
+validation + artifact saves
+==============================================================================
+  [PASS] teacher_base reproduces the frozen ensemble OOF (5.00e-09)
+  [PASS] no_pseudo student reproduces the cleaned CONFLEARN OOF (5.00e-09)
+  [PASS] pseudo pool = 25,000 unlabelled + 15,000 test; labels only from TRAIN
+  [PASS] rare classes only at their very-high calibrated threshold
+  [PASS] every class threshold >= global floor 0.6
+  [INFO] not adopted: no candidate submission to validate
+
+calibration summary (mean over folds, per scheme):
+          ece_before  ece_temperature  ece_isotonic  nll_before  nll_temperature  nll_isotonic
+scheme                                                                                        
+primary       0.1155           0.0376        0.0136      1.3468           1.2952        1.2204
+region        0.1396           0.0447        0.0176      1.4501           1.3679        1.2659
+temporal      0.1823           0.0522        0.0192      1.5088           1.3556        1.2566
+
+selection summary (mean over folds, per scheme):
+          n_train  n_confident  n_selected  mean_conf
+scheme                                               
+primary   1388.89        88.53       88.53       0.89
+region    1388.89        57.99       57.99       0.89
+temporal  1388.89        71.94       71.94       0.89
+
+diagnostics summary (mean over folds, per scheme/variant):
+                    n_selected  coverage  mean_conf  agreement_pool  test_argmax_changed  test_mean_kl
+scheme   variant                                                                                      
+primary  hard           1593.6    0.0398     0.8756          0.6596               0.2732        0.3208
+         no_pseudo      1593.6    0.0398     0.8756          0.6568               0.2378        0.1900
+         soft           1593.6    0.0398     0.8756          0.6701               0.2732        0.3126
+region   hard           1043.8    0.0261     0.8928          0.6785               0.2394        0.2367
+         no_pseudo      1043.8    0.0261     0.8928          0.6649               0.2413        0.1888
+         soft           1043.8    0.0261     0.8928          0.6792               0.2392        0.2295
+temporal hard           1295.0    0.0324     0.8740          0.7028               0.2104        0.2312
+         no_pseudo      1295.0    0.0324     0.8740          0.6860               0.1977        0.1406
+         soft           1295.0    0.0324     0.8740          0.7019               0.2094        0.2243

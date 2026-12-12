@@ -99,6 +99,16 @@ outputs/*
 !work/reports/pseudo_folds.csv
 !work/reports/pseudo_per_class.csv
 !work/reports/pseudo_manifest.csv
+
+# SELF-TRAIN evaluation tables (small; TRAIN-only labels, same waiver as CONFLEARN/PSEUDO).
+!work/reports/self_train_metrics.csv
+!work/reports/self_train_per_class.csv
+!work/reports/self_train_fold_metrics.csv
+!work/reports/self_train_bootstrap.csv
+!work/reports/self_train_calibration.csv
+!work/reports/self_train_selection.csv
+!work/reports/self_train_diagnostics.csv
+!work/reports/self_train_manifest.csv
 # G8-EVAL-FUSION evaluation tables (tiny; TRAIN-only labels for evaluation, label-free features,
 # same waiver discipline as the baseline/G6 CSVs). The OOF probability parquets stay ignored.
 !work/reports/g8_eval_metrics.csv

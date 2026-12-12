@@ -1,0 +1,7 @@
+artifact,path,md5
+metrics,work/reports/self_train_metrics.csv,f257dc8ee075861d22fbc80384017bfc
+per_class,work/reports/self_train_per_class.csv,00e97741a4e535e6aae0228f0b74e5e8
+bootstrap,work/reports/self_train_bootstrap.csv,933e4993b8609d95f9c3402494a1c1cb
+calibration,work/reports/self_train_calibration.csv,1898742e4bc2051c2bee4f2d202da21f
+selection,work/reports/self_train_selection.csv,1cea6d9476034e6cd2e5bb0920d212dc
+diagnostics,work/reports/self_train_diagnostics.csv,0041d3d7397cd315b9bf67748354ee20

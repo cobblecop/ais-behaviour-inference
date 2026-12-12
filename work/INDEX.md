@@ -433,6 +433,30 @@ labels, so **no BB accuracy claim** is made. Chosen variant `no_pseudo`; no stud
 **Recommendation: SKIP pseudo-labelling for Section 5** — keep the CONFLEARN soft_conflict cleaned
 ensemble as the base. No submission change; no test pseudo-labelling.
 
+### SELF-TRAIN artifacts (calibrated self-training on unlabelled + test BB, transductive)
+
+| artifact | authoritative path | status |
+|---|---|---|
+| SELF-TRAIN task spec | `work/specs/SELF_TRAIN_spec.md` | copy of record |
+| **SELF-TRAIN report** | `work/reports/SELF_TRAIN_report.md` | **authoritative** — rule interpretation, nested teacher/student protocol, calibration (temperature + per-class isotonic), selection audit, primary/region/temporal A/B, bootstrap, per-class, target diagnostics, E1–E10, W-ST-1, md5 manifest |
+| Self-training pipeline | `work/scripts/self_train.py` | deterministic by construction (seeded, fixed member order, mergesort; single run) |
+| Calibration metrics | `work/reports/self_train_calibration.csv` | tracked (ECE/NLL before/after, temperature, isotonic) |
+| Selection audit | `work/reports/self_train_selection.csv` | tracked (per-fold per-class thresholds/quotas/coverage/confidence) |
+| A/B / per-class / fold / bootstrap / diagnostics | `work/reports/self_train_metrics.csv` + `self_train_per_class.csv`, `self_train_fold_metrics.csv`, `self_train_bootstrap.csv`, `self_train_diagnostics.csv` | tracked |
+| Run log / manifest | `work/reports/self_train_output.txt`, `self_train_manifest.csv` | deterministic log, all checks PASS; md5 manifest |
+
+**SELF-TRAIN headline:** calibrated pseudo-labels on the 25k unlabelled + 15k test BB ships
+(transductive; test features used unlabelled, never test labels) **do not improve AS OOD and are
+rejected**. Primary macro-F1: no_pseudo **0.3698** vs hard **0.3573** (Δ **−0.01263**, CI
+[−0.01792, −0.00789]) vs soft **0.3592** (Δ **−0.01042**, CI [−0.01564, −0.00502]) — both pseudo
+variants decisively worse. Region hard +0.00496 (CI [+0.00001, +0.01024]) and temporal neutral
+(Δ −0.00114, CI spans 0) do not offset the primary loss. Per-class isotonic chosen in 12/12 folds:
+mean ECE 0.1155 → **0.0136**, NLL 1.3468 → **1.2204** (primary). Pseudo coverage 3.6–4.4% on
+primary (1.5–3.4% region/temporal); rare classes identity_swap / rescue_assist selected **zero**
+rows (p ≥ 0.99 rule). Adopted ensemble-add base **0.3791** and live Section 5 **0.3844** stay far
+above every variant. **Recommendation: no self-training submission; `outputs/submission.csv`
+unchanged and no `submission_selftrain.csv` written.** No BB accuracy claim (BB has no labels).
+
 ## Raw audit outputs (`work/reports/`)
 
 `a2_part1_output.txt` … `a2_part6_output.txt`, `check_utc_date_boundary_output.txt`,
