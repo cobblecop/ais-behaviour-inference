@@ -558,6 +558,8 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | SEQ-PRETRAIN spec | `work/specs/SEQ_PRETRAIN_spec.md` | task spec: masked reconstruction pretrain + C1 fine-tune, artifact contracts |
 | SEQ-PRETRAIN kernel script | `work/scripts/seq_pretrain_kernel.py` | shared Encoder (Conv1d+BiGRU), masked step/channel pretrain head, attention fine-tune, C1 folds + inner early stop |
 | SEQ-PRETRAIN kernel metadata | `work/kaggle/seq-pretrain/kernel-metadata.json` | private, GPU, internet off, both dataset sources |
+| **SEQ-PRETRAIN-MERGE report** | `work/reports/SEQP_MERGE_report.md` | merge tool built + dry-run validated (reproduces 0.3841/0.3885/0.3879); kernel still QUEUED → seqp eval pending |
+| SEQ-PRETRAIN-MERGE script | `work/scripts/seqp_merge.py` | seqp-alone, plain nested add, Section5 per-class blend + selective rescue, bootstrap 1,000; guarded candidate writer |
 
 ### SEQ-MERGE artifacts (sequence model as ensemble member — rejected)
 
