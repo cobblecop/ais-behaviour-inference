@@ -1,0 +1,5 @@
+model,oof_macro_f1
+ensemble_add_weighted_section5,0.3844
+new_ensemble_softvote,0.3519
+new_ensemble_section5_nested,0.3609
+adopted,0.0

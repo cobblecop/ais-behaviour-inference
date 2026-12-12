@@ -1,0 +1,2 @@
+comparison,delta,lo,hi,p_gt0,n_boot,seed
+rescue_fusion_vs_section5,0.00131,-0.00196,0.00433,0.769,1000,20261210

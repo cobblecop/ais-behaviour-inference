@@ -1,0 +1,2 @@
+comparison,delta,lo,hi,p_gt0,n_boot,seed
+side_tables_section5_vs_baseline_section5,-0.02353,-0.03247,-0.01483,0.0,1000,20261210

@@ -273,3 +273,13 @@ work/kaggle/seq-out/
 !work/reports/hier_confusion.csv
 !work/reports/hier_bootstrap.csv
 !outputs/submission_hier.csv
+!work/reports/rescue_fusion_metrics.csv
+!work/reports/rescue_fusion_bootstrap.csv
+!work/reports/rescue_fusion_params.csv
+!work/reports/rescue_fusion_per_class.csv
+!work/reports/rescue_fusion_fold_metrics.csv
+!work/reports/side_tables_metrics.csv
+!work/reports/side_tables_bootstrap.csv
+!work/reports/side_tables_params.csv
+!work/reports/side_tables_per_class.csv
+!work/reports/side_tables_fold_metrics.csv

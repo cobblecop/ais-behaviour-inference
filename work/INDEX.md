@@ -616,3 +616,13 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | **SMOTE-ENS report** | `work/reports/SMOTE_ENS_report.md` | 4-member ensemble retrained with fold-internal SMOTE + soft cleaned weights: A 0.3844 / B 0.3659 / C 0.3724, CIs below 0 → **not adopted** |
 | SMOTE-ENS script | `work/scripts/smote_ensemble.py` | sampler fit on training folds only; Section 5 nested tuning + seq rescue-only; guarded candidate writer |
 | SMOTE-ENS metrics / per-class / fold / bootstrap / params / synthetic | `work/reports/smote_ens_{metrics,per_class,fold_metrics,bootstrap,params,synthetic}.csv` | tracked |
+
+### FINAL-PUSH artifacts (rescue fusion + deeper side tables — both rejected)
+
+| artifact | path | notes |
+|---|---|---|
+| **FINAL-PUSH report** | `work/reports/FINAL_PUSH_report.md` | Stage A rescue fusion 0.3857 vs 0.3844 (CI spans 0); Stage B side-tables retrain 0.3609 vs 0.3844 (CI below 0); both **not adopted** |
+| Stage A script | `work/scripts/rescue_fusion.py` | surgical rescue-only blend of base/seqp prob + OVR alpha, nested per-fold, bootstrap |
+| Stage B feature script | `work/scripts/side_tables.py` | 40 new label-free as-of features (MPA polygons, licences, port calls, registry, owner graph) |
+| Stage B model script | `work/scripts/stage_b_model.py` | LGBM-A/B+XGB soft-vote on KEEP+group8+side, C1 folds, nested Section 5, bootstrap |
+| Stage A/B metrics / per-class / fold / bootstrap / params | `work/reports/{rescue_fusion,side_tables}_{metrics,per_class,fold_metrics,bootstrap,params}.csv` | tracked |

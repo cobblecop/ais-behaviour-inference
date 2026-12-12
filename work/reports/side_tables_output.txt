@@ -1,0 +1,30 @@
+
+==============================================================================
+STAGE-B — retrain with new side-table features (SEED=20261210)
+==============================================================================
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/ensemble_add_weighted_test_probs.parquet md5=d3fbf201da563cc9014acf79b59a3c77
+input : work/reports/section5_multipliers.csv md5=9564c15f2fb761bf30d52ae508129903
+input : work/reports/ovr_ship_scores.parquet md5=544063bd0c78603d5eac2e9024191116
+input : work/features/side_tables.parquet md5=a1bb021d0980c988971c6223e02fb86b
+features: 128 = 53 KEEP + 35 group8 + 40 side
+  fold 0 done (38s)
+  fold 1 done (76s)
+  fold 2 done (113s)
+  fold 3 done (151s)
+  fold 4 done (189s)
+new ensemble (3-member soft-vote) OOF macro-F1=0.3519 (base ensemble 0.3791)
+baseline Section5 reconstructed OOF=0.3844 (expect 0.3844)
+
+==============================================================================
+nested Section 5 per-class multipliers + rescue alpha on the new ensemble
+==============================================================================
+  fold 0: alpha=0.6 mean_w=0.999
+  fold 1: alpha=0.2 mean_w=1.022
+  fold 2: alpha=0.4 mean_w=0.989
+  fold 3: alpha=0.4 mean_w=1.019
+  fold 4: alpha=0.4 mean_w=0.998
+new ensemble + Section5 nested OOF=0.3609 (baseline Section5 0.3844, delta -0.0235)
+bootstrap vs baseline Section5: delta=-0.02353 CI=[-0.03247,-0.01483] p>0=0.0
+adopted=False
+not adopted -> no candidate submission written

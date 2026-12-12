@@ -1,0 +1,25 @@
+
+==============================================================================
+RESCUE-FUSION — surgical rescue_assist fusion (SEED=20261210)
+==============================================================================
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/ensemble_add_weighted_test_probs.parquet md5=d3fbf201da563cc9014acf79b59a3c77
+input : work/kaggle/seq-pretrain-out/seqp_oof_probs.parquet md5=3229cbc51bab739576da7e7ce7758340
+input : work/kaggle/seq-pretrain-out/seqp_test_probs.parquet md5=ba3d0cd12e060a4bcad0180b5bd568bf
+input : work/reports/section5_multipliers.csv md5=9564c15f2fb761bf30d52ae508129903
+input : work/reports/ovr_ship_scores.parquet md5=544063bd0c78603d5eac2e9024191116
+base argmax OOF=0.3791; Section5 reconstructed OOF=0.3844 (expect 0.3844)
+rescue-only: base F1=0.1918 s5 F1=0.2410 AP(base)=0.1845 AP(seqp)=0.2909
+
+==============================================================================
+1. nested rescue-only fusion (beta on base/seqp rescue prob, alpha OVR boost)
+==============================================================================
+  fold 0: beta=0.4 alpha=0.15 rescueF1=0.3721 macro=0.3870
+  fold 1: beta=0.4 alpha=0.2 rescueF1=0.3429 macro=0.4161
+  fold 2: beta=0.4 alpha=0.15 rescueF1=0.1333 macro=0.3834
+  fold 3: beta=0.3 alpha=0.2 rescueF1=0.2000 macro=0.3700
+  fold 4: beta=0.0 alpha=0.0 rescueF1=0.0870 macro=0.3614
+fused nested OOF=0.3857 (Section5 0.3844); rescue F1 0.2410 -> 0.2484
+bootstrap vs Section5: delta=+0.00131 CI=[-0.00196,+0.00433] p>0=0.769
+adopted=False
+not adopted -> no candidate submission written
