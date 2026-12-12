@@ -1,7 +1,9 @@
 # SEQ-PRETRAIN — self-supervised pretraining on all 65k + supervised fine-tune
 
-**Status:** kernel `noelsams/dark-fleet-seq-pretrain` **QUEUED** (version 1) on Kaggle GPU.
-Metrics land when the run completes; this report documents the design and the artifact contract.
+**Status:** kernel `noelsams/dark-fleet-seq-pretrain` **COMPLETE** (version 1) on Kaggle GPU.
+Pretrained sequence model alone: **OOF macro-F1 = 0.3316** (top-1 0.4197), up from the prior
+supervised SEQ 0.3205. Its ensemble evaluation is in `work/reports/SEQP_MERGE_report.md`
+(not adopted vs the current 0.3844; CIs span 0).
 
 - Kernel URL: https://www.kaggle.com/code/noelsams/dark-fleet-seq-pretrain
 - Slug: `noelsams/dark-fleet-seq-pretrain` · private, script kernel, GPU on, internet off.

@@ -1,0 +1,44 @@
+
+==============================================================================
+SEQP-MERGE — pretrained sequence model as a nested ensemble member (SEED=20261210)
+==============================================================================
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/ensemble_add_weighted_test_probs.parquet md5=d3fbf201da563cc9014acf79b59a3c77
+input : work/kaggle/seq-pretrain-out/seqp_oof_probs.parquet md5=3229cbc51bab739576da7e7ce7758340
+input : work/kaggle/seq-pretrain-out/seqp_test_probs.parquet md5=ba3d0cd12e060a4bcad0180b5bd568bf
+input : work/reports/section5_multipliers.csv md5=9564c15f2fb761bf30d52ae508129903
+input : work/reports/ovr_ship_scores.parquet md5=544063bd0c78603d5eac2e9024191116
+seqp OOF: (25000, 21); columns=['fold', 'y', 'pred', 'p_at_anchor'] ...
+base argmax OOF=0.3791; Section5 reconstructed OOF=0.3844 (expect 0.3844)
+seqp-alone argmax OOF=0.3316 top-1=0.4197 (prior supervised SEQ 0.3205)
+
+==============================================================================
+1. plain nested ensemble-add (w_seqp fitted on folds != k)
+==============================================================================
+  fold 0: w_seqp=0.25 base=0.3834 seqp=0.34 add=0.3872
+  fold 1: w_seqp=0.45 base=0.3991 seqp=0.3311 add=0.4022
+  fold 2: w_seqp=0.25 base=0.3813 seqp=0.3143 add=0.3815
+  fold 3: w_seqp=0.25 base=0.3644 seqp=0.315 add=0.3782
+  fold 4: w_seqp=0.4 base=0.3597 seqp=0.3006 add=0.3714
+plain nested add OOF=0.3856 (base 0.3791); median w_seqp=0.25
+
+==============================================================================
+2. nested per-class blend beta_c + multiplier w_c + rescue alpha (folds != k)
+==============================================================================
+  fold 0: alpha=0.0 mean_beta=0.294 n_beta_pos=14 mean_w=1.000
+  fold 1: alpha=0.0 mean_beta=0.356 n_beta_pos=14 mean_w=1.000
+  fold 2: alpha=0.0 mean_beta=0.356 n_beta_pos=15 mean_w=1.000
+  fold 3: alpha=0.0 mean_beta=0.372 n_beta_pos=14 mean_w=1.000
+  fold 4: alpha=0.0 mean_beta=0.339 n_beta_pos=13 mean_w=1.000
+sequence-augmented Section5 nested OOF=0.3876 (Section5 0.3844, delta +0.0032)
+selective (rescue-only) nested OOF=0.3839 (delta vs Section5 -0.0005)
+bootstrap add_vs_base: delta=+0.00654 CI=[+0.00161,+0.01180] p>0=0.994
+bootstrap plain_add_vs_section5: delta=+0.00121 CI=[-0.00374,+0.00570] p>0=0.684
+bootstrap seqp_augmented_vs_section5: delta=+0.00318 CI=[-0.00177,+0.00778] p>0=0.904
+bootstrap seqp_selective_vs_section5: delta=-0.00054 CI=[-0.00345,+0.00193] p>0=0.359
+bootstrap seqp_augmented_vs_plain_add: delta=+0.00197 CI=[-0.00177,+0.00778] p>0=0.904
+adopted_overall=False adopted_selective=False adopted_plain_add=False (vs Section5) -> adopted=False
+not adopted -> no candidate submission written
+per-class bootstrap (|delta|>=0.02):
+  drifting_breakdown   0.3562 -> 0.3352 (-0.0210) CI=[-0.0466,+0.0026] p>0=0.046
+  rescue_assist        0.2410 -> 0.3128 (+0.0719) CI=[+0.0127,+0.1366] p>0=0.994

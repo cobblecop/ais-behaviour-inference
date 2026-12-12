@@ -224,7 +224,8 @@ def main() -> int:
 
     # ---------------------------------------------------------------- bootstrap + per-class
     rng = np.random.default_rng(SEED)
-    d_add, d_aug, d_sel = np.empty(N_BOOT), np.empty(N_BOOT), np.empty(N_BOOT)
+    d_add, d_add_s5, d_aug, d_sel = (np.empty(N_BOOT), np.empty(N_BOOT), np.empty(N_BOOT),
+                                     np.empty(N_BOOT))
     p_add, pa, psel, ps5, pb_ = (P_add.argmax(1), P_aug.argmax(1), P_sel.argmax(1),
                                  P_s5.argmax(1), Pb.argmax(1))
     for i in range(N_BOOT):
@@ -232,6 +233,7 @@ def main() -> int:
         yi = y[idx]
         m_add, m_s5 = macro(p_add[idx], yi), macro(ps5[idx], yi)
         d_add[i] = m_add - macro(pb_[idx], yi)
+        d_add_s5[i] = m_add - m_s5
         d_aug[i] = macro(pa[idx], yi) - m_s5
         d_sel[i] = macro(psel[idx], yi) - m_s5
 
@@ -242,19 +244,22 @@ def main() -> int:
                     p_gt0=round(float((ds > 0).mean()), 3), n_boot=N_BOOT, seed=SEED)
 
     b_add_base = boot("add_vs_base", d_add, add_f1 - base_f1)
+    b_add_s5 = boot("plain_add_vs_section5", d_add_s5, add_f1 - s5_f1)
     b_aug_s5 = boot("seqp_augmented_vs_section5", d_aug, aug_f1 - s5_f1)
     b_sel_s5 = boot("seqp_selective_vs_section5", d_sel, sel_f1 - s5_f1)
     b_aug_add = boot("seqp_augmented_vs_plain_add", d_aug, aug_f1 - add_f1)
-    for b in (b_add_base, b_aug_s5, b_sel_s5, b_aug_add):
+    for b in (b_add_base, b_add_s5, b_aug_s5, b_sel_s5, b_aug_add):
         p(f"bootstrap {b['comparison']}: delta={b['delta']:+.5f} "
           f"CI=[{b['lo']:+.5f},{b['hi']:+.5f}] p>0={b['p_gt0']}")
 
+    # Adoption must beat the CURRENT best (Section 5 0.3844) with a CI excluding 0;
+    # beating only the weaker base (0.3791) is not enough to replace the live submission.
     adopted_overall = bool(aug_f1 > s5_f1 and b_aug_s5["lo"] > 0)
     adopted_selective = bool(sel_f1 > s5_f1 and b_sel_s5["lo"] > 0)
-    adopted_add = bool(add_f1 > base_f1 and b_add_base["lo"] > 0)
+    adopted_add = bool(add_f1 > s5_f1 and b_add_s5["lo"] > 0)
     adopted = bool(adopted_overall or adopted_selective or adopted_add)
     p(f"adopted_overall={adopted_overall} adopted_selective={adopted_selective} "
-      f"adopted_plain_add={adopted_add} -> adopted={adopted}")
+      f"adopted_plain_add={adopted_add} (vs Section5) -> adopted={adopted}")
 
     # ---------------------------------------------------------------- per-class
     _, _, f1_b, sup = precision_recall_fscore_support(y, pb_, labels=labels, zero_division=0)
@@ -282,15 +287,23 @@ def main() -> int:
         med = mult.loc[mult["fold"] == "median"].iloc[0]
         wc = np.array([float(med[c]) for c in classes])
         alpha = float(med["rescue_alpha"])
-        S = Qb * wc[None, :]
-        S[:, j_rescue] += alpha * ovr.loc[te.index, "ovr_rescue_assist"].to_numpy(float)
+        rescue = ovr.loc[te.index, "ovr_rescue_assist"].to_numpy(float)
         if adopted_overall:
-            # per-class blend at the median fitted beta, then the rescue-only selective override
+            # per-class blend at the median fitted beta (Section 5 multipliers + rescue)
             beta_med = np.array([float(np.median([float(dict(
                 kv.split("=") for kv in r["beta"].split(";"))[c]) for r in params_by_fold]))
                 for c in classes])
             S = ((1.0 - beta_med)[None, :] * Qb + beta_med[None, :] * Qs) * wc[None, :]
-            S[:, j_rescue] += alpha * ovr.loc[te.index, "ovr_rescue_assist"].to_numpy(float)
+            S[:, j_rescue] += alpha * rescue
+        elif adopted_add:
+            # plain nested add at the median w_seqp, then Section 5 multipliers + rescue
+            Qblend = (1.0 - w_med) * Qb + w_med * Qs
+            S = Qblend * wc[None, :]
+            S[:, j_rescue] += alpha * rescue
+        else:
+            # only the selective rescue-only rule was adopted: keep the Section 5 score matrix
+            S = Qb * wc[None, :]
+            S[:, j_rescue] += alpha * rescue
         if adopted_selective:
             br = float(np.median([s[1] for s in sel_rescue]))
             wr = float(np.median([s[2] for s in sel_rescue]))
@@ -322,7 +335,7 @@ def main() -> int:
     fold_rows = [dict(fold=r["fold"], w_seqp=r["w_seqp"], base=r["base"], seqp=r["seqp"],
                       add=r["add"]) for r in add_rows]
     pd.DataFrame(fold_rows).to_csv(FOLD_CSV, index=False, lineterminator="\n")
-    pd.DataFrame([b_add_base, b_aug_s5, b_sel_s5, b_aug_add]).to_csv(
+    pd.DataFrame([b_add_base, b_add_s5, b_aug_s5, b_sel_s5, b_aug_add]).to_csv(
         BOOT_CSV, index=False, lineterminator="\n")
     pd.DataFrame([dict(fold=int(k), w_seqp=W[i]) for i, k in enumerate(fold_ids)]
                  + [dict(fold="median", w_seqp=w_med)]).to_csv(WEIGHT_CSV, index=False,

@@ -1,0 +1,6 @@
+comparison,delta,lo,hi,p_gt0,n_boot,seed
+add_vs_base,0.00654,0.00161,0.0118,0.994,1000,20261210
+plain_add_vs_section5,0.00121,-0.00374,0.0057,0.684,1000,20261210
+seqp_augmented_vs_section5,0.00318,-0.00177,0.00778,0.904,1000,20261210
+seqp_selective_vs_section5,-0.00054,-0.00345,0.00193,0.359,1000,20261210
+seqp_augmented_vs_plain_add,0.00197,-0.00177,0.00778,0.904,1000,20261210

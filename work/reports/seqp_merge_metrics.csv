@@ -1,0 +1,8 @@
+model,oof_macro_f1
+ensemble_add_weighted_argmax,0.3791
+seqp_alone_argmax,0.3316
+plain_seqp_add_nested,0.3856
+section5_nested_tuned,0.3844
+seqp_s5_augmented_nested,0.3876
+seqp_s5_selective_nested,0.3839
+adopted,0.0
