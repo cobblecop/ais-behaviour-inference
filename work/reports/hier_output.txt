@@ -1,0 +1,89 @@
+
+==============================================================================
+HIERARCHY — grouped stationary/fishing specialists (SEED=20261210)
+==============================================================================
+input : work/reports/ensemble_add_weighted_oof_probs.parquet md5=c7bd513f20daf1ea8f4ac7ad970554cc
+input : work/reports/ensemble_add_weighted_test_probs.parquet md5=d3fbf201da563cc9014acf79b59a3c77
+input : work/features/fe1_base.parquet md5=4374f2a888df620809202e1e633737af
+input : work/features/fe1_raw_components.parquet md5=075ef5b555fee5136717d3c513f2f0ec
+input : work/features/fe2_encounter.parquet md5=160eeabd475bb0b9de75197a779076be
+input : work/reports/conflearn_cleaned_labels.csv md5=092d5c5af990697ae3a533a8bddf27f6
+input : work/reports/c1_folds_primary.csv md5=308692262a649f54e06b16fe08d1bb02
+input : work/reports/ovr_ship_scores.parquet md5=544063bd0c78603d5eac2e9024191116
+train=25000 classes=18 folds=[0, 1, 2, 3, 4] soft_weight mean=0.6298 min=0.0001
+base argmax nested-baseline OOF macro-F1 = 0.3791
+
+==============================================================================
+1. candidate sets from BASE argmax (predictions, not labels)
+==============================================================================
+  stationary:  5228 of 25000 candidates; true labels in group 5060, outside 168
+  fishing   : 10165 of 25000 candidates; true labels in group 9181, outside 984
+  non-candidates (kept at base probs): 9607
+feature matrix: 53 KEEP + 55 REL (FE1) + 33 KEEP + 7 REL (G6) = 148 columns
+
+==============================================================================
+2. nested outer folds (inner leave-one-fold-out for config + per-class alphas)
+==============================================================================
+  fold 0 stationary config=leaves15 inner logloss={'leaves15': 1.1319, 'leaves31': 1.1407}
+  fold 0 fishing    config=leaves15 inner logloss={'leaves15': 1.2463, 'leaves31': 1.2513}
+  fold 0 stationary alphas=at_anchor=0.0, rendezvous_wait=0.0, drifting_breakdown=0.0, fuel_transfer=0.2
+  fold 0 fishing    alphas=trawling=0.0, longlining=0.2, purse_seining=0.1, research_survey=0.9, mpa_fishing=0.7, unlicensed_fishing=0.0
+  fold 0: base=0.3834 corrected=0.3823 corr+tuned=0.3825 s5=0.3848
+  fold 1 stationary config=leaves15 inner logloss={'leaves15': 1.1415, 'leaves31': 1.1499}
+  fold 1 fishing    config=leaves15 inner logloss={'leaves15': 1.2495, 'leaves31': 1.2626}
+  fold 1 stationary alphas=at_anchor=0.0, rendezvous_wait=0.3, drifting_breakdown=0.3, fuel_transfer=0.0
+  fold 1 fishing    alphas=trawling=0.0, longlining=0.0, purse_seining=0.1, research_survey=0.1, mpa_fishing=0.3, unlicensed_fishing=0.0
+  fold 1: base=0.3991 corrected=0.3999 corr+tuned=0.4077 s5=0.4098
+  fold 2 stationary config=leaves15 inner logloss={'leaves15': 1.1301, 'leaves31': 1.1477}
+  fold 2 fishing    config=leaves15 inner logloss={'leaves15': 1.2625, 'leaves31': 1.2685}
+  fold 2 stationary alphas=at_anchor=0.1, rendezvous_wait=0.0, drifting_breakdown=0.7, fuel_transfer=0.0
+  fold 2 fishing    alphas=trawling=0.0, longlining=0.2, purse_seining=0.4, research_survey=0.3, mpa_fishing=0.0, unlicensed_fishing=0.0
+  fold 2: base=0.3813 corrected=0.3810 corr+tuned=0.3840 s5=0.3838
+  fold 3 stationary config=leaves15 inner logloss={'leaves15': 1.1372, 'leaves31': 1.1446}
+  fold 3 fishing    config=leaves15 inner logloss={'leaves15': 1.2485, 'leaves31': 1.2618}
+  fold 3 stationary alphas=at_anchor=0.0, rendezvous_wait=0.0, drifting_breakdown=0.5, fuel_transfer=0.0
+  fold 3 fishing    alphas=trawling=0.1, longlining=0.0, purse_seining=0.3, research_survey=0.0, mpa_fishing=0.3, unlicensed_fishing=0.5
+  fold 3: base=0.3644 corrected=0.3655 corr+tuned=0.3667 s5=0.3694
+  fold 4 stationary config=leaves15 inner logloss={'leaves15': 1.1228, 'leaves31': 1.1357}
+  fold 4 fishing    config=leaves15 inner logloss={'leaves15': 1.256, 'leaves31': 1.2586}
+  fold 4 stationary alphas=at_anchor=0.1, rendezvous_wait=0.4, drifting_breakdown=0.5, fuel_transfer=0.1
+  fold 4 fishing    alphas=trawling=0.0, longlining=0.1, purse_seining=0.0, research_survey=0.0, mpa_fishing=0.0, unlicensed_fishing=0.0
+  fold 4: base=0.3597 corrected=0.3605 corr+tuned=0.3679 s5=0.3654
+
+nested OOF macro-F1: base=0.3791  corrected=0.3794 (+0.0003)  corr+tuned=0.3838 (-0.0006 vs Section5)  Section5=0.3844
+
+==============================================================================
+3. paired bootstrap (1,000 resamples, seed 20261210)
+==============================================================================
+  corrected_vs_base        delta=+0.00026 CI=[-0.00162,+0.00221] p>0=0.613
+  corr_tuned_vs_section5   delta=-0.00070 CI=[-0.00384,+0.00197] p>0=0.344
+  corr_tuned_vs_base       delta=+0.00466 CI=[+0.00122,+0.00837] p>0=0.993
+
+==============================================================================
+4. per-class and confusion deltas
+==============================================================================
+target-class F1 (base -> corrected -> corr+tuned (delta vs s5)):
+  at_anchor            n=2837 0.6755 -> 0.6758 (+0.0003) -> 0.6598 (+0.0064)
+  rendezvous_wait      n=1009 0.3499 -> 0.3544 (+0.0046) -> 0.3781 (-0.0001)
+  drifting_breakdown   n= 757 0.3456 -> 0.3473 (+0.0016) -> 0.3535 (-0.0027)
+  fuel_transfer        n= 634 0.3479 -> 0.3494 (+0.0015) -> 0.3444 (-0.0045)
+  trawling             n=3466 0.6617 -> 0.6639 (+0.0022) -> 0.6628 (+0.0005)
+  longlining           n=2086 0.3438 -> 0.3427 (-0.0012) -> 0.3633 (-0.0012)
+  purse_seining        n=1723 0.7269 -> 0.7258 (-0.0012) -> 0.7153 (-0.0012)
+  research_survey      n=1090 0.1912 -> 0.1836 (-0.0076) -> 0.1887 (-0.0034)
+  mpa_fishing          n= 542 0.2009 -> 0.2023 (+0.0014) -> 0.1947 (-0.0013)
+  unlicensed_fishing   n= 708 0.2679 -> 0.2678 (-0.0000) -> 0.2736 (+0.0026)
+dominant confusion triangles (true -> pred), base -> corrected -> corr+tuned:
+  stationary base       in-group errors=2153
+  stationary corrected  in-group errors=2146
+  stationary corr_tuned in-group errors=2207
+  fishing    base       in-group errors=4450
+  fishing    corrected  in-group errors=4448
+  fishing    corr_tuned in-group errors=4538
+
+==============================================================================
+5. adoption decision
+==============================================================================
+corr+tuned 0.3838 > 0.3844: False; CI vs Section5 excludes 0: False ([-0.00384,+0.00197]) -> adopted=False
+mean in-group F1 change (corr+tuned vs base): stationary=+0.0042, fishing=+0.0010
+NOT adopted: no submission_hier.csv written; outputs/submission.csv untouched.

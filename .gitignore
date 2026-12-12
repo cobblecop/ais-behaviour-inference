@@ -243,3 +243,16 @@ work/kaggle/seq-out/
 !work/reports/smote_fold_metrics.csv
 !work/reports/smote_bootstrap.csv
 !work/reports/smote_synthetic.csv
+
+# HIERARCHY grouped specialists (stationary / fishing). Metrics carry TRAIN labels for
+# evaluation only (W-HIER-1); features are label-free. submission_hier.csv is only written if
+# adopted, and even then it is a CANDIDATE -- outputs/submission.csv is never touched.
+!work/reports/hier_metrics.csv
+!work/reports/hier_candidates.csv
+!work/reports/hier_specialist.csv
+!work/reports/hier_alphas.csv
+!work/reports/hier_fold_metrics.csv
+!work/reports/hier_per_class.csv
+!work/reports/hier_confusion.csv
+!work/reports/hier_bootstrap.csv
+!outputs/submission_hier.csv

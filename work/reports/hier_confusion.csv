@@ -1,0 +1,37 @@
+group,kind,true,at_anchor,rendezvous_wait,drifting_breakdown,fuel_transfer,n,trawling,longlining,purse_seining,research_survey,mpa_fishing,unlicensed_fishing,note
+stationary,base,at_anchor,2240.0,350.0,130.0,77.0,2797,,,,,,,
+stationary,base,rendezvous_wait,610.0,293.0,31.0,35.0,969,,,,,,,
+stationary,base,drifting_breakdown,461.0,2.0,211.0,23.0,697,,,,,,,
+stationary,base,fuel_transfer,396.0,0.0,38.0,163.0,597,,,,,,,
+stationary,corrected,at_anchor,2242.0,348.0,130.0,77.0,2797,,,,,,,
+stationary,corrected,rendezvous_wait,609.0,297.0,31.0,32.0,969,,,,,,,
+stationary,corrected,drifting_breakdown,461.0,2.0,212.0,22.0,697,,,,,,,
+stationary,corrected,fuel_transfer,397.0,0.0,37.0,163.0,597,,,,,,,
+stationary,corr_tuned,at_anchor,2109.0,416.0,175.0,97.0,2797,,,,,,,
+stationary,corr_tuned,rendezvous_wait,549.0,338.0,46.0,36.0,969,,,,,,,
+stationary,corr_tuned,drifting_breakdown,429.0,3.0,231.0,26.0,689,,,,,,,
+stationary,corr_tuned,fuel_transfer,383.0,0.0,47.0,166.0,596,,,,,,,
+fishing,base,trawling,,,,,3314,1985.0,448.0,38.0,368.0,165.0,310.0,
+fishing,base,longlining,,,,,1997,58.0,765.0,547.0,278.0,110.0,239.0,
+fishing,base,purse_seining,,,,,1695,6.0,318.0,1367.0,2.0,1.0,1.0,
+fishing,base,research_survey,,,,,1024,363.0,226.0,2.0,234.0,59.0,140.0,
+fishing,base,mpa_fishing,,,,,500,24.0,124.0,26.0,109.0,114.0,103.0,
+fishing,base,unlicensed_fishing,,,,,651,14.0,176.0,15.0,128.0,52.0,266.0,
+fishing,corrected,trawling,,,,,3310,1992.0,452.0,42.0,374.0,150.0,300.0,
+fishing,corrected,longlining,,,,,1997,57.0,771.0,547.0,277.0,118.0,227.0,
+fishing,corrected,purse_seining,,,,,1695,5.0,318.0,1367.0,2.0,2.0,1.0,
+fishing,corrected,research_survey,,,,,1023,361.0,244.0,2.0,224.0,61.0,131.0,
+fishing,corrected,mpa_fishing,,,,,499,22.0,124.0,27.0,110.0,114.0,102.0,
+fishing,corrected,unlicensed_fishing,,,,,651,15.0,183.0,15.0,129.0,50.0,259.0,
+fishing,corr_tuned,trawling,,,,,3342,1979.0,469.0,33.0,421.0,161.0,279.0,
+fishing,corr_tuned,longlining,,,,,2021,53.0,853.0,465.0,308.0,132.0,210.0,
+fishing,corr_tuned,purse_seining,,,,,1695,5.0,406.0,1279.0,2.0,2.0,1.0,
+fishing,corr_tuned,research_survey,,,,,1034,357.0,241.0,2.0,246.0,69.0,119.0,
+fishing,corr_tuned,mpa_fishing,,,,,504,21.0,130.0,23.0,119.0,114.0,97.0,
+fishing,corr_tuned,unlicensed_fishing,,,,,667,14.0,183.0,14.0,154.0,48.0,254.0,
+stationary,base,(any in group),0.0,0.0,0.0,0.0,0,,,,,,,predicted outside the group
+stationary,corrected,(any in group),0.0,0.0,0.0,0.0,0,,,,,,,predicted outside the group
+stationary,corr_tuned,(any in group),0.0,0.0,0.0,0.0,16,,,,,,,predicted outside the group
+fishing,base,(any in group),,,,,0,0.0,0.0,0.0,0.0,0.0,0.0,predicted outside the group
+fishing,corrected,(any in group),,,,,11,0.0,0.0,0.0,0.0,0.0,0.0,predicted outside the group
+fishing,corr_tuned,(any in group),,,,,2,0.0,0.0,0.0,0.0,0.0,0.0,predicted outside the group

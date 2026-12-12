@@ -1,0 +1,6 @@
+fold,alpha_stationary_at_anchor,alpha_stationary_rendezvous_wait,alpha_stationary_drifting_breakdown,alpha_stationary_fuel_transfer,alpha_fishing_trawling,alpha_fishing_longlining,alpha_fishing_purse_seining,alpha_fishing_research_survey,alpha_fishing_mpa_fishing,alpha_fishing_unlicensed_fishing
+0,0.0,0.0,0.0,0.2,0.0,0.2,0.1,0.9,0.7,0.0
+1,0.0,0.3,0.3,0.0,0.0,0.0,0.1,0.1,0.3,0.0
+2,0.1,0.0,0.7,0.0,0.0,0.2,0.4,0.3,0.0,0.0
+3,0.0,0.0,0.5,0.0,0.1,0.0,0.3,0.0,0.3,0.5
+4,0.1,0.4,0.5,0.1,0.0,0.1,0.0,0.0,0.0,0.0

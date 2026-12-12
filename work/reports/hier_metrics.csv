@@ -1,0 +1,9 @@
+model,oof_macro_f1
+base_argmax,0.3791
+hier_corrected_nested,0.3794
+hier_corrected_plus_section5_nested,0.3838
+section5_reference_nested,0.3844
+section5_live_reference,0.3844
+delta_corrected_vs_base,0.00026
+delta_corr_tuned_vs_section5,-0.00062
+adopted,0.0
