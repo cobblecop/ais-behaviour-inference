@@ -550,6 +550,15 @@ outputs/       submissions + model artifacts (gitignored except final submission
 | SEQ kernel metadata | `work/kaggle/seq/kernel-metadata.json` | private, GPU, internet off, both dataset sources |
 | SEQ labels metadata | `work/kaggle/seq-labels/dataset-metadata.json` | private `noelsams/dark-fleet-seq-labels` (labels/folds/cleaned weights only) |
 
+### SEQ-PRETRAIN artifacts (self-supervised pretrain 65k + supervised fine-tune)
+
+| artifact | path | notes |
+|---|---|---|
+| **SEQ-PRETRAIN report** | `work/reports/SEQP_report.md` | self-supervised pretrain on all 65k (label-free) + 18-class fine-tune; private kernel `noelsams/dark-fleet-seq-pretrain` QUEUED; download command + follow-up |
+| SEQ-PRETRAIN spec | `work/specs/SEQ_PRETRAIN_spec.md` | task spec: masked reconstruction pretrain + C1 fine-tune, artifact contracts |
+| SEQ-PRETRAIN kernel script | `work/scripts/seq_pretrain_kernel.py` | shared Encoder (Conv1d+BiGRU), masked step/channel pretrain head, attention fine-tune, C1 folds + inner early stop |
+| SEQ-PRETRAIN kernel metadata | `work/kaggle/seq-pretrain/kernel-metadata.json` | private, GPU, internet off, both dataset sources |
+
 ### SEQ-MERGE artifacts (sequence model as ensemble member — rejected)
 
 | artifact | path | notes |
